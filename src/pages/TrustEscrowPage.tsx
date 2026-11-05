@@ -35,10 +35,6 @@ export const TrustEscrowPage: React.FC = () => {
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C8A24A]/20 text-[#0B1B2B] text-xs font-mono font-bold">
-            <Lock className="w-3.5 h-3.5 text-[#C8A24A]" />
-            <span>STATUTORY CUSTODY & FIDUCIARY ESCROW ARCHITECTURE</span>
-          </div>
           <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#0B1B2B] tracking-tight">
             FUNDI Vault: Where Trust is Programmed in Code.
           </h1>
@@ -50,9 +46,6 @@ export const TrustEscrowPage: React.FC = () => {
         {/* 4 Pillars of Protection */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="bg-white p-6 rounded-2xl border border-[#2B4560]/15 shadow-xs space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-[#C8A24A]/20 text-[#C8A24A] flex items-center justify-center font-bold">
-              1
-            </div>
             <h3 className="font-display font-bold text-base text-[#0B1B2B]">
               CBK-Authorised Custody
             </h3>
@@ -102,9 +95,6 @@ export const TrustEscrowPage: React.FC = () => {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span className="text-xs font-mono font-bold text-[#1F6FEB] uppercase">
-                INTERACTIVE VAULT CALCULATOR
-              </span>
               <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0B1B2B]">
                 Simulate Milestone Waterfall Distribution
               </h2>

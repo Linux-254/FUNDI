@@ -44,9 +44,6 @@ export const VaultFlowSankey: React.FC<VaultFlowSankeyProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#2B4560]/10">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#C8A24A] bg-[#C8A24A]/10 px-2 py-0.5 rounded">
-              VAULTFLOW WATERFALL ENGINE
-            </span>
             <span className="text-[10px] font-mono font-semibold text-[#1E9E6A] flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" /> Zero-Leakage Balanced
             </span>

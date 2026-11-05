@@ -104,20 +104,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#2B4560]/15 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#2B4560]/10">
             <div>
-              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#1F6FEB]">
-                  PROJECT ID: {project.id.toUpperCase()}
-                </span>
-                <span className="text-xs text-[#2B4560]/40">·</span>
-                <span className="text-xs font-medium text-[#2B4560] flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#FF6B2C]" />
-                  <span>{project.ward}, {project.county} County ({project.plotSize})</span>
-                </span>
-                <span className="text-xs text-[#2B4560]/40">·</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-[#C8A24A]/20 text-[#0B1B2B]">
-                  {project.finishLevel.toUpperCase()} SPECIFICATION
-                </span>
-              </div>
 
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1B2B]">
                 {project.title}

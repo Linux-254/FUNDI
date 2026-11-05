@@ -262,9 +262,6 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
               <span className="text-[#1F6FEB]">.</span>
             )}
           </span>
-          <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-[#1F6FEB]/10 text-[#1F6FEB] border border-[#1F6FEB]/20">
-            {currentProd ? currentProd.badge : 'BUILD · VAULT · MARKET · HOMES'}
-          </span>
         </div>
         <span
           className={`text-[10px] font-medium tracking-wide uppercase -mt-0.5 ${mutedColor}`}

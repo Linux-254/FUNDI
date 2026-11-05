@@ -15,42 +15,7 @@ export const Footer: React.FC = () => {
           <BrandLogo variant="stamp" />
         </div>
 
-        {/* Acronym Banner & Core Thesis */}
-        <div className="bg-[#2B4560]/20 rounded-xl p-6 sm:p-8 border border-[#2B4560]/30 mb-12">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <span className="text-xs uppercase tracking-widest text-[#C8A24A] font-semibold">The FUNDI Standard</span>
-              <h3 className="font-display text-xl sm:text-2xl font-bold text-white mt-1">
-                Build with certainty across East Africa.
-              </h3>
-              <p className="text-xs sm:text-sm text-[#D9DEE3]/70 mt-1 max-w-2xl">
-                Every shilling held in licensed bank-backed escrow. Every milestone verified by licensed engineers before release.
-              </p>
-            </div>
-            <div className="grid grid-cols-5 gap-2 text-center shrink-0">
-              <div className="p-2 bg-[#0B1B2B]/60 rounded border border-[#2B4560]/40">
-                <span className="font-display font-bold text-lg text-[#C8A24A]">F</span>
-                <p className="text-[10px] text-[#D9DEE3]/80 leading-tight mt-0.5">Find Experts</p>
-              </div>
-              <div className="p-2 bg-[#0B1B2B]/60 rounded border border-[#2B4560]/40">
-                <span className="font-display font-bold text-lg text-[#1F6FEB]">U</span>
-                <p className="text-[10px] text-[#D9DEE3]/80 leading-tight mt-0.5">Unite Team</p>
-              </div>
-              <div className="p-2 bg-[#0B1B2B]/60 rounded border border-[#2B4560]/40">
-                <span className="font-display font-bold text-lg text-[#FF6B2C]">N</span>
-                <p className="text-[10px] text-[#D9DEE3]/80 leading-tight mt-0.5">Negotiate Bids</p>
-              </div>
-              <div className="p-2 bg-[#0B1B2B]/60 rounded border border-[#2B4560]/40">
-                <span className="font-display font-bold text-lg text-[#1E9E6A]">D</span>
-                <p className="text-[10px] text-[#D9DEE3]/80 leading-tight mt-0.5">Deliver Proof</p>
-              </div>
-              <div className="p-2 bg-[#0B1B2B]/60 rounded border border-[#2B4560]/40">
-                <span className="font-display font-bold text-lg text-[#C8A24A]">I</span>
-                <p className="text-[10px] text-[#D9DEE3]/80 leading-tight mt-0.5">Ironclad Escrow</p>
-              </div>
-            </div>
-          </div>
-        </div>
+
 
         {/* Links Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">

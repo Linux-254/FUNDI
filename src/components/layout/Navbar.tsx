@@ -143,10 +143,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ShieldCheck className="w-3.5 h-3.5 text-[#1E9E6A]" />
               CBK-Regulated Escrow Custody Active
             </span>
-            <span className="hidden md:inline text-white/50">|</span>
-            <span className="hidden md:inline text-[#D9DEE3]/70">
-              Zero Unallocated Rounding Leaks Guaranteed (Hamilton Waterfall)
-            </span>
           </div>
 
           <div className="flex items-center gap-4">
