@@ -1,4 +1,4 @@
-import { Project, MarketplaceEntity, EscrowTransaction, SiteLogEntry, AttendanceRecord } from '../types';
+import { Project, MarketplaceEntity, EscrowTransaction, SiteLogEntry, AttendanceRecord, FundiHomeUnit, StopWorkOrder } from '../types';
 
 export const SEED_PROJECTS: Project[] = [
   {
@@ -26,6 +26,119 @@ export const SEED_PROJECTS: Project[] = [
     leadArchitectName: 'Arch. Njeri Kamau (BORAQS #A1092)',
     quantitySurveyorName: 'QS Brian Mwangi (BORAQS #Q812)',
     imageThumbnail: '/src/assets/images/project_karen_villa_1792155227975.jpg',
+    zones: [
+      {
+        id: 'zone-main-residence',
+        name: 'Zone A · Main Residence Villa',
+        zoneType: 'main_residence',
+        areaSqm: 380,
+        progressPct: 44,
+        budgetMinor: 2050000000,
+        spentMinor: 910000000,
+        status: 'in_progress',
+        milestones: []
+      },
+      {
+        id: 'zone-infinity-pool',
+        name: 'Zone B · Infinity Edge Swimming Pool & Deck',
+        zoneType: 'swimming_pool',
+        areaSqm: 52,
+        progressPct: 20,
+        budgetMinor: 320000000,
+        spentMinor: 64000000,
+        status: 'in_progress',
+        activeSpecialtyPack: {
+          packId: 'pack-pool-specialty',
+          name: 'Hydrostatic Pool & Wet-Edge System',
+          mandatoryTests: [
+            'Hydrostatic 72-Hour Standing Water Loss Test (BS 8007)',
+            'Two-part flexible cementitious polymer waterproof tanking',
+            'Low-voltage underwater LED conduit IP68 integrity test'
+          ],
+          specialistCertificationRequired: 'Certified Pool Specialist & Structural Sign-off',
+          specifications: {
+            finish: 'Sukabumi Natural Green Quartzite Tiles with Anti-slip coping',
+            filtration: 'Dual-speed commercial glass media filter + Salt Chlorinator',
+            turnoverRate: '4.5 hours per full volume cycle'
+          }
+        },
+        milestones: []
+      },
+      {
+        id: 'zone-solar-powerhouse',
+        name: 'Zone C · 12kW Solar PV Array & Powerhouse',
+        zoneType: 'solar_powerhouse',
+        areaSqm: 28,
+        progressPct: 65,
+        budgetMinor: 180000000,
+        spentMinor: 117000000,
+        status: 'in_progress',
+        activeSpecialtyPack: {
+          packId: 'pack-solar-offgrid',
+          name: 'Microgrid Hybrid Energy Storage',
+          mandatoryTests: [
+            'Earth Loop Impedance Test (<5 Ohms)',
+            'String open-circuit voltage & DC insulation resistance (Megger test)',
+            'EPRA Class T3 Solar PV Grid Synchronization Test'
+          ],
+          specialistCertificationRequired: 'EPRA Licensed Solar PV Electrical Engineer',
+          specifications: {
+            panels: '24x 580W Tier 1 N-Type TOPCon Bifacial Panels',
+            inverter: '15kVA 3-Phase Deye Hybrid Inverter with ATS',
+            storage: '2x 15kWh High-Voltage LiFePO4 Rack Batteries'
+          }
+        },
+        milestones: []
+      },
+      {
+        id: 'zone-borehole-plant',
+        name: 'Zone D · Solar Submersible Borehole & RO Plant',
+        zoneType: 'borehole_treatment',
+        areaSqm: 18,
+        progressPct: 100,
+        budgetMinor: 140000000,
+        spentMinor: 140000000,
+        status: 'completed',
+        activeSpecialtyPack: {
+          packId: 'pack-borehole-water',
+          name: 'Deep Aquifer Extraction & Reverse Osmosis',
+          mandatoryTests: [
+            '24-hour continuous yield step-drawdown pumping test',
+            'KEBS Biological, mineral and heavy metal lab water analysis',
+            'WARMA abstraction permit verification'
+          ],
+          specialistCertificationRequired: 'Registered Hydrogeologist & WRMA Inspector',
+          specifications: {
+            depth: '220 metres down to deep volcanic basalt aquifer',
+            casing: '8-inch Class D uPVC slotted screen casings with gravel pack',
+            yield: '9,500 litres per hour certified flow'
+          }
+        },
+        milestones: []
+      },
+      {
+        id: 'zone-perimeter-security',
+        name: 'Zone E · Perimeter Wall & Biometric Gatehouse',
+        zoneType: 'perimeter_security',
+        areaSqm: 180,
+        progressPct: 100,
+        budgetMinor: 95000000,
+        spentMinor: 95000000,
+        status: 'completed',
+        milestones: []
+      },
+      {
+        id: 'zone-gardens',
+        name: 'Zone F · Indigenous Flora Gardens & Driveway',
+        zoneType: 'landscaped_gardens',
+        areaSqm: 420,
+        progressPct: 15,
+        budgetMinor: 65000000,
+        spentMinor: 9750000,
+        status: 'planning',
+        milestones: []
+      }
+    ],
     milestones: [
       {
         id: 'ms-1',
@@ -428,6 +541,30 @@ export const SEED_PROJECTS: Project[] = [
     leadArchitectName: 'Studio Arch Design (BORAQS #A0941)',
     quantitySurveyorName: 'QS Brian Mwangi (BORAQS #Q812)',
     imageThumbnail: '/src/assets/images/project_kilimani_apartments_1792155228819.jpg',
+    zones: [
+      {
+        id: 'zone-kilimani-tower',
+        name: 'Zone A · 6-Storey Residential Tower Block',
+        zoneType: 'main_residence',
+        areaSqm: 2100,
+        progressPct: 18,
+        budgetMinor: 11500000000,
+        spentMinor: 2070000000,
+        status: 'in_progress',
+        milestones: []
+      },
+      {
+        id: 'zone-kilimani-basement',
+        name: 'Zone B · 2-Level Underground Basement Parking & Lift Core',
+        zoneType: 'parking_carport',
+        areaSqm: 800,
+        progressPct: 45,
+        budgetMinor: 3000000000,
+        spentMinor: 1350000000,
+        status: 'in_progress',
+        milestones: []
+      }
+    ],
     milestones: [
       {
         id: 'ms-kili-1',
@@ -564,6 +701,30 @@ export const SEED_PROJECTS: Project[] = [
     leadArchitectName: 'Arch. David Kimani (BORAQS #A1140)',
     quantitySurveyorName: 'QS Brian Mwangi (BORAQS #Q812)',
     imageThumbnail: '/src/assets/images/project_karen_villa_1792155227975.jpg',
+    zones: [
+      {
+        id: 'zone-lodge-chalets',
+        name: 'Zone A · 12 Eco-Timber Luxury Chalets',
+        zoneType: 'main_residence',
+        areaSqm: 950,
+        progressPct: 68,
+        budgetMinor: 4200000000,
+        spentMinor: 2856000000,
+        status: 'in_progress',
+        milestones: []
+      },
+      {
+        id: 'zone-lodge-spa',
+        name: 'Zone B · Heated Geothermal Spa & Swimming Pool',
+        zoneType: 'swimming_pool',
+        areaSqm: 120,
+        progressPct: 50,
+        budgetMinor: 1600000000,
+        spentMinor: 800000000,
+        status: 'in_progress',
+        milestones: []
+      }
+    ],
     milestones: [
       {
         id: 'ms-nai-1',
@@ -905,3 +1066,222 @@ export const SEED_ATTENDANCE: AttendanceRecord[] = [
   { id: 'att-4', workerId: 'w-4', workerName: 'Emmanuel Mwamba', trade: 'Helper / Labourer', crewName: 'Maina Masonry Gang', dailyRateMinor: 120000, checkedInAt: '08:00 AM', geoVerified: true, status: 'Present', payoutStatus: 'Pending', mpesaPhoneMasked: '+254 790 *** 734' },
   { id: 'att-5', workerId: 'w-5', workerName: 'Collins Kibet', trade: 'Helper / Labourer', crewName: 'Maina Masonry Gang', dailyRateMinor: 120000, checkedInAt: '08:02 AM', geoVerified: true, status: 'Present', payoutStatus: 'Pending', mpesaPhoneMasked: '+254 714 *** 552' }
 ];
+
+export const SEED_STOP_WORK_ORDERS: StopWorkOrder[] = [
+  {
+    id: 'swo-2026-001',
+    orderNumber: 'SWO-KRN-S1-04',
+    projectId: 'proj-karen-villa',
+    zoneId: 'zone-main-residence',
+    issuedBy: 'Eng. Ochieng (EBK #B2109)',
+    issuedByRole: 'structural_engineer',
+    issuedAt: '2026-10-18T10:30:00Z',
+    severity: 'S2',
+    hazardDescription: 'Unbraced perimeter cantilever scaffolding props on Western elevation exceeding safe height-to-base ratio (OSHA / NCA safety code violation).',
+    correctiveActionsRequired: [
+      'Install diagonal cross-bracing couplers on all vertical scaffold standards',
+      'Deploy safety catch nets and toe-boards along level 1 perimeter edge',
+      'Safety Officer re-inspection before resuming masonry works'
+    ],
+    status: 'ACTIVE_STOP'
+  }
+];
+
+export const SEED_HOMES: FundiHomeUnit[] = [
+  {
+    id: 'home-kilimani-studio',
+    propertyName: 'The Silverwood Heights',
+    unitNumber: 'A-402',
+    unitType: 'bedsitter',
+    county: 'Nairobi',
+    areaNeighborhood: 'Kilimani, Denis Pritt Rd',
+    monthlyRentMinor: 3500000, // KES 35,000.00
+    securityDepositMinor: 3500000,
+    holdingDepositMinor: 500000, // KES 5,000.00
+    status: 'UPCOMING_VACANCY',
+    availableDate: '2026-12-01',
+    daysUntilMoveOut: 14,
+    floorPlanSqm: 38,
+    aestheticStyle: 'Modern Minimalist',
+    amenities: {
+      showerType: 'Instant Water Heater',
+      parking: 'Covered Ground',
+      security: '24/7 CCTV & Biometric Gate',
+      powerBackup: 'Full Auto Generator',
+      waterReliability: 'Borehole + City Council with RO Purifier',
+      internet: 'Fibre Optic 100Mbps Ready'
+    },
+    inspectionChecklist: [
+      { item: 'Main Security Door & Deadbolt', status: 'Excellent', notes: 'Electronic pin pad installed' },
+      { item: 'Kitchen Cabinets & Quartz Countertops', status: 'Good', notes: 'Minor light mark on left drawer' },
+      { item: 'Bathroom Fixtures & Hot Water Shower', status: 'Excellent', notes: 'Water pressure 3.2 bar tested' },
+      { item: 'Window Glazing & Sliding Tracks', status: 'Good', notes: 'Clean seal intact' }
+    ],
+    photos: [
+      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80'
+    ]
+  },
+  {
+    id: 'home-westlands-1bd',
+    propertyName: 'The Azure Crest',
+    unitNumber: 'B-704',
+    unitType: 'one_bedroom',
+    county: 'Nairobi',
+    areaNeighborhood: 'Westlands, Rhapta Road',
+    monthlyRentMinor: 6500000, // KES 65,000.00
+    securityDepositMinor: 6500000,
+    holdingDepositMinor: 1000000, // KES 10,000.00
+    status: 'VACANT',
+    availableDate: 'Immediate',
+    floorPlanSqm: 62,
+    aestheticStyle: 'Scandinavian Warm',
+    amenities: {
+      showerType: 'Rainfall Mixer',
+      parking: 'Dedicated Basement',
+      security: '24/7 CCTV & Biometric Gate',
+      powerBackup: 'Full Auto Generator',
+      waterReliability: 'Borehole + City Council with RO Purifier',
+      internet: 'Fibre Optic 100Mbps Ready'
+    },
+    inspectionChecklist: [
+      { item: 'Solid Mahogany Entrance Door', status: 'Excellent', notes: 'Re-varnished with brass hardware' },
+      { item: 'Balcony Glass Balustrade', status: 'Excellent', notes: '12mm laminated safety glass verified' },
+      { item: 'Full Inverter AC in Master Bedroom', status: 'Good', notes: 'Serviced 2026-10-01' },
+      { item: 'Gas Piping & Hob Installation', status: 'Good', notes: 'Pressure tested' }
+    ],
+    photos: [
+      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=800&q=80'
+    ]
+  },
+  {
+    id: 'home-kileleshwa-2bd',
+    propertyName: 'Jacaranda Gardens Court',
+    unitNumber: 'C-201',
+    unitType: 'two_bedroom',
+    county: 'Nairobi',
+    areaNeighborhood: 'Kileleshwa, Kandara Rd',
+    monthlyRentMinor: 9500000, // KES 95,000.00
+    securityDepositMinor: 9500000,
+    holdingDepositMinor: 1500000,
+    status: 'UPCOMING_VACANCY',
+    availableDate: '2026-12-15',
+    daysUntilMoveOut: 28,
+    floorPlanSqm: 110,
+    aestheticStyle: 'Modern Minimalist',
+    amenities: {
+      showerType: 'Solar Hot Water',
+      parking: 'Dedicated Basement',
+      security: '24/7 CCTV & Biometric Gate',
+      powerBackup: 'Full Auto Generator',
+      waterReliability: 'Borehole + City Council with RO Purifier',
+      internet: 'Fibre Optic 100Mbps Ready'
+    },
+    inspectionChecklist: [
+      { item: 'Parquet Hardwood Flooring', status: 'Good', notes: 'No gouges or water damage' },
+      { item: 'Ensuite Master Bathroom Tub & Shower', status: 'Excellent', notes: 'Ceramic tiles regrouted' },
+      { item: 'Pantry Shelving & Utility Balcony', status: 'Excellent', notes: 'Washing machine connections intact' }
+    ],
+    photos: [
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80'
+    ]
+  },
+  {
+    id: 'home-karen-villa-4bd',
+    propertyName: 'Sanctuary Residences Karen',
+    unitNumber: 'Villa #3',
+    unitType: 'three_bedroom',
+    county: 'Nairobi',
+    areaNeighborhood: 'Karen, Miotoni Road',
+    monthlyRentMinor: 32000000, // KES 320,000.00
+    securityDepositMinor: 64000000, // 2 months
+    holdingDepositMinor: 5000000, // KES 50,000
+    status: 'VACANT',
+    availableDate: 'Immediate',
+    floorPlanSqm: 360,
+    aestheticStyle: 'Old Money Colonial',
+    amenities: {
+      showerType: 'Rainfall Mixer',
+      parking: 'Covered Ground',
+      security: 'Electric Fence & Guard',
+      powerBackup: 'Solar Inverter Backup',
+      waterReliability: 'Borehole + City Council with RO Purifier',
+      internet: 'Fibre Optic 100Mbps Ready'
+    },
+    inspectionChecklist: [
+      { item: 'Private Heated Plunge Pool', status: 'Excellent', notes: 'Chemical balance 7.4 pH' },
+      { item: 'Fireplace & Chimney Flue', status: 'Good', notes: 'Cleaned and certified' },
+      { item: 'Solar Inverter 10kVA with Battery Bank', status: 'Excellent', notes: '98% health' }
+    ],
+    photos: [
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80'
+    ]
+  },
+  {
+    id: 'home-riverside-duplex',
+    propertyName: 'The Zenith Penthouse Collection',
+    unitNumber: 'PH-12',
+    unitType: 'duplex_penthouse',
+    county: 'Nairobi',
+    areaNeighborhood: 'Riverside Drive',
+    monthlyRentMinor: 28000000, // KES 280,000.00
+    securityDepositMinor: 28000000,
+    holdingDepositMinor: 4000000,
+    status: 'UPCOMING_VACANCY',
+    availableDate: '2027-01-01',
+    daysUntilMoveOut: 45,
+    floorPlanSqm: 280,
+    aestheticStyle: 'Italian Tuscan Villa',
+    amenities: {
+      showerType: 'Rainfall Mixer',
+      parking: 'Dedicated Basement',
+      security: '24/7 CCTV & Biometric Gate',
+      powerBackup: 'Full Auto Generator',
+      waterReliability: 'Borehole + City Council with RO Purifier',
+      internet: 'Fibre Optic 100Mbps Ready'
+    },
+    inspectionChecklist: [
+      { item: 'Double-Height Floor to Ceiling Glazing', status: 'Excellent', notes: 'Motorized roller blinds functional' },
+      { item: 'Rooftop Private Terrace & Pergola', status: 'Excellent', notes: 'Waterproofing inspected' }
+    ],
+    photos: [
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=800&q=80'
+    ]
+  },
+  {
+    id: 'home-student-hostel-parklands',
+    propertyName: 'Apex Scholar Residence (USIU / UoN Parklands)',
+    unitNumber: 'Pod 3B',
+    unitType: 'student_hostel_pod',
+    county: 'Nairobi',
+    areaNeighborhood: 'Parklands, 3rd Avenue',
+    monthlyRentMinor: 1800000, // KES 18,000.00 all-inclusive
+    securityDepositMinor: 1000000,
+    holdingDepositMinor: 300000, // KES 3,000.00
+    status: 'VACANT',
+    availableDate: 'Immediate',
+    floorPlanSqm: 22,
+    aestheticStyle: 'Modern Minimalist',
+    amenities: {
+      showerType: 'Instant Water Heater',
+      parking: 'Open Bay',
+      security: '24/7 CCTV & Biometric Gate',
+      powerBackup: 'Full Auto Generator',
+      waterReliability: 'Borehole + City Council with RO Purifier',
+      internet: 'Fibre Optic 100Mbps Ready'
+    },
+    inspectionChecklist: [
+      { item: 'Study Desk & Ergonomic Mesh Chair', status: 'Excellent', notes: 'Desk lamp included' },
+      { item: 'Bunk Pod Acoustic Privacy Curtain', status: 'Good', notes: 'Freshly laundered' },
+      { item: 'Personal RFID Secure Locker', status: 'Excellent', notes: 'Lock operational' }
+    ],
+    photos: [
+      'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80'
+    ]
+  }
+];
+

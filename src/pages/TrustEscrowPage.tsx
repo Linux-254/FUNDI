@@ -1,4 +1,12 @@
-import React from 'react';
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ * 
+ * FUNDI VAULT & ESCROW TRUST FRAMEWORK
+ * Interactive basis-point waterfall, 11-state milestone machine, and CBK-regulated escrow architecture.
+ */
+
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   ShieldCheck, 
@@ -8,12 +16,21 @@ import {
   Building2, 
   CheckCircle2, 
   ArrowRight,
-  AlertCircle
+  AlertCircle,
+  Sliders,
+  RefreshCw,
+  Landmark
 } from 'lucide-react';
+import { VaultFlowSankey } from '../components/escrow/VaultFlowSankey';
+import { api } from '../lib/api';
 
 export const TrustEscrowPage: React.FC = () => {
+  const [interactiveAmountKes, setInteractiveAmountKes] = useState<number>(2500000); // KES 2.5M
+
+  const grossMinorUnits = interactiveAmountKes * 100;
+
   return (
-    <div className="min-h-screen bg-[#F4F1EA] py-10 sm:py-16 w-full max-w-full overflow-x-hidden min-w-0">
+    <div className="min-h-screen bg-[#F4F1EA] py-10 sm:py-16 w-full max-w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* Header */}
@@ -22,11 +39,11 @@ export const TrustEscrowPage: React.FC = () => {
             <Lock className="w-3.5 h-3.5 text-[#C8A24A]" />
             <span>STATUTORY CUSTODY & FIDUCIARY ESCROW ARCHITECTURE</span>
           </div>
-          <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0B1B2B] tracking-tight">
-            How FUNDI Escrow protects your money and builds trust.
+          <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#0B1B2B] tracking-tight">
+            FUNDI Vault: Where Trust is Programmed in Code.
           </h1>
           <p className="text-sm sm:text-base text-[#2B4560]/80">
-            Construction is plagued by two fears: owners fear disappearing advances, and contractors fear completed work going unpaid. FUNDI solves both through programmatic milestone locks.
+            Construction in Kenya is burdened by two mutual anxieties: owners fear disappearing advances, and contractors fear completed work going unpaid. FUNDI solves both through programmatic basis-point milestone locks.
           </p>
         </div>
 
@@ -64,7 +81,7 @@ export const TrustEscrowPage: React.FC = () => {
               Automatic Payout Splits
             </h3>
             <p className="text-xs text-[#2B4560] leading-relaxed">
-              Upon approval, the vault automatically distributes the tranche: 85% to main contractor, 10% to direct fundi labour M-Pesa wage accounts, and 5% to defects retention.
+              Upon approval, the vault automatically distributes the tranche: 80% to contractor, 10% to verifier, 5% to direct materials, 3% platform custody, 2% defects retention.
             </p>
           </div>
 
@@ -81,32 +98,78 @@ export const TrustEscrowPage: React.FC = () => {
           </div>
         </div>
 
-        {/* State Machine Visualizer */}
-        <div className="bg-[#0B1B2B] text-white rounded-2xl p-6 sm:p-8 border border-[#2B4560]/50 shadow-xl space-y-6">
+        {/* Live Interactive VaultFlow Simulator */}
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-mono font-bold text-[#1F6FEB] uppercase">
+                INTERACTIVE VAULT CALCULATOR
+              </span>
+              <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0B1B2B]">
+                Simulate Milestone Waterfall Distribution
+              </h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-semibold text-[#2B4560]">Milestone Value:</span>
+              <span className="font-display font-extrabold text-base text-[#1F6FEB] bg-white px-3 py-1 rounded-lg border border-[#2B4560]/15">
+                KES {interactiveAmountKes.toLocaleString()}
+              </span>
+            </div>
+          </div>
+
+          <div className="bg-white p-4 rounded-xl border border-[#2B4560]/15 flex items-center gap-4">
+            <span className="text-xs font-mono text-[#2B4560]/70">KES 200K</span>
+            <input
+              type="range"
+              min={200000}
+              max={20000000}
+              step={100000}
+              value={interactiveAmountKes}
+              onChange={(e) => setInteractiveAmountKes(Number(e.target.value))}
+              className="w-full accent-[#1F6FEB] cursor-pointer"
+            />
+            <span className="text-xs font-mono text-[#2B4560]/70">KES 20M</span>
+          </div>
+
+          {/* Pure VaultFlow Sankey Component */}
+          <VaultFlowSankey
+            grossMinorUnits={grossMinorUnits}
+            currency="KES"
+            milestoneTitle={`Sample Milestone (KES ${interactiveAmountKes.toLocaleString()})`}
+          />
+        </div>
+
+        {/* 11-State Formal State Machine Visualizer */}
+        <div className="bg-[#0B1B2B] text-white rounded-3xl p-6 sm:p-10 border border-[#2B4560]/50 shadow-xl space-y-6">
           <div className="border-b border-[#2B4560]/40 pb-4">
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#C8A24A]">
-              PROGRAMMATIC STATE MACHINE SPECIFICATION
+              DETERMINISTIC FINITE STATE MACHINE (11 STATES)
             </span>
-            <h3 className="font-display font-bold text-xl text-white mt-1">
-              Milestone Escrow Lifecycle
+            <h3 className="font-display font-bold text-xl sm:text-2xl text-white mt-1">
+              Milestone Escrow Lifecycle Matrix
             </h3>
             <p className="text-xs text-[#D9DEE3]/70">
-              Deterministic, auditable state machine with hash-chained ledger logging.
+              Guaranteed cryptographic transitions. No money can move without prerequisite evidence and dual verification.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-center text-xs font-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 text-center text-xs font-mono">
             {[
-              { state: 'Draft', desc: 'BoQ Created' },
-              { state: 'AwaitingFunding', desc: 'STK Push Pending' },
-              { state: 'Funded', desc: 'Vault Locked' },
-              { state: 'InProgress', desc: 'Site Works' },
-              { state: 'EvidenceSubmitted', desc: 'Photos & Tests' },
-              { state: 'Released', desc: 'Payout Disbursed' }
+              { state: 'DRAFT', desc: 'Milestone Created', color: 'border-white/10 text-white/70' },
+              { state: 'DEPOSITED', desc: 'M-Pesa STK In Vault', color: 'border-[#1F6FEB]/40 text-[#1F6FEB]' },
+              { state: 'LOCKED', desc: 'Contract Executed', color: 'border-[#C8A24A]/40 text-[#C8A24A]' },
+              { state: 'SUBMITTED', desc: 'Photos & GPS Uploaded', color: 'border-[#1E9E6A]/40 text-[#1E9E6A]' },
+              { state: 'IN_INSPECTION', desc: 'QS On-Site Audit', color: 'border-[#FF6B2C]/40 text-[#FF6B2C]' },
+              { state: 'APPROVED', desc: 'Dual Control Sign-Off', color: 'border-[#1E9E6A]/40 text-[#1E9E6A]' },
+              { state: 'RELEASED', desc: 'Disbursed via B2C', color: 'border-[#1E9E6A] text-[#1E9E6A] font-bold' },
+              { state: 'DISPUTED', desc: 'Quality Non-Compliance', color: 'border-[#D64545]/40 text-[#D64545]' },
+              { state: 'FROZEN', desc: 'Emergency Admin Hold', color: 'border-[#D64545] text-[#D64545] font-bold' },
+              { state: 'REFUNDED', desc: 'Returned to Owner', color: 'border-white/20 text-white/80' },
+              { state: 'CANCELLED', desc: 'Mutual Agreement', color: 'border-white/10 text-white/40' },
             ].map((step, idx) => (
-              <div key={step.state} className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
-                <span className="text-[10px] text-[#C8A24A]">Step 0{idx + 1}</span>
-                <div className="font-bold text-white text-xs">{step.state}</div>
+              <div key={step.state} className={`p-3 rounded-xl bg-white/5 border ${step.color} space-y-1`}>
+                <span className="text-[10px] text-[#C8A24A]">State 0{idx + 1}</span>
+                <div className="font-bold text-xs">{step.state}</div>
                 <div className="text-[10px] text-[#D9DEE3]/60">{step.desc}</div>
               </div>
             ))}
@@ -123,7 +186,7 @@ export const TrustEscrowPage: React.FC = () => {
             to="/app/projects/proj-karen-villa"
             className="inline-flex items-center gap-2 px-6 py-3 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md transition-colors"
           >
-            <span>Inspect Live Escrow Vault on Demo Project</span>
+            <span>Inspect Live Escrow Vault on Karen Sanctuary Villa</span>
             <ArrowRight className="w-4 h-4 text-[#C8A24A]" />
           </Link>
         </div>

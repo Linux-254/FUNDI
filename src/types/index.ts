@@ -1,5 +1,14 @@
-export type Currency = 'KES' | 'USD';
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
+export type Currency = 'KES' | 'USD';
+export type Language = 'en' | 'sw';
+
+/**
+ * 25+ Concrete Kenyan Construction & Platform Roles
+ */
 export type UserRole = 
   | 'owner' 
   | 'contractor' 
@@ -7,7 +16,40 @@ export type UserRole =
   | 'labour' 
   | 'supplier' 
   | 'verifier' 
-  | 'admin';
+  | 'admin'
+  | 'project_manager'
+  | 'architect'
+  | 'quantity_surveyor'
+  | 'structural_engineer'
+  | 'mep_engineer'
+  | 'clerk_of_works'
+  | 'safety_officer'
+  | 'storekeeper'
+  | 'foreman'
+  | 'electrician'
+  | 'plumber'
+  | 'mason'
+  | 'carpenter'
+  | 'welder'
+  | 'painter'
+  | 'tile_artisan'
+  | 'machinery_operator'
+  | 'landscape_architect'
+  | 'pool_specialist'
+  | 'inspector'
+  | 'escrow_arbiter'
+  | 'compliance_auditor';
+
+export interface RoleAuthorityProfile {
+  role: UserRole;
+  title: string;
+  category: 'developer' | 'management' | 'design' | 'trades' | 'inspection' | 'operations';
+  maxApprovalLimitMinorKes: number; // e.g. 100,000,000 cents = KES 1M
+  canSignVariations: boolean;
+  canIssueStopWork: boolean;
+  canReleaseEscrow: boolean;
+  canInspectDeliverables: boolean;
+}
 
 export type BuildingType = 
   | 'Bungalow'
@@ -49,6 +91,7 @@ export type MilestoneState =
 export interface Milestone {
   id: string;
   projectId: string;
+  zoneId?: string;
   title: string;
   description: string;
   phaseOrder: number;
@@ -85,11 +128,64 @@ export interface Milestone {
   };
 }
 
+/**
+ * Multi-Structure Site Model & Zones
+ */
+export type ZoneType = 
+  | 'main_residence'
+  | 'swimming_pool'
+  | 'guest_cottage'
+  | 'solar_powerhouse'
+  | 'borehole_treatment'
+  | 'perimeter_security'
+  | 'landscaped_gardens'
+  | 'staff_quarters'
+  | 'gazebo_cabana'
+  | 'parking_carport';
+
+export interface SpecialtyPack {
+  packId: string;
+  name: string;
+  mandatoryTests: string[]; // e.g. "Hydrostatic 72h Hold Test", "Earth Loop Impedance"
+  specialistCertificationRequired: string;
+  specifications: Record<string, string>;
+}
+
+export interface SiteZone {
+  id: string;
+  name: string;
+  zoneType: ZoneType;
+  areaSqm: number;
+  progressPct: number;
+  budgetMinor: number;
+  spentMinor: number;
+  status: 'planning' | 'in_progress' | 'inspection' | 'completed' | 'paused';
+  activeSpecialtyPack?: SpecialtyPack;
+  milestones: Milestone[];
+  notes?: string;
+}
+
+export interface StopWorkOrder {
+  id: string;
+  orderNumber: string;
+  projectId: string;
+  zoneId?: string;
+  issuedBy: string;
+  issuedByRole: UserRole;
+  issuedAt: string;
+  severity: 'S1' | 'S2' | 'S3' | 'S4'; // S1: Critical Life Safety, S4: Minor observation
+  hazardDescription: string;
+  correctiveActionsRequired: string[];
+  status: 'ACTIVE_STOP' | 'UNDER_REVIEW' | 'LIFTED';
+  liftedAt?: string;
+  liftedBy?: string;
+}
+
 export interface BlueprintLayer {
   id: string;
   layerName: string;
   stageName: string;
-  elevationLevel: number; // 1 = foundation/substructure, 7 = finishes
+  elevationLevel: number;
   progressPct: number;
   budgetAllocatedMinor: number;
   budgetSpentMinor: number;
@@ -140,7 +236,7 @@ export interface ComplianceItem {
   authority: string; // e.g. "BORAQS", "EBK", "NEMA", "NCA", "Nairobi City County"
   statutoryReference: string;
   status: 'Pending' | 'Uploaded' | 'Verified' | 'Exempt';
-  blocking: boolean; // if true, blocks milestone funding or start of works
+  blocking: boolean;
   evidenceDocName?: string;
   verifiedAt?: string;
   verifiedBy?: string;
@@ -172,11 +268,13 @@ export interface Project {
   leadArchitectName: string;
   quantitySurveyorName: string;
   imageThumbnail: string;
+  zones: SiteZone[];
   milestones: Milestone[];
   blueprintLayers: BlueprintLayer[];
   budgetCategories: BudgetCategory[];
   variations: VariationOrder[];
   complianceItems: ComplianceItem[];
+  activeStopWorkOrders?: StopWorkOrder[];
 }
 
 export interface EscrowTransaction {
@@ -231,7 +329,7 @@ export interface MarketplaceEntity {
   category: 'expert' | 'contractor' | 'labour' | 'material' | 'machinery';
   title: string;
   subtitle: string;
-  registrationBadge: string; // e.g. "NCA 1 Building", "BORAQS Reg #A1092", "EBK Registered"
+  registrationBadge: string;
   county: string;
   rating: number;
   completedProjectsCount: number;
@@ -243,7 +341,51 @@ export interface MarketplaceEntity {
   contactMasked: boolean;
 }
 
-// --- Knowledge Base v1 Types ---
+/**
+ * FUNDI Homes Ecosystem (Long-term, Student Hostels, BnB)
+ */
+export type RentalUnitType =
+  | 'bedsitter'
+  | 'one_bedroom'
+  | 'two_bedroom'
+  | 'three_bedroom'
+  | 'duplex_penthouse'
+  | 'student_hostel_pod'
+  | 'serviced_bnb_suite';
+
+export interface FundiHomeUnit {
+  id: string;
+  propertyName: string;
+  unitNumber: string;
+  unitType: RentalUnitType;
+  county: string;
+  areaNeighborhood: string;
+  monthlyRentMinor: number; // integer cents
+  securityDepositMinor: number;
+  holdingDepositMinor: number; // for upcoming vacancy pre-booking
+  status: 'OCCUPIED' | 'VACANT' | 'UPCOMING_VACANCY';
+  availableDate: string; // e.g. "2026-12-01"
+  daysUntilMoveOut?: number;
+  preBookedBy?: string;
+  amenities: {
+    showerType: 'Instant Water Heater' | 'Solar Hot Water' | 'Rainfall Mixer';
+    parking: 'Dedicated Basement' | 'Covered Ground' | 'Open Bay' | 'Street Parking';
+    security: '24/7 CCTV & Biometric Gate' | 'Electric Fence & Guard' | 'Intercom Access';
+    powerBackup: 'Full Auto Generator' | 'Solar Inverter Backup' | 'None';
+    waterReliability: 'Borehole + City Council with RO Purifier' | 'Dedicated 10,000L Overhead Tank';
+    internet: 'Fibre Optic 100Mbps Ready' | 'Shared WiFi Included';
+  };
+  aestheticStyle: 'Modern Minimalist' | 'Old Money Colonial' | 'Italian Tuscan Villa' | 'Scandinavian Warm' | 'Japandi';
+  inspectionChecklist: {
+    item: string;
+    status: 'Excellent' | 'Good' | 'Fair' | 'Needs Attention';
+    notes: string;
+  }[];
+  photos: string[];
+  floorPlanSqm: number;
+}
+
+// --- Knowledge Base Types ---
 export interface DataQualityRecord {
   source: string;
   confidence: 'low' | 'medium' | 'high';
@@ -348,7 +490,7 @@ export interface RebarSizeItem {
   use: string;
   kesMin: number;
   kesMax: number;
-  kgPerMetre: number; // formula: d^2 / 162
+  kgPerMetre: number;
 }
 
 export interface AggregateWallingItem extends DataQualityRecord {

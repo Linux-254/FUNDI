@@ -24,7 +24,11 @@ import {
   Users,
   Briefcase,
   Activity,
-  Radio
+  Radio,
+  Wifi,
+  WifiOff,
+  RefreshCw,
+  Check
 } from 'lucide-react';
 
 interface ProjectWorkspacePageProps {
@@ -39,6 +43,34 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const { id } = useParams<{ id: string }>();
   const [project, setProject] = useState<Project | null>(null);
   const [activeSection, setActiveSection] = useState<string>('overview');
+  const [isOnline, setIsOnline] = useState<boolean>(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [lastSyncTime, setLastSyncTime] = useState<string>('Just now');
+  const [syncToast, setSyncToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const handleSyncNow = () => {
+    setIsSyncing(true);
+    setTimeout(() => {
+      setIsSyncing(false);
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      setLastSyncTime(`Synced at ${timeStr}`);
+      setSyncToast('Site logs, escrow ledger & offline cache synced successfully.');
+      setTimeout(() => setSyncToast(null), 3000);
+    }, 1000);
+  };
 
   const loadProject = async () => {
     const projId = id || 'proj-karen-villa';
@@ -96,8 +128,40 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               </p>
             </div>
 
-            {/* Quick Summary Pill Badges */}
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Quick Summary Pill Badges & Sync Indicator */}
+            <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+              {/* Sync Status Indicator for Intermittent Connections */}
+              <div className="p-2.5 bg-[#F4F1EA] rounded-xl border border-[#2B4560]/10 flex flex-col justify-between text-right min-w-[130px]">
+                <div className="flex items-center justify-end gap-1.5 font-mono font-bold text-[11px]">
+                  {isOnline ? (
+                    <span className="inline-flex items-center gap-1 text-[#1E9E6A]">
+                      <span className="w-2 h-2 rounded-full bg-[#1E9E6A] animate-pulse" />
+                      <Wifi className="w-3 h-3" /> ONLINE
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[#D64545]">
+                      <span className="w-2 h-2 rounded-full bg-[#D64545]" />
+                      <WifiOff className="w-3 h-3" /> OFFLINE
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end gap-1.5 mt-1">
+                  <span className="text-[9px] font-mono text-[#2B4560]/60 truncate max-w-[80px]">
+                    {lastSyncTime}
+                  </span>
+                  <button
+                    onClick={handleSyncNow}
+                    disabled={isSyncing}
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white hover:bg-white/80 border border-[#2B4560]/20 text-[10px] font-bold text-[#1F6FEB] cursor-pointer disabled:opacity-50 transition-colors shadow-2xs"
+                    title="Manually synchronize offline site logs, attendance, and escrow ledger"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
+                    <span>{isSyncing ? 'Syncing' : 'Sync'}</span>
+                  </button>
+                </div>
+              </div>
+
               <div className="p-3 bg-[#F4F1EA] rounded-xl border border-[#2B4560]/10 text-right">
                 <span className="text-[10px] text-[#2B4560]/60 uppercase font-semibold block">Total Baseline</span>
                 <span className="font-display font-bold text-sm sm:text-base text-[#0B1B2B]">
@@ -114,7 +178,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           </div>
 
           {/* Quick Context Breadcrumb */}
-          <div className="pt-3 flex items-center justify-between text-xs text-[#2B4560]/80">
+          <div className="pt-3 flex items-center justify-between text-xs text-[#2B4560]/80 flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-[#0B1B2B]">Active Stage:</span>
               <span>{project.stage}</span>
@@ -129,6 +193,14 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               </span>
             </div>
           </div>
+
+          {/* Sync Toast Feedback */}
+          {syncToast && (
+            <div className="mt-2 p-2 bg-[#1E9E6A]/10 border border-[#1E9E6A]/30 rounded-lg text-xs text-[#1E9E6A] font-semibold flex items-center gap-2 animate-in fade-in duration-150">
+              <Check className="w-4 h-4 text-[#1E9E6A] shrink-0" />
+              <span>{syncToast}</span>
+            </div>
+          )}
         </div>
 
         {/* Workspace Layout: Word-style TOC on Left (Col-span-3), Dynamic Section on Right (Col-span-9) */}

@@ -58,13 +58,14 @@ export const Footer: React.FC = () => {
             <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">Workspace & Platform</h4>
             <ul className="space-y-2.5 text-xs text-[#D9DEE3]/80">
               <li><Link to="/dashboard" className="hover:text-white transition-colors font-medium">Projects Dashboard</Link></li>
-              <li><Link to="/blueprint" className="hover:text-[#1F6FEB] transition-colors font-semibold text-white">CAD Architectural Blueprints</Link></li>
+              <li><Link to="/homes" className="hover:text-[#1E9E6A] transition-colors font-bold text-white flex items-center gap-1.5"><span className="text-[#1E9E6A]">●</span> FUNDI Homes (Rentals & Pre-Booking)</Link></li>
+              <li><Link to="/blueprint" className="hover:text-[#1F6FEB] transition-colors font-semibold text-white">CAD Design Studio</Link></li>
               <li><Link to="/skills" className="hover:text-[#C8A24A] transition-colors font-semibold text-white">Trade Skills & NCA Matrix</Link></li>
-              <li><Link to="/instagram" className="hover:text-[#1E9E6A] transition-colors font-semibold text-white">Site Instagram Live Feed</Link></li>
+              <li><Link to="/instagram" className="hover:text-[#1E9E6A] transition-colors font-semibold text-white">Site Stories Feed</Link></li>
               <li><Link to="/app/projects/proj-karen-villa" className="hover:text-white transition-colors">Karen Villa Workspace</Link></li>
-              <li><Link to="/knowledge-base" className="hover:text-white transition-colors text-[#C8A24A] font-semibold">Sector Packs & Knowledge Base</Link></li>
-              <li><Link to="/marketplace" className="hover:text-white transition-colors">Contractors & Experts</Link></li>
-              <li><Link to="/trust" className="hover:text-white transition-colors">Escrow State Machine</Link></li>
+              <li><Link to="/knowledge-base" className="hover:text-white transition-colors text-[#C8A24A] font-semibold">Guides, Standards & Checklists</Link></li>
+              <li><Link to="/marketplace" className="hover:text-white transition-colors">Market (Materials & Machinery)</Link></li>
+              <li><Link to="/trust" className="hover:text-white transition-colors">CBK Escrow Vault</Link></li>
             </ul>
           </div>
 

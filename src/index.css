@@ -17,13 +17,18 @@
   --color-danger: #D64545;
 }
 
+:root {
+  --header-h: 56px;
+}
+
 @layer base {
   *, *::before, *::after {
     box-sizing: border-box;
   }
 
+  /* Layout Contract: overflow-x: clip on html only, no nested overflow-x: hidden masks */
   html {
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
     width: 100%;
     scroll-behavior: smooth;
@@ -33,7 +38,6 @@
     font-family: var(--font-sans);
     background-color: #F4F1EA;
     color: #0B1B2B;
-    overflow-x: hidden;
     max-width: 100%;
     width: 100%;
     margin: 0;
@@ -46,10 +50,18 @@
   #root {
     width: 100%;
     max-width: 100%;
-    overflow-x: hidden;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+  }
+
+  /* Defend flex/grid children from blowing out containers */
+  :where(.grid, .flex) > * {
+    min-width: 0;
+  }
+
+  :target, [id] {
+    scroll-margin-top: calc(var(--header-h) + 12px);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -69,6 +81,7 @@
 
   img, svg, video, canvas {
     max-width: 100%;
+    height: auto;
   }
 }
 
@@ -101,4 +114,51 @@
 
 .scrollbar-thin {
   scrollbar-width: thin;
+}
+
+/* Responsive Table-to-Card Pattern */
+@media (max-width: 768px) {
+  .table-responsive-cards table,
+  .table-responsive-cards thead,
+  .table-responsive-cards tbody,
+  .table-responsive-cards th,
+  .table-responsive-cards td,
+  .table-responsive-cards tr {
+    display: block;
+  }
+
+  .table-responsive-cards thead tr {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+  }
+
+  .table-responsive-cards tr {
+    margin-bottom: 0.75rem;
+    background: #ffffff;
+    border: 1px solid rgba(43, 69, 96, 0.15);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .table-responsive-cards td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(43, 69, 96, 0.08);
+  }
+
+  .table-responsive-cards td:last-child {
+    border-bottom: none;
+  }
+
+  .table-responsive-cards td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: #2B4560;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
 }

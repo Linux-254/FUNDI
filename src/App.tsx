@@ -21,13 +21,20 @@ import { ProjectDashboardPage } from './pages/ProjectDashboardPage';
 import { BlueprintPage } from './pages/BlueprintPage';
 import { SkillsPage } from './pages/SkillsPage';
 import { SiteShowcasePage } from './pages/SiteShowcasePage';
+import { FundiHomesPage } from './pages/FundiHomesPage';
+import { SafetyCenterPage } from './pages/SafetyCenterPage';
 import { api } from './lib/api';
-import { UserRole } from './types';
+import { UserRole, Language } from './types';
 import { Building2, Home, AlertCircle } from 'lucide-react';
 
 export default function App() {
   const [currentRole, setCurrentRole] = useState<UserRole>(api.getActiveRole());
   const [currency, setCurrency] = useState<'KES' | 'USD'>(api.getCurrency());
+  const [language, setLanguage] = useState<Language>('en');
+
+  const handleLanguageToggle = () => {
+    setLanguage(prev => prev === 'en' ? 'sw' : 'en');
+  };
 
   const handleRoleChange = (role: UserRole) => {
     setCurrentRole(role);
@@ -49,10 +56,12 @@ export default function App() {
           onRoleChange={handleRoleChange}
           currency={currency}
           onCurrencyToggle={handleCurrencyToggle}
+          language={language}
+          onLanguageToggle={handleLanguageToggle}
         />
 
         {/* Dynamic Route View */}
-        <main className="flex-1 w-full max-w-full overflow-x-hidden">
+        <main className="flex-1 w-full max-w-full pb-16 md:pb-0">
           <Routes>
             <Route 
               path="/" 
@@ -75,6 +84,10 @@ export default function App() {
               element={<BlueprintPage currency={currency} />} 
             />
             <Route 
+              path="/design-studio" 
+              element={<BlueprintPage currency={currency} />} 
+            />
+            <Route 
               path="/skills" 
               element={<SkillsPage currency={currency} />} 
             />
@@ -91,11 +104,31 @@ export default function App() {
               element={<MarketplacePage currency={currency} />} 
             />
             <Route 
+              path="/market" 
+              element={<MarketplacePage currency={currency} />} 
+            />
+            <Route 
+              path="/homes" 
+              element={<FundiHomesPage currency={currency} />} 
+            />
+            <Route 
+              path="/safe" 
+              element={<SafetyCenterPage />} 
+            />
+            <Route 
               path="/knowledge-base" 
               element={<KnowledgeBasePage />} 
             />
             <Route 
+              path="/learn/guides" 
+              element={<KnowledgeBasePage />} 
+            />
+            <Route 
               path="/trust" 
+              element={<TrustEscrowPage />} 
+            />
+            <Route 
+              path="/vault" 
               element={<TrustEscrowPage />} 
             />
             <Route 
@@ -109,6 +142,10 @@ export default function App() {
             <Route 
               path="/legal/*" 
               element={<LegalPage />} 
+            />
+            <Route 
+              path="/build/start" 
+              element={<SmartBriefWizardPage currency={currency} />} 
             />
             <Route 
               path="/app/projects/:id" 

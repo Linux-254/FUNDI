@@ -12,16 +12,21 @@ import {
   FeeScheduleItem,
   CementItem,
   AggregateWallingItem,
-  MachineryRateItem
+  MachineryRateItem,
+  FundiHomeUnit,
+  StopWorkOrder
 } from '../types';
 import { 
   SEED_PROJECTS, 
   SEED_MARKETPLACE_ENTITIES, 
   SEED_ESCROW_TRANSACTIONS, 
   SEED_SITE_LOGS, 
-  SEED_ATTENDANCE 
+  SEED_ATTENDANCE,
+  SEED_HOMES,
+  SEED_STOP_WORK_ORDERS
 } from '../data/seedData';
 import { INITIAL_KNOWLEDGE_BASE } from '../data/knowledgeBaseData';
+import { computeWaterfall, DEFAULT_KENYA_WATERFALL_RULES, WaterfallResult } from '../../packages/escrow-core/src/index';
 
 const STORAGE_KEYS = {
   PROJECTS: 'fundi_projects_v1',
@@ -30,7 +35,9 @@ const STORAGE_KEYS = {
   ATTENDANCE: 'fundi_attendance_v1',
   ACTIVE_ROLE: 'fundi_active_role_v1',
   ACTIVE_CURRENCY: 'fundi_active_currency_v1',
-  KNOWLEDGE_BASE: 'fundi_kb_v1'
+  KNOWLEDGE_BASE: 'fundi_kb_v1',
+  HOMES: 'fundi_homes_v1',
+  STOP_WORK: 'fundi_stop_work_v1'
 };
 
 class FundiApiAdapter {
@@ -38,6 +45,8 @@ class FundiApiAdapter {
   private transactions: EscrowTransaction[] = [];
   private siteLogs: SiteLogEntry[] = [];
   private attendance: AttendanceRecord[] = [];
+  private homes: FundiHomeUnit[] = [];
+  private stopWorkOrders: StopWorkOrder[] = [];
   private knowledgeBase: KnowledgeBaseData = INITIAL_KNOWLEDGE_BASE;
   private activeRole: UserRole = 'owner';
   private activeCurrency: 'KES' | 'USD' = 'KES';
@@ -79,6 +88,12 @@ class FundiApiAdapter {
       const storedKb = localStorage.getItem(STORAGE_KEYS.KNOWLEDGE_BASE);
       this.knowledgeBase = storedKb ? JSON.parse(storedKb) : JSON.parse(JSON.stringify(INITIAL_KNOWLEDGE_BASE));
 
+      const storedHomes = localStorage.getItem(STORAGE_KEYS.HOMES);
+      this.homes = storedHomes ? JSON.parse(storedHomes) : JSON.parse(JSON.stringify(SEED_HOMES));
+
+      const storedStopWork = localStorage.getItem(STORAGE_KEYS.STOP_WORK);
+      this.stopWorkOrders = storedStopWork ? JSON.parse(storedStopWork) : JSON.parse(JSON.stringify(SEED_STOP_WORK_ORDERS));
+
       const storedRole = localStorage.getItem(STORAGE_KEYS.ACTIVE_ROLE);
       if (storedRole) this.activeRole = storedRole as UserRole;
 
@@ -90,6 +105,8 @@ class FundiApiAdapter {
       this.siteLogs = JSON.parse(JSON.stringify(SEED_SITE_LOGS));
       this.attendance = JSON.parse(JSON.stringify(SEED_ATTENDANCE));
       this.knowledgeBase = JSON.parse(JSON.stringify(INITIAL_KNOWLEDGE_BASE));
+      this.homes = JSON.parse(JSON.stringify(SEED_HOMES));
+      this.stopWorkOrders = JSON.parse(JSON.stringify(SEED_STOP_WORK_ORDERS));
     }
   }
 
@@ -100,6 +117,8 @@ class FundiApiAdapter {
       localStorage.setItem(STORAGE_KEYS.SITE_LOGS, JSON.stringify(this.siteLogs));
       localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(this.attendance));
       localStorage.setItem(STORAGE_KEYS.KNOWLEDGE_BASE, JSON.stringify(this.knowledgeBase));
+      localStorage.setItem(STORAGE_KEYS.HOMES, JSON.stringify(this.homes));
+      localStorage.setItem(STORAGE_KEYS.STOP_WORK, JSON.stringify(this.stopWorkOrders));
       localStorage.setItem(STORAGE_KEYS.ACTIVE_ROLE, this.activeRole);
       localStorage.setItem(STORAGE_KEYS.ACTIVE_CURRENCY, this.activeCurrency);
     } catch (e) {
@@ -542,6 +561,98 @@ class FundiApiAdapter {
     };
   }
 
+  // --- Pure Escrow Core Waterfall ---
+  public calculateWaterfall(grossMinorUnits: number, rules = DEFAULT_KENYA_WATERFALL_RULES): WaterfallResult {
+    return computeWaterfall(grossMinorUnits, rules);
+  }
+
+  // --- FUNDI Homes Portal ---
+  public getHomes(): Promise<FundiHomeUnit[]> {
+    return Promise.resolve([...this.homes]);
+  }
+
+  public getHomeById(id: string): Promise<FundiHomeUnit | undefined> {
+    return Promise.resolve(this.homes.find(h => h.id === id));
+  }
+
+  public async preBookHome(id: string, applicantName: string, holdingDepositMinor: number): Promise<{ success: boolean; message: string }> {
+    const unit = this.homes.find(h => h.id === id);
+    if (!unit) {
+      return { success: false, message: 'Property unit not found' };
+    }
+    unit.preBookedBy = applicantName;
+    unit.status = 'OCCUPIED'; // Secured in Vault
+    
+    // Add transaction to ledger
+    this.transactions.unshift({
+      id: `txn-home-${Date.now()}`,
+      projectId: 'fundi-homes-vault',
+      type: 'Funding_Deposit',
+      amountMinor: holdingDepositMinor,
+      currency: 'KES',
+      status: 'Completed',
+      rail: 'M-Pesa',
+      reference: `PREBOOK-${unit.unitNumber}-${Date.now().toString().slice(-6)}`,
+      idempotencyKey: `idemp-home-prebook-${unit.id}`,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19) + ' EAT',
+      payeeName: `FUNDI Vault Tenancy Escrow (${unit.propertyName} ${unit.unitNumber})`
+    });
+
+    this.persist();
+    return { success: true, message: `Pre-booking holding deposit locked in FUNDI Vault for ${applicantName}` };
+  }
+
+  // --- FUNDI Safe & Stop-Work Authority ---
+  public getStopWorkOrders(projectId?: string): Promise<StopWorkOrder[]> {
+    if (projectId) {
+      return Promise.resolve(this.stopWorkOrders.filter(o => o.projectId === projectId));
+    }
+    return Promise.resolve([...this.stopWorkOrders]);
+  }
+
+  public async issueStopWorkOrder(order: Omit<StopWorkOrder, 'id' | 'orderNumber' | 'issuedAt' | 'status'>): Promise<StopWorkOrder> {
+    const newOrder: StopWorkOrder = {
+      ...order,
+      id: `swo-${Date.now()}`,
+      orderNumber: `SWO-KRN-${order.severity}-${Math.floor(100 + Math.random() * 900)}`,
+      issuedAt: new Date().toISOString(),
+      status: 'ACTIVE_STOP'
+    };
+    this.stopWorkOrders.unshift(newOrder);
+
+    // Also update project state if present
+    const proj = this.projects.find(p => p.id === order.projectId);
+    if (proj) {
+      if (!proj.activeStopWorkOrders) proj.activeStopWorkOrders = [];
+      proj.activeStopWorkOrders.unshift(newOrder);
+    }
+
+    this.persist();
+    return newOrder;
+  }
+
+  public async liftStopWorkOrder(orderId: string, liftedBy: string): Promise<boolean> {
+    const order = this.stopWorkOrders.find(o => o.id === orderId);
+    if (!order) return false;
+    order.status = 'LIFTED';
+    order.liftedAt = new Date().toISOString();
+    order.liftedBy = liftedBy;
+
+    this.projects.forEach(p => {
+      if (p.activeStopWorkOrders) {
+        const found = p.activeStopWorkOrders.find(o => o.id === orderId);
+        if (found) {
+          found.status = 'LIFTED';
+          found.liftedAt = order.liftedAt;
+          found.liftedBy = liftedBy;
+        }
+      }
+    });
+
+    this.persist();
+    return true;
+  }
+
   // --- Reset to seed ---
   public resetToSeed() {
     this.projects = JSON.parse(JSON.stringify(SEED_PROJECTS));
@@ -549,6 +660,8 @@ class FundiApiAdapter {
     this.siteLogs = JSON.parse(JSON.stringify(SEED_SITE_LOGS));
     this.attendance = JSON.parse(JSON.stringify(SEED_ATTENDANCE));
     this.knowledgeBase = JSON.parse(JSON.stringify(INITIAL_KNOWLEDGE_BASE));
+    this.homes = JSON.parse(JSON.stringify(SEED_HOMES));
+    this.stopWorkOrders = JSON.parse(JSON.stringify(SEED_STOP_WORK_ORDERS));
     this.persist();
   }
 }

@@ -41,6 +41,8 @@ import { Project, Milestone, MilestoneState, UserRole } from '../../types';
 import { ComplianceChecklist } from '../compliance/ComplianceChecklist';
 import { ProjectHealthChart } from './ProjectHealthChart';
 import { ProjectStats } from './ProjectStats';
+import { ProjectGanttChart } from './ProjectGanttChart';
+import { CostAnalyticsPanel } from './CostAnalyticsPanel';
 import { BudgetGuardAlert } from '../budget/BudgetGuardAlert';
 import { IoTHealth } from '../iot/IoTHealth';
 
@@ -458,6 +460,13 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
               </div>
 
             </div>
+
+            {/* Dynamic Gantt Chart Milestone Schedule & Trajectory */}
+            <ProjectGanttChart project={primaryProject} currency={currency} />
+
+            {/* Cost Analytics & Budget Variance Panel */}
+            <CostAnalyticsPanel project={primaryProject} currency={currency} />
+
           </div>
         )}
 
