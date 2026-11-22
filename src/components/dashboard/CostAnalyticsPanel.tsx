@@ -36,6 +36,7 @@ export const CostAnalyticsPanel: React.FC<CostAnalyticsPanelProps> = ({
   className = ''
 }) => {
   const [activeView, setActiveView] = useState<'categories' | 'recommendations' | 'forecast'>('categories');
+  const [appliedTips, setAppliedTips] = useState<Record<string, boolean>>({});
 
   // Baseline vs Actual Spend Categories
   const categories: CostCategory[] = [
@@ -287,11 +288,20 @@ export const CostAnalyticsPanel: React.FC<CostAnalyticsPanelProps> = ({
                 </div>
 
                 <button
-                  onClick={() => alert(`Applied cost-saving recommendation: ${tip.title}`)}
-                  className="w-full py-2 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  type="button"
+                  onClick={() => setAppliedTips(prev => ({ ...prev, [tip.title]: true }))}
+                  className={`w-full py-2 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    appliedTips[tip.title]
+                      ? 'bg-[#16A34A] text-white'
+                      : 'bg-[#121417] hover:bg-[#EA580C] text-white'
+                  }`}
                 >
-                  <span>Apply Recommendation</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C8A24A]" />
+                  <span>{appliedTips[tip.title] ? 'Recommendation Applied' : 'Apply Recommendation'}</span>
+                  {appliedTips[tip.title] ? (
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  ) : (
+                    <ArrowRight className="w-3.5 h-3.5 text-[#EA580C]" />
+                  )}
                 </button>
               </div>
             ))}

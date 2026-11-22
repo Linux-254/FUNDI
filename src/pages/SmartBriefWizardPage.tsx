@@ -1,40 +1,34 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { BuildingType, FinishLevel, WorksType } from '../types';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  BuildingType,
+  FinishLevel,
+  FloorLayoutGroup,
+  PaymentScheduleMode,
+  RoomSizeSpec,
+} from '../types';
 import { api } from '../lib/api';
+import { APP_IMAGES } from '../lib/images';
+import { AtmosphericSubHero } from '../components/motion/ScrollPrimitives';
 import confetti from 'canvas-confetti';
-import { 
-  Building2, 
-  MapPin, 
-  Sliders, 
-  Sparkles, 
-  ArrowRight, 
-  CheckCircle2, 
-  ShieldCheck, 
-  Layers,
+import {
+  Building2,
   Home,
   Briefcase,
-  Maximize2,
+  ArrowRight,
   Check,
   Plus,
   Minus,
-  Zap,
-  Droplets,
-  Lock,
-  Camera,
-  MessageSquare,
-  FileText,
-  DollarSign,
-  Palette,
-  Car,
+  Trash2,
   Bath,
-  Lightbulb,
+  Car,
   DoorOpen,
   Fence,
-  Send,
-  Wand2,
-  HelpCircle,
-  Eye
+  Lightbulb,
+  FileText,
+  CreditCard,
+  ShieldCheck,
+  Info,
 } from 'lucide-react';
 
 interface SmartBriefWizardPageProps {
@@ -43,105 +37,215 @@ interface SmartBriefWizardPageProps {
 
 type MainCategory = 'residential-bespoke' | 'residential-apartments' | 'commercial-office';
 
-interface ApartmentUnitMix {
-  bedsitters: number;
-  oneBed: number;
-  twoBed: number;
-  threeBed: number;
-  penthouses: number;
-}
-
 export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ currency }) => {
   const navigate = useNavigate();
   const [step, setStep] = useState<number>(1);
 
-  // STEP 1: TYPOLOGY & SCALE
-  const [mainCategory, setMainCategory] = useState<MainCategory>('residential-bespoke');
-  const [bespokeSubtype, setBespokeSubtype] = useState<'Villa' | 'Bungalow' | 'Maisonette' | 'Duplex' | 'Penthouse'>('Villa');
-  
-  // Multi-unit Apartment mix
-  const [apartmentMix, setApartmentMix] = useState<ApartmentUnitMix>({
-    bedsitters: 4,
-    oneBed: 6,
-    twoBed: 4,
-    threeBed: 2,
-    penthouses: 1
+  // STEP 1: TYPOLOGY, UNLIMITED FLOORS, PER-FLOOR LAYOUTS & ROOM SIZES
+  const [mainCategory, setMainCategory] = useState<MainCategory>('residential-apartments');
+  const [bespokeSubtype, setBespokeSubtype] = useState<
+    'Villa' | 'Bungalow' | 'Maisonette' | 'Duplex' | 'Penthouse'
+  >('Villa');
+
+  // Unlimited storeys (no 6-floor cap)
+  const [floorLevels, setFloorLevels] = useState<number>(6);
+  const [includeBasement, setIncludeBasement] = useState<boolean>(false);
+
+  // Per-floor apartment & mixed-use configurations
+  const [floorLayouts, setFloorLayouts] = useState<FloorLayoutGroup[]>([
+    {
+      id: 'fg-ground',
+      label: 'Ground Floor (Entry + Compact Units)',
+      fromFloor: 1,
+      toFloor: 1,
+      units: { bedsitters: 4, oneBed: 2, twoBed: 0, threeBed: 0, penthouses: 0, retailOrOfficeSqm: 60 },
+    },
+    {
+      id: 'fg-mid',
+      label: 'Standard Upper Floors (Family Mix)',
+      fromFloor: 2,
+      toFloor: 5,
+      units: { bedsitters: 0, oneBed: 2, twoBed: 2, threeBed: 1, penthouses: 0, retailOrOfficeSqm: 0 },
+    },
+    {
+      id: 'fg-top',
+      label: 'Top Floor / Penthouse Level',
+      fromFloor: 6,
+      toFloor: 6,
+      units: { bedsitters: 0, oneBed: 0, twoBed: 1, threeBed: 0, penthouses: 1, retailOrOfficeSqm: 0 },
+    },
+  ]);
+
+  // Customizable unit archetype sizes in sqm (grounded in Kenya market averages)
+  const [unitSizesSqm, setUnitSizesSqm] = useState({
+    bedsitters: 28,
+    oneBed: 48,
+    twoBed: 82,
+    threeBed: 120,
+    penthouses: 195,
   });
 
-  // Commercial Office spacing specs
-  const [officeSpacingType, setOfficeSpacingType] = useState<'Open-Plan Creative (8m²/desk)' | 'Corporate Executive (12m²/desk)' | 'Medical / Clinic Suites' | 'Co-Working Hybrid'>('Corporate Executive (12m²/desk)');
-  const [officeDeskCapacity, setOfficeDeskCapacity] = useState<number>(65);
+  // Bespoke / Unit Interior Room Sizes Configurator
+  const [roomSpecs, setRoomSpecs] = useState<RoomSizeSpec[]>([
+    { id: 'r-master', roomType: 'master_bedroom', label: 'Master Bedroom (En-suite)', count: 1, sqmEach: 24 },
+    { id: 'r-bed', roomType: 'bedroom', label: 'Standard Bedrooms', count: 3, sqmEach: 14 },
+    { id: 'r-living', roomType: 'living_dining', label: 'Living & Dining Area', count: 1, sqmEach: 38 },
+    { id: 'r-kitchen', roomType: 'kitchen', label: 'Kitchen & Pantry', count: 1, sqmEach: 16 },
+    { id: 'r-bath', roomType: 'bathroom', label: 'Bathrooms & Guest WC', count: 4, sqmEach: 6 },
+    { id: 'r-office', roomType: 'study_office', label: 'Home Office / Study', count: 1, sqmEach: 12 },
+    { id: 'r-dsq', roomType: 'utility_dsq', label: 'Utility / DSQ', count: 1, sqmEach: 15 },
+    { id: 'r-balcony', roomType: 'balcony_veranda', label: 'Terrace / Balconies', count: 2, sqmEach: 12 },
+  ]);
 
-  // Plot Details
+  // Commercial office settings
+  const [officeSpacingType, setOfficeSpacingType] = useState<
+    'Open-Plan (8m²/desk)' | 'Executive Suites (12m²/desk)' | 'Medical / Clinic' | 'Co-Working Hybrid'
+  >('Executive Suites (12m²/desk)');
+  const [officeDeskCapacity, setOfficeDeskCapacity] = useState<number>(80);
+
+  // Site & Location
   const [county, setCounty] = useState('Nairobi');
-  const [ward, setWard] = useState('Karen');
-  const [plotSize, setPlotSize] = useState('0.50 Acre');
-  const [estimatedPlinthSqm, setEstimatedPlinthSqm] = useState(380);
-  const [floorLevels, setFloorLevels] = useState(2);
+  const [ward, setWard] = useState('Kilimani');
+  const [plotSize, setPlotSize] = useState('0.25 Acre');
 
-  // STEP 2: ARCHITECTURAL AESTHETICS & STYLES
-  const [aestheticStyle, setAestheticStyle] = useState<
-    'old-money' | 'minimalist-modern' | 'italian-tuscan' | 'contemporary-tropical' | 'brutalist-industrial' | 'afro-modern'
-  >('contemporary-tropical');
+  // STEP 2: DRAWINGS STATUS, FINISH TIER & BUILDING SPECS
+  const [architecturalStatus, setArchitecturalStatus] = useState<'has_drawings' | 'needs_architect'>('needs_architect');
+  const [drawingRefNote, setDrawingRefNote] = useState('');
+  const [finishLevel, setFinishLevel] = useState<FinishLevel>('standard');
+  const [showerSpec, setShowerSpec] = useState('Instant / Solar Dual Water System');
+  const [parkingSpec, setParkingSpec] = useState('Ground + Covered Bays');
+  const [lightingSpec, setLightingSpec] = useState('Recessed LED & Daylight Optimization');
+  const [doorSpec, setDoorSpec] = useState('Solid Timber Entrance + Flush Interior');
+  const [gateSpec, setGateSpec] = useState('Automated Sliding Gate & Intercom');
 
-  // STEP 3: GRANULAR AMENITIES & SPECIFICATIONS
-  const [showerSpec, setShowerSpec] = useState<'Rainfall Concealed PEX' | 'Frameless Glass Cubicle' | 'Freestanding Soaking Tub' | 'Ultra-Luxury Dual Suite'>('Ultra-Luxury Dual Suite');
-  const [parkingSpec, setParkingSpec] = useState<'1-Bay Compact' | '2-Car Covered Port' | '4-Bay Basement Garage with EV Charger' | '6-Bay Executive Forecourt'>('4-Bay Basement Garage with EV Charger');
-  const [lightingSpec, setLightingSpec] = useState<'Architectural Cove LED (2700K)' | 'Magnetic Track Spotlights' | 'Statement Brass Chandelier' | 'Smart Scene Dimmable Automation'>('Smart Scene Dimmable Automation');
-  const [doorSpec, setDoorSpec] = useState<'2.4m Solid Mahogany Pivot' | 'Acoustic Flush Timber' | 'Thermal-Break Double Glazed Glass Sliders' | 'Motorized Security Shutters'>('2.4m Solid Mahogany Pivot');
-  const [gateSpec, setGateSpec] = useState<'Automated Cantilever Sliding Gate' | 'Biometric Intercom & CCTV Sync' | '10-Strand Electric Fence & Razor Wire' | 'Full Perimeter Smart Shield'>('Full Perimeter Smart Shield');
-  
-  // Green Energy & Utilities
   const [includeSolarPv, setIncludeSolarPv] = useState(true);
-  const [includeBorehole, setIncludeBorehole] = useState(true);
+  const [includeBorehole, setIncludeBorehole] = useState(false);
   const [includeRainwaterTank, setIncludeRainwaterTank] = useState(true);
   const [includeBackupGenerator, setIncludeBackupGenerator] = useState(false);
-  const [furnitureStaging, setFurnitureStaging] = useState<'Minimalist Built-in Custom Teak' | 'Italian Leather & Natural Stone' | 'Unfurnished / Bare Shell'>('Italian Leather & Natural Stone');
 
-  // STEP 4: AI BLUEPRINT VISUALIZER & CHATBOT / NOTES
-  const [aiPromptCustomNote, setAiPromptCustomNote] = useState('');
-  const [aiGeneratedConceptUrl, setAiGeneratedConceptUrl] = useState<string | null>(null);
-  const [aiGenerating, setAiGenerating] = useState(false);
+  // STEP 3: PRACTICAL SCOPE NOTES & DELIVERY TIMELINE
+  const [targetMonths, setTargetMonths] = useState<number>(floorLevels > 4 ? 18 : 10);
   const [notesList, setNotesList] = useState<string[]>([
-    'Ensure master ensuite has double vanity and floor-to-ceiling porcelain slab tiles.',
-    'Orientation must maximize natural cross-ventilation from the Ngong Hills breeze.',
-    'Borehole filtration plant must be tucked neatly behind the generator shed.'
+    'Prioritize natural cross-ventilation and daylight across living rooms and bedrooms.',
+    'Separate wet-area plumbing ducts for straightforward maintenance access.',
   ]);
   const [newNoteText, setNewNoteText] = useState('');
 
-  // AI Chat Assistant
-  const [chatMessages, setChatMessages] = useState<{ sender: 'user' | 'assistant'; text: string }[]>([
-    {
-      sender: 'assistant',
-      text: 'Hello! I am your FUNDI Architectural & Building Code Assistant. I can review your room sizes, Kenya building code standards (Eurocode / NCA / KEBS), and permit requirements for your Karen project. How can I help?'
-    }
-  ]);
-  const [chatInput, setChatInput] = useState('');
-
-  // STEP 5: BUDGET & ESCROW
-  const [finishLevel, setFinishLevel] = useState<FinishLevel>('luxury');
+  // STEP 4: PAYMENT SCHEDULE (DIRECT MILESTONE PRIMARY, ESCROW MAINTAINED AS CONSIDERATION)
+  const [paymentMode, setPaymentMode] = useState<PaymentScheduleMode>('direct_milestone');
+  const [mobilizationPct, setMobilizationPct] = useState<number>(10);
+  const [retentionPct, setRetentionPct] = useState<number>(5);
+  const [showEscrowConsideration, setShowEscrowConsideration] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Calculation helpers
-  const totalApartmentUnits = apartmentMix.bedsitters + apartmentMix.oneBed + apartmentMix.twoBed + apartmentMix.threeBed + apartmentMix.penthouses;
+  // Calculations for Apartment Floor Groups
+  const addFloorGroup = () => {
+    const lastTo = floorLayouts.length > 0 ? floorLayouts[floorLayouts.length - 1].toFloor : 0;
+    const nextFloor = Math.min(Math.max(1, lastTo + 1), Math.max(1, floorLevels));
+    setFloorLayouts((prev) => [
+      ...prev,
+      {
+        id: `fg-${Date.now()}`,
+        label: `Floor ${nextFloor} Custom Mix`,
+        fromFloor: nextFloor,
+        toFloor: Math.max(nextFloor, floorLevels),
+        units: { bedsitters: 0, oneBed: 2, twoBed: 2, threeBed: 0, penthouses: 0, retailOrOfficeSqm: 0 },
+      },
+    ]);
+  };
+
+  const removeFloorGroup = (id: string) => {
+    if (floorLayouts.length <= 1) return;
+    setFloorLayouts((prev) => prev.filter((fg) => fg.id !== id));
+  };
+
+  const updateFloorGroup = (id: string, patch: Partial<FloorLayoutGroup>) => {
+    setFloorLayouts((prev) => prev.map((fg) => (fg.id === id ? { ...fg, ...patch } : fg)));
+  };
+
+  const updateFloorUnitCount = (
+    groupId: string,
+    key: keyof FloorLayoutGroup['units'],
+    value: number
+  ) => {
+    setFloorLayouts((prev) =>
+      prev.map((fg) =>
+        fg.id === groupId
+          ? { ...fg, units: { ...fg.units, [key]: Math.max(0, value) } }
+          : fg
+      )
+    );
+  };
+
+  const updateRoomSpec = (id: string, field: 'count' | 'sqmEach', val: number) => {
+    setRoomSpecs((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, [field]: Math.max(0, val) } : r))
+    );
+  };
+
+  // Compute Built-up Area dynamically
+  const apartmentSummary = floorLayouts.reduce(
+    (acc, grp) => {
+      const span = Math.max(1, grp.toFloor - grp.fromFloor + 1);
+      const unitsPerFloor =
+        grp.units.bedsitters +
+        grp.units.oneBed +
+        grp.units.twoBed +
+        grp.units.threeBed +
+        grp.units.penthouses;
+      const netAreaPerFloor =
+        grp.units.bedsitters * unitSizesSqm.bedsitters +
+        grp.units.oneBed * unitSizesSqm.oneBed +
+        grp.units.twoBed * unitSizesSqm.twoBed +
+        grp.units.threeBed * unitSizesSqm.threeBed +
+        grp.units.penthouses * unitSizesSqm.penthouses +
+        grp.units.retailOrOfficeSqm;
+      return {
+        totalUnits: acc.totalUnits + unitsPerFloor * span,
+        netAreaSqm: acc.netAreaSqm + netAreaPerFloor * span,
+        coveredFloors: Math.max(acc.coveredFloors, grp.toFloor),
+      };
+    },
+    { totalUnits: 0, netAreaSqm: 0, coveredFloors: 0 }
+  );
+
+  const bespokeRoomAreaSqm = roomSpecs.reduce((sum, r) => sum + r.count * r.sqmEach, 0);
+  const bespokeGrossSqm = Math.round(bespokeRoomAreaSqm * (floorLevels > 1 ? 1.15 : 1.08));
+
+  const commercialPerDesk =
+    officeSpacingType === 'Open-Plan (8m²/desk)'
+      ? 8
+      : officeSpacingType === 'Executive Suites (12m²/desk)'
+      ? 12
+      : 14;
+  const commercialGrossSqm = Math.round(officeDeskCapacity * commercialPerDesk * 1.2);
+
+  // Circulation factor (corridors, stairs, elevator shafts for multi-storey)
+  const circulationFactor = floorLevels > 4 ? 1.18 : floorLevels > 1 ? 1.12 : 1.05;
+  const basementSqm = includeBasement ? Math.round((mainCategory === 'residential-apartments' ? apartmentSummary.netAreaSqm / Math.max(1, floorLevels) : bespokeGrossSqm / Math.max(1, floorLevels))) : 0;
+
+  const computedBuiltUpSqm =
+    mainCategory === 'residential-apartments'
+      ? Math.round(apartmentSummary.netAreaSqm * circulationFactor) + basementSqm
+      : mainCategory === 'commercial-office'
+      ? commercialGrossSqm + basementSqm
+      : bespokeGrossSqm + basementSqm;
 
   const calculateBudgetEstimate = () => {
-    let ratePerSqm = 65000; // standard
-    if (finishLevel === 'basic') ratePerSqm = 48000;
-    if (finishLevel === 'premium') ratePerSqm = 78000;
-    if (finishLevel === 'luxury') ratePerSqm = 98000;
+    let ratePerSqm = 56000;
+    if (finishLevel === 'basic') ratePerSqm = 44000;
+    if (finishLevel === 'premium') ratePerSqm = 74000;
+    if (finishLevel === 'luxury') ratePerSqm = 95000;
 
-    let area = estimatedPlinthSqm;
-    if (mainCategory === 'residential-apartments') {
-      area = (apartmentMix.bedsitters * 24) + (apartmentMix.oneBed * 45) + (apartmentMix.twoBed * 75) + (apartmentMix.threeBed * 110) + (apartmentMix.penthouses * 180);
-    } else if (mainCategory === 'commercial-office') {
-      area = officeDeskCapacity * 10;
-    }
+    // Height & structural complexity multiplier for taller buildings
+    const heightMultiplier =
+      floorLevels >= 12 ? 1.18 : floorLevels >= 5 ? 1.09 : 1.0;
 
-    let base = area * ratePerSqm;
-    if (includeSolarPv) base += 1450000;
+    let base = computedBuiltUpSqm * ratePerSqm * heightMultiplier;
+    if (floorLevels >= 5) base += 4500000; // passenger lift & fire escape allowance
+    if (includeSolarPv) base += 1250000;
     if (includeBorehole) base += 1850000;
-    if (includeRainwaterTank) base += 450000;
+    if (includeRainwaterTank) base += 420000;
     if (includeBackupGenerator) base += 950000;
 
     return Math.round(base);
@@ -149,294 +253,532 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
 
   const currentBudgetKes = calculateBudgetEstimate();
 
-  // Aesthetic library
-  const aestheticOptions = [
+  // Dynamic milestone tranches
+  const stageAllocationPct = Math.max(10, 100 - mobilizationPct - retentionPct);
+  const paymentTranches = [
+    ...(mobilizationPct > 0
+      ? [
+          {
+            label: 'Site Mobilization & Preliminaries',
+            pct: mobilizationPct,
+            amountKes: Math.round((currentBudgetKes * mobilizationPct) / 100),
+            trigger: 'Contract signature & site handover',
+          },
+        ]
+      : []),
     {
-      id: 'old-money',
-      name: 'Old Money / Classic Georgian',
-      tagline: 'Timeless ashlar stone, portico columns, arched dormers & copper detailing',
-      details: 'Hand-dressed quarry ashlar stone, symmetrical portico with classical columns, arched dormer roof windows, copper gutters, and herringbone hardwood parquet.',
-      image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800&auto=format&fit=crop'
+      label: 'Substructure & Foundations',
+      pct: Math.round(stageAllocationPct * 0.24),
+      amountKes: Math.round((currentBudgetKes * (stageAllocationPct * 0.24)) / 100),
+      trigger: 'Excavation, blinding & foundation concrete verified',
     },
     {
-      id: 'minimalist-modern',
-      name: 'Minimalist Modern',
-      tagline: 'Clean cantilevered planes, floor-to-ceiling glass & fair-face concrete',
-      details: 'Deep cantilevered floorplates, curtain wall glazing, board-marked fair-face concrete, shadow gap trims, and an open-tread floating timber staircase.',
-      image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=800&auto=format&fit=crop'
+      label: `Superstructure & Floor Slabs (${floorLevels} ${floorLevels === 1 ? 'Level' : 'Levels'})`,
+      pct: Math.round(stageAllocationPct * 0.36),
+      amountKes: Math.round((currentBudgetKes * (stageAllocationPct * 0.36)) / 100),
+      trigger: 'Paid proportionally per floor slab & masonry stage',
     },
     {
-      id: 'italian-tuscan',
-      name: 'Italian Tuscan / Mediterranean',
-      tagline: 'Terracotta pantile roof, limestone stucco & arched loggias',
-      details: 'Warm terracotta roof tiles, textured limestone plaster, arched veranda loggias, wrought iron Juliet balconies, and rustic exposed timber rafters.',
-      image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=800&auto=format&fit=crop'
+      label: 'Roofing, MEP Rough-In & Finishes',
+      pct: Math.round(stageAllocationPct * 0.4),
+      amountKes: Math.round((currentBudgetKes * (stageAllocationPct * 0.4)) / 100),
+      trigger: 'Roof watertight, wiring/plumbing & final finishes checked',
     },
-    {
-      id: 'contemporary-tropical',
-      name: 'Contemporary Tropical',
-      tagline: 'Deep timber eaves, breeze blocks & internal courtyard lightwells',
-      details: '1.8m deep overhanging timber eaves, cross-ventilation breeze blocks, internal garden lightwells, louvered teak solar screens, and natural stone water features.',
-      image: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?q=80&w=800&auto=format&fit=crop'
-    },
-    {
-      id: 'brutalist-industrial',
-      name: 'Brutalist / Industrial Chic',
-      tagline: 'Raw architectural concrete, black crittall steel & double-height voids',
-      details: 'Raw off-shutter concrete walls, black crittall steel-framed windows, exposed ductwork and conduits, polished concrete screed, and double-height loft volumes.',
-      image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=800&auto=format&fit=crop'
-    },
-    {
-      id: 'afro-modern',
-      name: 'Afro-Modern / Swahili Coastal',
-      tagline: 'Coral stone masonry, carved Lamu portals & makuti-thatched terraces',
-      details: 'Whitewashed coral rag stone masonry, hand-carved Lamu hardwood double entrance doors, makuti/timber pergola terraces, and built-in baraza daybeds.',
-      image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=800&auto=format&fit=crop'
-    }
+    ...(retentionPct > 0
+      ? [
+          {
+            label: 'Defects Liability Retention Holdback',
+            pct: retentionPct,
+            amountKes: Math.round((currentBudgetKes * retentionPct) / 100),
+            trigger: 'Released 90–180 days post-handover after snag clearance',
+          },
+        ]
+      : []),
   ];
-
-  // AI Concept Generation handler
-  const handleGenerateAiConcept = () => {
-    setAiGenerating(true);
-    setTimeout(() => {
-      const selectedAestheticObj = aestheticOptions.find(a => a.id === aestheticStyle);
-      setAiGeneratedConceptUrl(selectedAestheticObj?.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800&auto=format&fit=crop');
-      setAiGenerating(false);
-    }, 1200);
-  };
 
   const handleAddNote = () => {
     if (!newNoteText.trim()) return;
-    setNotesList(prev => [...prev, newNoteText.trim()]);
+    setNotesList((prev) => [...prev, newNoteText.trim()]);
     setNewNoteText('');
-  };
-
-  const handleSendChat = () => {
-    if (!chatInput.trim()) return;
-    const userText = chatInput.trim();
-    setChatMessages(prev => [...prev, { sender: 'user', text: userText }]);
-    setChatInput('');
-
-    setTimeout(() => {
-      let reply = "Your architectural specifications comply with the Kenya National Building Code 2024 and Nairobi County zoning guidelines. Ensure your structural engineer signs off on column rebar cages prior to casting.";
-      const lower = userText.toLowerCase();
-      if (lower.includes('permit') || lower.includes('nca') || lower.includes('approval')) {
-        reply = "For Nairobi County building approvals, you will need: 1) Architectural scheme approved by BORAQS registered architect, 2) Structural drawings certified by EBK engineer, 3) NEMA EIA licence, 4) 0.5% NCA levy clearance receipt for values over KES 5M.";
-      } else if (lower.includes('solar') || lower.includes('power')) {
-        reply = "Your 10kW hybrid solar array with 15kWh LiFePO4 batteries will supply ~45kWh per sunny day in Kenya, offsetting 85-95% of your daytime loads, with seamless 20ms UPS changeover.";
-      } else if (lower.includes('shower') || lower.includes('plumbing') || lower.includes('borehole')) {
-        reply = "For Karen and Nairobi West, ground water typically has moderate fluoride levels. Your proposed RO (Reverse Osmosis) plant will ensure potable drinking water directly to all kitchen and bath fixtures.";
-      }
-      setChatMessages(prev => [...prev, { sender: 'assistant', text: reply }]);
-    }, 600);
   };
 
   const handleCompleteWizard = async () => {
     setSubmitting(true);
     try {
-      const selectedAestheticObj = aestheticOptions.find(a => a.id === aestheticStyle);
-      const titleName = `${ward} ${aestheticOptions.find(a => a.id === aestheticStyle)?.name.split('/')[0]} ${mainCategory === 'residential-bespoke' ? bespokeSubtype : mainCategory === 'residential-apartments' ? `${totalApartmentUnits}-Unit Apartment Block` : 'Commercial Office'}`;
+      const titleName =
+        mainCategory === 'residential-bespoke'
+          ? `${ward} ${floorLevels}-Storey ${bespokeSubtype}`
+          : mainCategory === 'residential-apartments'
+          ? `${ward} ${floorLevels}-Storey Apartments (${apartmentSummary.totalUnits} Units)`
+          : `${ward} ${floorLevels}-Storey Commercial Block`;
 
       const newProj = await api.createProject({
         title: titleName,
-        buildingType: (mainCategory === 'residential-bespoke' ? 'Mansion or villa' : mainCategory === 'residential-apartments' ? 'Apartment block' : 'Office') as BuildingType,
+        buildingType: (mainCategory === 'residential-bespoke'
+          ? 'Mansion or villa'
+          : mainCategory === 'residential-apartments'
+          ? 'Apartment block'
+          : 'Office') as BuildingType,
         worksType: 'New build',
         county,
         ward,
         plotSize,
-        sizeSqm: mainCategory === 'residential-apartments' ? 850 : estimatedPlinthSqm,
+        sizeSqm: computedBuiltUpSqm,
         floors: floorLevels,
+        floorLayouts: mainCategory === 'residential-apartments' ? floorLayouts : undefined,
+        roomSpecs: mainCategory === 'residential-bespoke' ? roomSpecs : undefined,
+        paymentMode,
+        architecturalStatus,
         finishLevel,
-        budgetBaselineMinor: currentBudgetKes * 100
+        budgetBaselineMinor: currentBudgetKes * 100,
       });
 
-      confetti({ particleCount: 75, spread: 70 });
+      confetti({ particleCount: 60, spread: 65 });
       navigate(`/app/projects/${newProj.id}`);
-    } catch (e: any) {
-      alert(e.message || 'Error creating project');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F1EA] py-8 sm:py-12 w-full max-w-full overflow-x-hidden min-w-0">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
-        
-        {/* Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F6FEB]/10 text-[#1F6FEB] text-xs font-mono font-bold">
-            <Sparkles className="w-3.5 h-3.5 text-[#C8A24A]" />
-            <span>AI-POWERED ARCHITECTURAL SPECIFICATION WIZARD</span>
-          </div>
-          <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-[#0B1B2B] tracking-tight">
-            Design Your Dream Structure to Blueprint
-          </h1>
-          <p className="text-xs sm:text-sm text-[#2B4560]/75 max-w-xl mx-auto leading-relaxed">
-            Specify every detail—from apartment unit mixes or office desk density to Old Money vs Modern aesthetics, rainfall showers, solar power, and gate security.
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#F7F7F5] w-full max-w-full overflow-x-clip">
+      <AtmosphericSubHero
+        compact
+        kicker="Project Build & Scope Configurator"
+        title="Configure your floors, rooms & budget"
+        subtitle="Define any number of storeys, vary apartment unit mixes across floors, set individual room sizes, and generate a structured payment schedule."
+        imageSrc={APP_IMAGES.heroWorkspaceTower}
+        imageAlt="Multi-storey construction tower under active structural framing"
+        metrics={[
+          {
+            label: 'Total Floor Area',
+            value: `${computedBuiltUpSqm.toLocaleString()} m²`,
+            hint: `${floorLevels} ${floorLevels === 1 ? 'Storey' : 'Storeys'}${includeBasement ? ' + Basement' : ''}`,
+          },
+          {
+            label: 'Live Budget Estimate',
+            value: api.formatMoney(currentBudgetKes * 100, currency),
+            hint: `${county} · ${finishLevel.toUpperCase()} tier`,
+            accent: 'orange',
+          },
+        ]}
+      />
 
-        {/* Stepper Progress Bar */}
-        <div className="bg-white p-4 rounded-2xl border border-[#2B4560]/15 shadow-2xs">
-          <div className="grid grid-cols-5 gap-2 text-center">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-7">
+        {/* 4-Step Progress Bar */}
+        <div className="glass-panel-light p-3.5 rounded-2xl shadow-xs">
+          <div className="grid grid-cols-4 gap-2">
             {[
-              { num: 1, label: 'Typology & Scale' },
-              { num: 2, label: 'Aesthetic Style' },
-              { num: 3, label: 'Amenities & Specs' },
-              { num: 4, label: 'AI Concept & Notes' },
-              { num: 5, label: 'Escrow & BoQ' }
+              { num: 1, label: 'Floors & Rooms' },
+              { num: 2, label: 'Drawings & Specs' },
+              { num: 3, label: 'Notes & Timeline' },
+              { num: 4, label: 'BoQ & Payments' },
             ].map((s) => (
-              <div 
-                key={s.num} 
+              <button
+                key={s.num}
+                type="button"
                 onClick={() => setStep(s.num)}
-                className={`flex flex-col items-center cursor-pointer group transition-all`}
-              >
-                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold transition-all ${
+                className={`flex items-center justify-center sm:justify-start gap-2.5 p-2 rounded-lg text-left transition-colors cursor-pointer ${
                   step === s.num
-                    ? 'bg-[#0B1B2B] text-white ring-2 ring-[#C8A24A]'
+                    ? 'bg-[#121417] text-white'
                     : step > s.num
-                    ? 'bg-[#1E9E6A] text-white'
-                    : 'bg-gray-100 text-[#2B4560] group-hover:bg-gray-200'
-                }`}>
-                  {step > s.num ? <Check className="w-4 h-4" /> : s.num}
-                </div>
-                <span className={`text-[10px] sm:text-[11px] font-semibold mt-1 hidden sm:block ${
-                  step === s.num ? 'text-[#0B1B2B] font-bold' : 'text-[#2B4560]/70'
-                }`}>
-                  {s.label}
+                    ? 'bg-[#F7F7F5] text-[#111827]'
+                    : 'text-[#6B7280] hover:bg-[#F7F7F5]'
+                }`}
+              >
+                <span
+                  className={`w-6 h-6 rounded-full flex items-center justify-center font-mono text-xs font-bold shrink-0 ${
+                    step === s.num
+                      ? 'bg-[#EA580C] text-white'
+                      : step > s.num
+                      ? 'bg-[#16A34A] text-white'
+                      : 'bg-[#E5E7EB] text-[#4B5563]'
+                  }`}
+                >
+                  {step > s.num ? <Check className="w-3.5 h-3.5" /> : s.num}
                 </span>
-              </div>
+                <span className="text-xs font-semibold hidden sm:inline truncate">{s.label}</span>
+              </button>
             ))}
           </div>
         </div>
 
         {/* ========================================================
-            STEP 1: BUILDING TYPOLOGY & SCALE PLANNING
+            STEP 1: STRUCTURE, UNLIMITED FLOORS, PER-FLOOR & ROOM SIZES
            ======================================================== */}
         {step === 1 && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#2B4560]/15 shadow-sm space-y-6">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E7EB] space-y-6">
             <div>
-              <span className="text-xs font-mono font-bold text-[#1F6FEB] uppercase">STEP 1 OF 5</span>
-              <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0B1B2B] mt-0.5">
-                Choose Structure Type & Space Capacity
+              <span className="text-xs font-mono font-semibold text-[#EA580C] uppercase">
+                Step 1 of 4
+              </span>
+              <h2 className="font-display font-bold text-xl text-[#111827] mt-0.5">
+                Building Typology, Storeys & Room Dimensions
               </h2>
-              <p className="text-xs text-[#2B4560]/75 mt-1">
-                Select your building classification to configure residential suites, multi-unit apartment breakdowns, or commercial office floorplates.
-              </p>
             </div>
 
-            {/* Three Primary Typology Buttons */}
+            {/* Primary Typology Selector */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 type="button"
                 onClick={() => setMainCategory('residential-bespoke')}
-                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                   mainCategory === 'residential-bespoke'
-                    ? 'bg-[#0B1B2B] text-white border-[#0B1B2B] shadow-md ring-2 ring-[#C8A24A]/40'
-                    : 'bg-[#F4F1EA]/60 border-[#2B4560]/15 text-[#0B1B2B] hover:bg-white'
+                    ? 'bg-[#121417] text-white border-[#121417]'
+                    : 'bg-[#F7F7F5] border-[#E5E7EB] text-[#111827] hover:bg-white'
                 }`}
               >
-                <Home className="w-5 h-5 mb-2 text-[#C8A24A]" />
-                <h3 className="font-bold text-sm">Bespoke Residential</h3>
-                <p className="text-[11px] opacity-75 mt-1">Single Villa, Bungalow, Maisonette, Duplex or Penthouse</p>
+                <Home className="w-5 h-5 mb-2 text-[#EA580C]" />
+                <div className="font-bold text-sm">Single Home / Villa</div>
+                <p className="text-[11px] opacity-75 mt-1">
+                  Configure room counts & individual room sqm sizes
+                </p>
               </button>
 
               <button
                 type="button"
                 onClick={() => setMainCategory('residential-apartments')}
-                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                   mainCategory === 'residential-apartments'
-                    ? 'bg-[#0B1B2B] text-white border-[#0B1B2B] shadow-md ring-2 ring-[#C8A24A]/40'
-                    : 'bg-[#F4F1EA]/60 border-[#2B4560]/15 text-[#0B1B2B] hover:bg-white'
+                    ? 'bg-[#121417] text-white border-[#121417]'
+                    : 'bg-[#F7F7F5] border-[#E5E7EB] text-[#111827] hover:bg-white'
                 }`}
               >
-                <Building2 className="w-5 h-5 mb-2 text-[#1F6FEB]" />
-                <h3 className="font-bold text-sm">Multi-Unit Apartments</h3>
-                <p className="text-[11px] opacity-75 mt-1">Bedsitters, 1-Bed, 2-Bed, 3-Bed and Penthouses</p>
+                <Building2 className="w-5 h-5 mb-2 text-[#EA580C]" />
+                <div className="font-bold text-sm">Apartments / Mixed-Use</div>
+                <p className="text-[11px] opacity-75 mt-1">
+                  Unlimited storeys with per-floor unit mixes & unit sizes
+                </p>
               </button>
 
               <button
                 type="button"
                 onClick={() => setMainCategory('commercial-office')}
-                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                   mainCategory === 'commercial-office'
-                    ? 'bg-[#0B1B2B] text-white border-[#0B1B2B] shadow-md ring-2 ring-[#C8A24A]/40'
-                    : 'bg-[#F4F1EA]/60 border-[#2B4560]/15 text-[#0B1B2B] hover:bg-white'
+                    ? 'bg-[#121417] text-white border-[#121417]'
+                    : 'bg-[#F7F7F5] border-[#E5E7EB] text-[#111827] hover:bg-white'
                 }`}
               >
-                <Briefcase className="w-5 h-5 mb-2 text-[#1E9E6A]" />
-                <h3 className="font-bold text-sm">Commercial & Office</h3>
-                <p className="text-[11px] opacity-75 mt-1">Corporate floorplates, occupancy spacing, meeting pods</p>
+                <Briefcase className="w-5 h-5 mb-2 text-[#EA580C]" />
+                <div className="font-bold text-sm">Commercial & Office</div>
+                <p className="text-[11px] opacity-75 mt-1">
+                  Multi-floor office plates, workstation spacing & retail
+                </p>
               </button>
             </div>
 
-            {/* Subtype Specific Controls */}
-            {mainCategory === 'residential-bespoke' && (
-              <div className="space-y-3 p-4 bg-[#F4F1EA]/60 rounded-2xl border border-[#2B4560]/10">
-                <label className="text-xs font-bold text-[#0B1B2B] block">
-                  Select Residential Dwelling Sub-Type:
+            {/* Arbitrary Number of Floors Configurator */}
+            <div className="p-4 sm:p-5 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <label className="text-xs font-bold text-[#111827] block">
+                    Total Above-Ground Storeys / Floors (Any Height)
+                  </label>
+                  <p className="text-[11px] text-[#4B5563]">
+                    Enter any floor count — single level, 4-storey walk-up, 12-storey apartment, or 25+ storey tower.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setFloorLevels((f) => Math.max(1, f - 1))}
+                    className="w-9 h-9 rounded-lg border border-[#E5E7EB] bg-white hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                    aria-label="Decrease floors"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    max={60}
+                    value={floorLevels}
+                    onChange={(e) => setFloorLevels(Math.max(1, Number(e.target.value) || 1))}
+                    className="w-20 h-9 text-center font-mono font-bold text-sm bg-white rounded-lg border border-[#E5E7EB] focus:outline-[#EA580C]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setFloorLevels((f) => f + 1)}
+                    className="w-9 h-9 rounded-lg bg-[#121417] text-white hover:bg-[#EA580C] flex items-center justify-center cursor-pointer transition-colors"
+                    aria-label="Increase floors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5E7EB]">
+                <div className="flex flex-wrap gap-1.5">
+                  {[1, 2, 4, 8, 12, 20].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setFloorLevels(preset)}
+                      className={`px-2.5 py-1 rounded text-[11px] font-mono font-semibold border cursor-pointer transition-colors ${
+                        floorLevels === preset
+                          ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                          : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:text-[#111827]'
+                      }`}
+                    >
+                      {preset} {preset === 1 ? 'Floor' : 'Floors'}
+                    </button>
+                  ))}
+                </div>
+
+                <label className="flex items-center gap-2 text-xs font-medium text-[#111827] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={includeBasement}
+                    onChange={(e) => setIncludeBasement(e.target.checked)}
+                    className="accent-[#EA580C] w-4 h-4"
+                  />
+                  <span>Include Basement Parking Level</span>
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  {(['Villa', 'Bungalow', 'Maisonette', 'Duplex', 'Penthouse'] as const).map(type => (
+              </div>
+
+              {floorLevels >= 5 && (
+                <div className="text-[11px] text-[#4B5563] bg-white px-3 py-2 rounded-lg border border-[#E5E7EB] flex items-center gap-2">
+                  <Info className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
+                  <span>
+                    Buildings with 5+ storeys require passenger lift shafts, pressurized fire escape stairs, and reinforced frame sizing (automatically included in estimate).
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* MODE A: BESPOKE RESIDENTIAL + GRANULAR ROOM SIZE BUILDER */}
+            {mainCategory === 'residential-bespoke' && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap gap-2">
+                  {(['Villa', 'Bungalow', 'Maisonette', 'Duplex', 'Penthouse'] as const).map((type) => (
                     <button
                       key={type}
                       type="button"
                       onClick={() => setBespokeSubtype(type)}
-                      className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                      className={`py-2 px-3.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                         bespokeSubtype === type
-                          ? 'bg-[#0B1B2B] text-white border-[#0B1B2B]'
-                          : 'bg-white text-[#2B4560] border-gray-200 hover:bg-gray-50'
+                          ? 'bg-[#121417] text-white border-[#121417]'
+                          : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:text-[#111827]'
                       }`}
                     >
                       {type}
                     </button>
                   ))}
                 </div>
+
+                <div className="p-5 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-bold text-sm text-[#111827]">
+                        Room-by-Room Count & Size Breakdown
+                      </h3>
+                      <p className="text-[11px] text-[#4B5563]">
+                        Adjust how many of each room you want and customize individual room area (m²).
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-[#EA580C]">
+                      Gross Built Area: {bespokeGrossSqm.toLocaleString()} m²
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {roomSpecs.map((room) => (
+                      <div
+                        key={room.id}
+                        className="bg-white p-3.5 rounded-xl border border-[#E5E7EB] flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold text-xs text-[#111827] truncate">
+                            {room.label}
+                          </div>
+                          <div className="text-[11px] font-mono text-[#6B7280] mt-0.5">
+                            Subtotal: {room.count * room.sqmEach} m²
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="text-center">
+                            <span className="block text-[9px] uppercase text-[#6B7280]">Qty</span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={20}
+                              value={room.count}
+                              onChange={(e) => updateRoomSpec(room.id, 'count', Number(e.target.value))}
+                              className="w-12 py-1 text-center font-mono text-xs font-bold border border-[#E5E7EB] rounded"
+                            />
+                          </div>
+                          <div className="text-center">
+                            <span className="block text-[9px] uppercase text-[#6B7280]">m² each</span>
+                            <input
+                              type="number"
+                              min={3}
+                              max={120}
+                              value={room.sqmEach}
+                              onChange={(e) => updateRoomSpec(room.id, 'sqmEach', Number(e.target.value))}
+                              className="w-14 py-1 text-center font-mono text-xs font-bold border border-[#E5E7EB] rounded"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
 
-            {/* Apartment Mix Counter */}
+            {/* MODE B: MULTI-FLOOR PER-FLOOR APARTMENT / MIXED-USE CONFIGURATOR */}
             {mainCategory === 'residential-apartments' && (
-              <div className="p-4 bg-[#F4F1EA]/60 rounded-2xl border border-[#2B4560]/10 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-bold text-xs text-[#0B1B2B]">Apartment Unit Mix Allocation:</h4>
-                    <span className="text-[11px] text-[#2B4560]/70">Configure how many of each unit type your block will feature</span>
+              <div className="space-y-4">
+                {/* Unit Type Floor Area Benchmarks */}
+                <div className="p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-bold text-xs text-[#111827]">
+                        Target Unit Sizes (m² per unit archetype)
+                      </h3>
+                      <p className="text-[11px] text-[#4B5563]">
+                        Customize typical sizes — Kenya standards: Studio 20–35m², 1-Bed 40–60m², 2-Bed 70–105m², 3-Bed 110–150m².
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-[#EA580C]">
+                      {apartmentSummary.totalUnits} Total Units · {computedBuiltUpSqm.toLocaleString()} m²
+                    </span>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-[#1F6FEB] text-white text-xs font-mono font-bold">
-                    Total: {totalApartmentUnits} Units
-                  </span>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {(
+                      [
+                        { key: 'bedsitters', label: 'Bedsitter (m²)' },
+                        { key: 'oneBed', label: '1-Bedroom (m²)' },
+                        { key: 'twoBed', label: '2-Bedroom (m²)' },
+                        { key: 'threeBed', label: '3-Bedroom (m²)' },
+                        { key: 'penthouses', label: 'Penthouse (m²)' },
+                      ] as const
+                    ).map((u) => (
+                      <div key={u.key} className="bg-white p-2.5 rounded-lg border border-[#E5E7EB]">
+                        <label className="text-[10px] font-semibold text-[#4B5563] block mb-1">
+                          {u.label}
+                        </label>
+                        <input
+                          type="number"
+                          min={16}
+                          max={400}
+                          value={unitSizesSqm[u.key]}
+                          onChange={(e) =>
+                            setUnitSizesSqm((prev) => ({
+                              ...prev,
+                              [u.key]: Math.max(16, Number(e.target.value) || 16),
+                            }))
+                          }
+                          className="w-full text-xs font-mono font-bold px-2 py-1 rounded border border-[#E5E7EB]"
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  {[
-                    { key: 'bedsitters', label: 'Bedsitters / Studios (24m²)', val: apartmentMix.bedsitters },
-                    { key: 'oneBed', label: '1-Bedroom (45m²)', val: apartmentMix.oneBed },
-                    { key: 'twoBed', label: '2-Bedroom (75m²)', val: apartmentMix.twoBed },
-                    { key: 'threeBed', label: '3-Bedroom En-Suite (110m²)', val: apartmentMix.threeBed },
-                    { key: 'penthouses', label: 'Penthouse Duplex (180m²)', val: apartmentMix.penthouses }
-                  ].map(unit => (
-                    <div key={unit.key} className="bg-white p-3 rounded-xl border border-[#2B4560]/10 text-center space-y-2">
-                      <span className="text-[11px] font-bold text-[#0B1B2B] block leading-tight">{unit.label}</span>
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setApartmentMix(prev => ({ ...prev, [unit.key]: Math.max(0, (prev as any)[unit.key] - 1) }))}
-                          className="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-xs font-bold"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </button>
-                        <span className="font-mono font-bold text-sm text-[#0B1B2B] min-w-5">
-                          {unit.val}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setApartmentMix(prev => ({ ...prev, [unit.key]: (prev as any)[unit.key] + 1 }))}
-                          className="w-6 h-6 rounded bg-[#0B1B2B] text-white flex items-center justify-center text-xs font-bold"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
+                {/* Per-Floor Mix Groups */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-bold text-sm text-[#111827]">
+                        Per-Floor Unit Configuration
+                      </h3>
+                      <p className="text-[11px] text-[#4B5563]">
+                        Different floors can hold different house types (e.g., 1-Bed on Floor 1, 3-Bed on Floors 2–5).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addFloorGroup}
+                      className="px-3 py-1.5 rounded-lg bg-[#121417] hover:bg-[#EA580C] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Floor Mix</span>
+                    </button>
+                  </div>
+
+                  {floorLayouts.map((grp) => (
+                    <div
+                      key={grp.id}
+                      className="p-4 rounded-xl border border-[#E5E7EB] bg-white space-y-3"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
+                        <input
+                          type="text"
+                          value={grp.label}
+                          onChange={(e) => updateFloorGroup(grp.id, { label: e.target.value })}
+                          className="font-bold text-xs text-[#111827] bg-[#F7F7F5] px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] flex-1"
+                        />
+
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="text-[#4B5563]">Floors:</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={floorLevels}
+                            value={grp.fromFloor}
+                            onChange={(e) =>
+                              updateFloorGroup(grp.id, {
+                                fromFloor: Math.max(1, Number(e.target.value) || 1),
+                              })
+                            }
+                            className="w-14 px-2 py-1 text-center font-mono font-bold border border-[#E5E7EB] rounded"
+                          />
+                          <span>to</span>
+                          <input
+                            type="number"
+                            min={grp.fromFloor}
+                            max={floorLevels}
+                            value={grp.toFloor}
+                            onChange={(e) =>
+                              updateFloorGroup(grp.id, {
+                                toFloor: Math.max(grp.fromFloor, Number(e.target.value) || grp.fromFloor),
+                              })
+                            }
+                            className="w-14 px-2 py-1 text-center font-mono font-bold border border-[#E5E7EB] rounded"
+                          />
+                          {floorLayouts.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeFloorGroup(grp.id)}
+                              className="p-1.5 text-[#DC2626] hover:bg-red-50 rounded cursor-pointer"
+                              title="Remove floor group"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+                        {(
+                          [
+                            { key: 'bedsitters', label: 'Bedsitters / flr' },
+                            { key: 'oneBed', label: '1-Bed / flr' },
+                            { key: 'twoBed', label: '2-Bed / flr' },
+                            { key: 'threeBed', label: '3-Bed / flr' },
+                            { key: 'penthouses', label: 'Penthouse / flr' },
+                            { key: 'retailOrOfficeSqm', label: 'Retail m² / flr' },
+                          ] as const
+                        ).map((field) => (
+                          <div key={field.key} className="bg-[#F7F7F5] p-2 rounded-lg border border-[#E5E7EB]">
+                            <label className="block text-[10px] font-medium text-[#4B5563] mb-1">
+                              {field.label}
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              value={grp.units[field.key]}
+                              onChange={(e) =>
+                                updateFloorUnitCount(grp.id, field.key, Number(e.target.value) || 0)
+                              }
+                              className="w-full bg-white px-2 py-1 rounded border border-[#E5E7EB] font-mono font-bold text-xs"
+                            />
+                          </div>
+                        ))}
                       </div>
                     </div>
                   ))}
@@ -444,83 +786,124 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
               </div>
             )}
 
-            {/* Commercial Office Spacing */}
+            {/* MODE C: COMMERCIAL & OFFICE */}
             {mainCategory === 'commercial-office' && (
-              <div className="p-4 bg-[#F4F1EA]/60 rounded-2xl border border-[#2B4560]/10 space-y-3">
-                <label className="text-xs font-bold text-[#0B1B2B] block">
-                  Office Floorplate Density & Spacing Standard:
+              <div className="p-5 bg-[#F7F7F5] rounded-xl border border-[#E5E7EB] space-y-4">
+                <label className="text-xs font-bold text-[#111827] block">
+                  Floorplate Workspace & Suite Standard:
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {[
-                    'Open-Plan Creative (8m²/desk)',
-                    'Corporate Executive (12m²/desk)',
-                    'Medical / Clinic Suites',
-                    'Co-Working Hybrid'
-                  ].map((spacing) => (
+                  {(
+                    [
+                      'Open-Plan (8m²/desk)',
+                      'Executive Suites (12m²/desk)',
+                      'Medical / Clinic',
+                      'Co-Working Hybrid',
+                    ] as const
+                  ).map((spacing) => (
                     <button
                       key={spacing}
                       type="button"
-                      onClick={() => setOfficeSpacingType(spacing as any)}
-                      className={`p-3 rounded-xl text-xs font-semibold text-left border transition-all cursor-pointer ${
+                      onClick={() => setOfficeSpacingType(spacing)}
+                      className={`p-3 rounded-lg text-xs font-semibold text-left border cursor-pointer transition-colors ${
                         officeSpacingType === spacing
-                          ? 'bg-[#0B1B2B] text-white border-[#0B1B2B]'
-                          : 'bg-white text-[#2B4560] border-gray-200 hover:bg-gray-50'
+                          ? 'bg-[#121417] text-white border-[#121417]'
+                          : 'bg-white text-[#4B5563] border-[#E5E7EB]'
                       }`}
                     >
                       {spacing}
                     </button>
                   ))}
                 </div>
-
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs text-[#2B4560]">Target Desk / Occupancy Capacity:</span>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      value={officeDeskCapacity}
-                      onChange={(e) => setOfficeDeskCapacity(Number(e.target.value))}
-                      className="w-20 text-xs font-mono font-bold p-2 bg-white rounded-lg border text-center"
-                    />
-                    <span className="text-xs font-mono text-[#0B1B2B]">Workstations</span>
-                  </div>
+                  <span className="text-xs font-medium text-[#111827]">
+                    Total Workstation / Suite Capacity across {floorLevels} Floors:
+                  </span>
+                  <input
+                    type="number"
+                    min={5}
+                    value={officeDeskCapacity}
+                    onChange={(e) => setOfficeDeskCapacity(Math.max(5, Number(e.target.value) || 5))}
+                    className="w-24 text-xs font-mono font-bold p-2 bg-white rounded-lg border border-[#E5E7EB] text-center"
+                  />
                 </div>
               </div>
             )}
 
-            {/* Location & Site Metrics */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+            {/* Site Location */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#E5E7EB]">
               <div>
-                <label className="text-xs font-bold text-[#0B1B2B] block mb-1">County:</label>
+                <label className="text-xs font-semibold text-[#111827] block mb-1">County</label>
                 <select
                   value={county}
                   onChange={(e) => setCounty(e.target.value)}
-                  className="w-full text-xs p-2.5 rounded-xl border border-[#2B4560]/20 bg-[#F4F1EA]/50"
+                  className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB] bg-white"
                 >
                   <option value="Nairobi">Nairobi</option>
-                  <option value="Kiambu">Kiambu</option>
-                  <option value="Machakos">Machakos</option>
-                  <option value="Kajiado">Kajiado</option>
                   <option value="Mombasa">Mombasa</option>
+                  <option value="Kisumu">Kisumu</option>
                   <option value="Nakuru">Nakuru</option>
+                  <option value="Kiambu">Kiambu</option>
+                  <option value="Uasin Gishu (Eldoret)">Uasin Gishu (Eldoret)</option>
+                  <option value="Machakos">Machakos</option>
+                  <option value="Kilifi">Kilifi</option>
+                  <option value="Kajiado">Kajiado</option>
+                  <option value="Meru">Meru</option>
+                  <option value="Kakamega">Kakamega</option>
+                  <option value="Kisii">Kisii</option>
+                  <option value="Nyeri">Nyeri</option>
+                  <option value="Murang'a">Murang'a</option>
+                  <option value="Embu">Embu</option>
+                  <option value="Garissa">Garissa</option>
+                  <option value="Bungoma">Bungoma</option>
+                  <option value="Busia">Busia</option>
+                  <option value="Siaya">Siaya</option>
+                  <option value="Homa Bay">Homa Bay</option>
+                  <option value="Migori">Migori</option>
+                  <option value="Kericho">Kericho</option>
+                  <option value="Bomet">Bomet</option>
+                  <option value="Narok">Narok</option>
+                  <option value="Laikipia">Laikipia</option>
+                  <option value="Nyandarua">Nyandarua</option>
+                  <option value="Kirinyaga">Kirinyaga</option>
+                  <option value="Kitui">Kitui</option>
+                  <option value="Makueni">Makueni</option>
+                  <option value="Taita Taveta">Taita Taveta</option>
+                  <option value="Kwale">Kwale</option>
+                  <option value="Lamu">Lamu</option>
+                  <option value="Tana River">Tana River</option>
+                  <option value="Isiolo">Isiolo</option>
+                  <option value="Marsabit">Marsabit</option>
+                  <option value="Mandera">Mandera</option>
+                  <option value="Wajir">Wajir</option>
+                  <option value="Turkana">Turkana</option>
+                  <option value="West Pokot">West Pokot</option>
+                  <option value="Samburu">Samburu</option>
+                  <option value="Trans Nzoia">Trans Nzoia</option>
+                  <option value="Nandi">Nandi</option>
+                  <option value="Baringo">Baringo</option>
+                  <option value="Elgeyo Marakwet">Elgeyo Marakwet</option>
+                  <option value="Vihiga">Vihiga</option>
+                  <option value="Nyamira">Nyamira</option>
                 </select>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#0B1B2B] block mb-1">Ward / Area:</label>
+                <label className="text-xs font-semibold text-[#111827] block mb-1">Ward / Neighborhood</label>
                 <input
                   type="text"
                   value={ward}
                   onChange={(e) => setWard(e.target.value)}
-                  className="w-full text-xs p-2.5 rounded-xl border border-[#2B4560]/20 bg-[#F4F1EA]/50"
+                  className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB] bg-white"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#0B1B2B] block mb-1">Plot Size:</label>
+                <label className="text-xs font-semibold text-[#111827] block mb-1">Plot Size</label>
                 <select
                   value={plotSize}
                   onChange={(e) => setPlotSize(e.target.value)}
-                  className="w-full text-xs p-2.5 rounded-xl border border-[#2B4560]/20 bg-[#F4F1EA]/50"
+                  className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB] bg-white"
                 >
                   <option value="50x100 (0.125 Acre)">50x100 (0.125 Acre)</option>
                   <option value="0.25 Acre">0.25 Acre</option>
@@ -529,627 +912,596 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
                   <option value="2.00+ Acres">2.00+ Acres</option>
                 </select>
               </div>
+            </div>
 
+            <div className="pt-4 flex justify-end border-t border-[#E5E7EB]">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="px-6 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
+              >
+                <span>Continue to Drawings & Specifications</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            STEP 2: ARCHITECTURAL DRAWINGS STATUS, FINISH TIER & SPECS
+           ======================================================== */}
+        {step === 2 && (
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E7EB] space-y-6">
+            <div>
+              <span className="text-xs font-mono font-semibold text-[#EA580C] uppercase">
+                Step 2 of 4
+              </span>
+              <h2 className="font-display font-bold text-xl text-[#111827] mt-0.5">
+                Architectural Drawings, Finishes & Site Systems
+              </h2>
+            </div>
+
+            {/* Architectural Plan Status */}
+            <div className="p-5 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] space-y-4">
               <div>
-                <label className="text-xs font-bold text-[#0B1B2B] block mb-1">Floor Levels (G+N):</label>
-                <select
-                  value={floorLevels}
-                  onChange={(e) => setFloorLevels(Number(e.target.value))}
-                  className="w-full text-xs p-2.5 rounded-xl border border-[#2B4560]/20 bg-[#F4F1EA]/50"
+                <h3 className="font-bold text-sm text-[#111827] flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#EA580C]" />
+                  <span>Architectural & Structural Plans</span>
+                </h3>
+                <p className="text-xs text-[#4B5563] mt-0.5">
+                  Official designs should always be prepared and stamped by a licensed architect and structural engineer rather than automated mockups.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setArchitecturalStatus('has_drawings')}
+                  className={`p-4 rounded-xl border text-left cursor-pointer transition-colors ${
+                    architecturalStatus === 'has_drawings'
+                      ? 'bg-[#121417] text-white border-[#121417]'
+                      : 'bg-white text-[#111827] border-[#E5E7EB]'
+                  }`}
                 >
-                  <option value={1}>Single Storey (Ground Only)</option>
-                  <option value={2}>Double Storey (G + 1)</option>
-                  <option value={3}>3 Storeys (G + 2)</option>
-                  <option value={4}>4 Storeys (G + 3)</option>
-                  <option value={6}>6 Storeys (High-Density)</option>
+                  <div className="font-bold text-xs">I already have architectural drawings</div>
+                  <p className="text-[11px] opacity-75 mt-1">
+                    Attach plan reference or upload to your project workspace for costing and contractor bids.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setArchitecturalStatus('needs_architect')}
+                  className={`p-4 rounded-xl border text-left cursor-pointer transition-colors ${
+                    architecturalStatus === 'needs_architect'
+                      ? 'bg-[#121417] text-white border-[#121417]'
+                      : 'bg-white text-[#111827] border-[#E5E7EB]'
+                  }`}
+                >
+                  <div className="font-bold text-xs">Connect me with a licensed Architect</div>
+                  <p className="text-[11px] opacity-75 mt-1">
+                    Use this room & floor brief to hire an architect on FUNDI Marketplace with clear deliverables.
+                  </p>
+                </button>
+              </div>
+
+              {architecturalStatus === 'has_drawings' ? (
+                <input
+                  type="text"
+                  placeholder="Optional: Drawing file reference or architect name (e.g., Arch. Kamau Sheet A-01)"
+                  value={drawingRefNote}
+                  onChange={(e) => setDrawingRefNote(e.target.value)}
+                  className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB] bg-white"
+                />
+              ) : (
+                <div className="text-xs text-[#4B5563] flex items-center justify-between bg-white p-3 rounded-lg border border-[#E5E7EB]">
+                  <span>Want to browse registered architects right now?</span>
+                  <Link
+                    to="/marketplace?tab=freelancers"
+                    className="font-semibold text-[#EA580C] hover:underline flex items-center gap-1"
+                  >
+                    <span>View Architect Gigs</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Finish Tier */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-[#111827] block">
+                Overall Finish & Material Grade
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {(
+                  [
+                    { id: 'basic', title: 'Economy', desc: 'Ceramic tiles, standard steel casements' },
+                    { id: 'standard', title: 'Standard', desc: 'Porcelain tiles, granite counters, UPVC' },
+                    { id: 'premium', title: 'Premium', desc: 'Large porcelain, aluminum sliders, solar' },
+                    { id: 'luxury', title: 'Luxury', desc: 'Natural stone, hardwood doors, full automation' },
+                  ] as const
+                ).map((tier) => (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    onClick={() => setFinishLevel(tier.id)}
+                    className={`p-3.5 rounded-xl border text-left cursor-pointer transition-colors ${
+                      finishLevel === tier.id
+                        ? 'bg-[#121417] text-white border-[#121417]'
+                        : 'bg-[#F7F7F5] text-[#111827] border-[#E5E7EB]'
+                    }`}
+                  >
+                    <div className="font-bold text-xs">{tier.title}</div>
+                    <p className="text-[11px] opacity-75 mt-1">{tier.desc}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Building Systems */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] space-y-2">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111827]">
+                  <Bath className="w-4 h-4 text-[#EA580C]" /> Bathrooms & Hot Water
+                </label>
+                <select
+                  value={showerSpec}
+                  onChange={(e) => setShowerSpec(e.target.value)}
+                  className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB] bg-white"
+                >
+                  <option>Instant Electric Showers</option>
+                  <option>Instant / Solar Dual Water System</option>
+                  <option>Central Solar Pressurized Mixers</option>
+                  <option>Soaking Tubs & Concealed Rain Showers</option>
+                </select>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] space-y-2">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111827]">
+                  <Car className="w-4 h-4 text-[#EA580C]" /> Parking & Driveway
+                </label>
+                <select
+                  value={parkingSpec}
+                  onChange={(e) => setParkingSpec(e.target.value)}
+                  className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB] bg-white"
+                >
+                  <option>Open Cabro Parking Bays</option>
+                  <option>Ground + Covered Bays</option>
+                  <option>Multi-Level Basement Parking</option>
+                  <option>Dedicated Private Garage</option>
+                </select>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] space-y-2">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111827]">
+                  <DoorOpen className="w-4 h-4 text-[#EA580C]" /> Doors & Windows
+                </label>
+                <select
+                  value={doorSpec}
+                  onChange={(e) => setDoorSpec(e.target.value)}
+                  className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB] bg-white"
+                >
+                  <option>Steel Casement & Flush Doors</option>
+                  <option>Solid Timber Entrance + Flush Interior</option>
+                  <option>UPVC / Aluminum Thermal Glazing</option>
+                  <option>Hardwood Mahogany & Double-Glazed Sliders</option>
+                </select>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] space-y-2">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111827]">
+                  <Fence className="w-4 h-4 text-[#EA580C]" /> Boundary & Security Gate
+                </label>
+                <select
+                  value={gateSpec}
+                  onChange={(e) => setGateSpec(e.target.value)}
+                  className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB] bg-white"
+                >
+                  <option>Masonry Perimeter Wall + Manual Gate</option>
+                  <option>Automated Sliding Gate & Intercom</option>
+                  <option>Biometric Access + Electric Fence</option>
                 </select>
               </div>
             </div>
 
-            <div className="pt-4 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="px-6 py-2.5 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
-              >
-                <span>Continue to Architectural Aesthetics</span>
-                <ArrowRight className="w-4 h-4 text-[#C8A24A]" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================
-            STEP 2: ARCHITECTURAL AESTHETICS & MOODBOARD
-           ======================================================== */}
-        {step === 2 && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#2B4560]/15 shadow-sm space-y-6">
-            <div>
-              <span className="text-xs font-mono font-bold text-[#1F6FEB] uppercase">STEP 2 OF 5</span>
-              <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0B1B2B] mt-0.5">
-                Select Your Architectural Aesthetic & Finish Language
-              </h2>
-              <p className="text-xs text-[#2B4560]/75 mt-1">
-                From Old Money heritage stone masonry and Italian Tuscan villas to Minimalist Modern cantilevers and Swahili Afro-Modern style.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {aestheticOptions.map((opt) => (
-                <div
-                  key={opt.id}
-                  onClick={() => setAestheticStyle(opt.id as any)}
-                  className={`rounded-2xl border overflow-hidden transition-all cursor-pointer flex flex-col justify-between ${
-                    aestheticStyle === opt.id
-                      ? 'border-[#0B1B2B] ring-2 ring-[#C8A24A] shadow-md bg-[#0B1B2B]/5'
-                      : 'border-[#2B4560]/15 hover:border-gray-400 bg-white'
-                  }`}
+            {/* Site Utilities */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {[
+                {
+                  checked: includeSolarPv,
+                  toggle: setIncludeSolarPv,
+                  title: 'Solar PV + Inverter',
+                  price: '+KES 1.25M',
+                },
+                {
+                  checked: includeBorehole,
+                  toggle: setIncludeBorehole,
+                  title: 'Borehole + Filtration',
+                  price: '+KES 1.85M',
+                },
+                {
+                  checked: includeRainwaterTank,
+                  toggle: setIncludeRainwaterTank,
+                  title: 'Rainwater Storage Tank',
+                  price: '+KES 420K',
+                },
+                {
+                  checked: includeBackupGenerator,
+                  toggle: setIncludeBackupGenerator,
+                  title: 'Standby Generator',
+                  price: '+KES 950K',
+                },
+              ].map((util) => (
+                <label
+                  key={util.title}
+                  className="flex items-center gap-2.5 p-3 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] cursor-pointer text-xs"
                 >
-                  <div className="h-36 w-full relative overflow-hidden bg-gray-100">
-                    <img
-                      src={opt.image}
-                      alt={opt.name}
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                    <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                      <h4 className="font-bold text-sm leading-tight">{opt.name}</h4>
-                      <p className="text-[10px] text-white/80 line-clamp-1">{opt.tagline}</p>
-                    </div>
+                  <input
+                    type="checkbox"
+                    checked={util.checked}
+                    onChange={(e) => util.toggle(e.target.checked)}
+                    className="accent-[#EA580C] w-4 h-4"
+                  />
+                  <div>
+                    <span className="font-semibold text-[#111827] block">{util.title}</span>
+                    <span className="text-[10px] font-mono text-[#6B7280]">{util.price}</span>
                   </div>
-
-                  <div className="p-4 space-y-2">
-                    <p className="text-xs text-[#2B4560] leading-relaxed">
-                      {opt.details}
-                    </p>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-[11px] font-mono">
-                      <span className="text-[#1F6FEB] font-bold">
-                        {aestheticStyle === opt.id ? '✓ Active Selection' : 'Select Style'}
-                      </span>
-                      <span className="text-gray-400">Arch. Specification Ready</span>
-                    </div>
-                  </div>
-                </div>
+                </label>
               ))}
             </div>
 
-            <div className="pt-4 flex items-center justify-between border-t border-[#2B4560]/10">
+            <div className="pt-4 flex items-center justify-between border-t border-[#E5E7EB]">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="px-4 py-2 text-xs font-semibold text-[#2B4560] hover:text-[#0B1B2B] cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] cursor-pointer"
               >
                 Back
               </button>
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="px-6 py-2.5 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+                className="px-6 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
               >
-                <span>Continue to Amenities & Specifications</span>
-                <ArrowRight className="w-4 h-4 text-[#C8A24A]" />
+                <span>Continue to Notes & Timeline</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
         )}
 
         {/* ========================================================
-            STEP 3: DEEP GRANULAR AMENITIES & SPECIFICATIONS
+            STEP 3: SCOPE NOTES & TARGET TIMELINE
            ======================================================== */}
         {step === 3 && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#2B4560]/15 shadow-sm space-y-6">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E7EB] space-y-6">
             <div>
-              <span className="text-xs font-mono font-bold text-[#1F6FEB] uppercase">STEP 3 OF 5</span>
-              <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0B1B2B] mt-0.5">
-                Customize Granular Amenities & Finish Specifications
+              <span className="text-xs font-mono font-semibold text-[#EA580C] uppercase">
+                Step 3 of 4
+              </span>
+              <h2 className="font-display font-bold text-xl text-[#111827] mt-0.5">
+                Build Timeline & Special Instructions
               </h2>
-              <p className="text-xs text-[#2B4560]/75 mt-1">
-                Select your preferred shower systems, parking bays, architectural lighting schemes, door types, perimeter security gates, and off-grid utilities.
-              </p>
             </div>
 
-            {/* Shower & Bathrooms */}
-            <div className="p-4 bg-[#F4F1EA]/60 rounded-2xl border border-[#2B4560]/10 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0B1B2B]">
-                <Bath className="w-4 h-4 text-[#1F6FEB]" />
-                <span>Showers & Sanitary Ware Specification:</span>
+            <div className="p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="font-bold text-xs text-[#111827]">
+                  Target Construction Duration (Months)
+                </div>
+                <p className="text-[11px] text-[#4B5563]">
+                  Typical Kenyan duration: 8–12 months for 1–2 storeys; 14–24+ months for multi-storey blocks.
+                </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {[
-                  'Rainfall Concealed PEX',
-                  'Frameless Glass Cubicle',
-                  'Freestanding Soaking Tub',
-                  'Ultra-Luxury Dual Suite'
-                ].map(s => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setShowerSpec(s as any)}
-                    className={`p-2.5 text-xs text-left rounded-xl border transition-all cursor-pointer ${
-                      showerSpec === s
-                        ? 'bg-[#0B1B2B] text-white border-[#0B1B2B]'
-                        : 'bg-white text-[#2B4560] border-gray-200 hover:bg-gray-50'
-                    }`}
+              <input
+                type="number"
+                min={3}
+                max={48}
+                value={targetMonths}
+                onChange={(e) => setTargetMonths(Math.max(3, Number(e.target.value) || 6))}
+                className="w-24 text-center font-mono font-bold text-sm p-2 rounded-lg border border-[#E5E7EB] bg-white"
+              />
+            </div>
+
+            <div className="space-y-3">
+              <label className="text-xs font-bold text-[#111827] block">
+                Site & Specification Notes for Your Architect / Contractor
+              </label>
+
+              <div className="space-y-2">
+                {notesList.map((note, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-lg bg-[#F7F7F5] border border-[#E5E7EB] flex items-center justify-between gap-3 text-xs text-[#111827]"
                   >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Parking & Driveway */}
-            <div className="p-4 bg-[#F4F1EA]/60 rounded-2xl border border-[#2B4560]/10 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0B1B2B]">
-                <Car className="w-4 h-4 text-[#FF6B2C]" />
-                <span>Parking Capacity & Driveway Infrastructure:</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {[
-                  '1-Bay Compact',
-                  '2-Car Covered Port',
-                  '4-Bay Basement Garage with EV Charger',
-                  '6-Bay Executive Forecourt'
-                ].map(p => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setParkingSpec(p as any)}
-                    className={`p-2.5 text-xs text-left rounded-xl border transition-all cursor-pointer ${
-                      parkingSpec === p
-                        ? 'bg-[#0B1B2B] text-white border-[#0B1B2B]'
-                        : 'bg-white text-[#2B4560] border-gray-200 hover:bg-gray-50'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Decor & Architectural Lighting */}
-            <div className="p-4 bg-[#F4F1EA]/60 rounded-2xl border border-[#2B4560]/10 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0B1B2B]">
-                <Lightbulb className="w-4 h-4 text-[#C8A24A]" />
-                <span>Decor & Architectural Lighting Scheme:</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {[
-                  'Architectural Cove LED (2700K)',
-                  'Magnetic Track Spotlights',
-                  'Statement Brass Chandelier',
-                  'Smart Scene Dimmable Automation'
-                ].map(l => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setLightingSpec(l as any)}
-                    className={`p-2.5 text-xs text-left rounded-xl border transition-all cursor-pointer ${
-                      lightingSpec === l
-                        ? 'bg-[#0B1B2B] text-white border-[#0B1B2B]'
-                        : 'bg-white text-[#2B4560] border-gray-200 hover:bg-gray-50'
-                    }`}
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Doors & Fenestration */}
-            <div className="p-4 bg-[#F4F1EA]/60 rounded-2xl border border-[#2B4560]/10 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0B1B2B]">
-                <DoorOpen className="w-4 h-4 text-[#1E9E6A]" />
-                <span>Front Entrance & Interior Door Systems:</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {[
-                  '2.4m Solid Mahogany Pivot',
-                  'Acoustic Flush Timber',
-                  'Thermal-Break Double Glazed Glass Sliders',
-                  'Motorized Security Shutters'
-                ].map(d => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => setDoorSpec(d as any)}
-                    className={`p-2.5 text-xs text-left rounded-xl border transition-all cursor-pointer ${
-                      doorSpec === d
-                        ? 'bg-[#0B1B2B] text-white border-[#0B1B2B]'
-                        : 'bg-white text-[#2B4560] border-gray-200 hover:bg-gray-50'
-                    }`}
-                  >
-                    {d}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Perimeter Gate & Security */}
-            <div className="p-4 bg-[#F4F1EA]/60 rounded-2xl border border-[#2B4560]/10 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0B1B2B]">
-                <Fence className="w-4 h-4 text-[#1F6FEB]" />
-                <span>Perimeter Gate & Perimeter Security:</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {[
-                  'Automated Cantilever Sliding Gate',
-                  'Biometric Intercom & CCTV Sync',
-                  '10-Strand Electric Fence & Razor Wire',
-                  'Full Perimeter Smart Shield'
-                ].map(g => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setGateSpec(g as any)}
-                    className={`p-2.5 text-xs text-left rounded-xl border transition-all cursor-pointer ${
-                      gateSpec === g
-                        ? 'bg-[#0B1B2B] text-white border-[#0B1B2B]'
-                        : 'bg-white text-[#2B4560] border-gray-200 hover:bg-gray-50'
-                    }`}
-                  >
-                    {g}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Off-Grid Utilities Toggles */}
-            <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 space-y-3">
-              <span className="text-xs font-bold text-[#0B1B2B] block">Green Energy & Off-Grid Infrastructure:</span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-white border cursor-pointer hover:border-[#1F6FEB]">
-                  <input
-                    type="checkbox"
-                    checked={includeSolarPv}
-                    onChange={(e) => setIncludeSolarPv(e.target.checked)}
-                    className="accent-[#1F6FEB] w-4 h-4"
-                  />
-                  <div>
-                    <span className="font-bold text-[#0B1B2B] block">10kW Hybrid Solar PV + LiFePO4</span>
-                    <span className="text-[10px] text-[#2B4560]/70">+KES 1,450,000 (Offsets 90% utility bill)</span>
+                    <span>{note}</span>
+                    <button
+                      type="button"
+                      onClick={() => setNotesList((prev) => prev.filter((_, i) => i !== idx))}
+                      className="text-[#6B7280] hover:text-[#DC2626] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                </label>
+                ))}
+              </div>
 
-                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-white border cursor-pointer hover:border-[#1F6FEB]">
-                  <input
-                    type="checkbox"
-                    checked={includeBorehole}
-                    onChange={(e) => setIncludeBorehole(e.target.checked)}
-                    className="accent-[#1F6FEB] w-4 h-4"
-                  />
-                  <div>
-                    <span className="font-bold text-[#0B1B2B] block">150m Borehole + RO Purification</span>
-                    <span className="text-[10px] text-[#2B4560]/70">+KES 1,850,000 (Unlimited clean water)</span>
-                  </div>
-                </label>
-
-                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-white border cursor-pointer hover:border-[#1F6FEB]">
-                  <input
-                    type="checkbox"
-                    checked={includeRainwaterTank}
-                    onChange={(e) => setIncludeRainwaterTank(e.target.checked)}
-                    className="accent-[#1F6FEB] w-4 h-4"
-                  />
-                  <div>
-                    <span className="font-bold text-[#0B1B2B] block">15,000L Rainwater Concrete Tank</span>
-                    <span className="text-[10px] text-[#2B4560]/70">+KES 450,000 (Stormwater harvesting)</span>
-                  </div>
-                </label>
-
-                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-white border cursor-pointer hover:border-[#1F6FEB]">
-                  <input
-                    type="checkbox"
-                    checked={includeBackupGenerator}
-                    onChange={(e) => setIncludeBackupGenerator(e.target.checked)}
-                    className="accent-[#1F6FEB] w-4 h-4"
-                  />
-                  <div>
-                    <span className="font-bold text-[#0B1B2B] block">25kVA Standby Silent Generator</span>
-                    <span className="text-[10px] text-[#2B4560]/70">+KES 950,000 (Automatic transfer switch)</span>
-                  </div>
-                </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Add an instruction (e.g., basement pump drainage, rooftop solar water tank)..."
+                  value={newNoteText}
+                  onChange={(e) => setNewNoteText(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddNote())}
+                  className="flex-1 text-xs p-2.5 rounded-lg border border-[#E5E7EB] bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddNote}
+                  className="px-4 py-2 bg-[#121417] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                >
+                  Add Note
+                </button>
               </div>
             </div>
 
-            <div className="pt-4 flex items-center justify-between border-t border-[#2B4560]/10">
+            <div className="pt-4 flex items-center justify-between border-t border-[#E5E7EB]">
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="px-4 py-2 text-xs font-semibold text-[#2B4560] hover:text-[#0B1B2B] cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] cursor-pointer"
               >
                 Back
               </button>
               <button
                 type="button"
                 onClick={() => setStep(4)}
-                className="px-6 py-2.5 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+                className="px-6 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
               >
-                <span>Continue to AI Studio & Notes</span>
-                <ArrowRight className="w-4 h-4 text-[#C8A24A]" />
+                <span>Review Cost & Payment Schedule</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
         )}
 
         {/* ========================================================
-            STEP 4: AI CONCEPT RENDERING, CHATBOT & NOTES
+            STEP 4: BOQ SUMMARY & DIRECT PAYMENT SCHEDULE
            ======================================================== */}
         {step === 4 && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#2B4560]/15 shadow-sm space-y-6">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E7EB] space-y-6">
             <div>
-              <span className="text-xs font-mono font-bold text-[#1F6FEB] uppercase">STEP 4 OF 5</span>
-              <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0B1B2B] mt-0.5">
-                AI Architectural Visualizer, Building Code Chat & Design Notebook
+              <span className="text-xs font-mono font-semibold text-[#EA580C] uppercase">
+                Step 4 of 4
+              </span>
+              <h2 className="font-display font-bold text-xl text-[#111827] mt-0.5">
+                Budget Breakdown & Payment Schedule
               </h2>
-              <p className="text-xs text-[#2B4560]/75 mt-1">
-                Synthesize your choices into a photorealistic architectural render, verify Kenya building statutory codes, and save project notes.
-              </p>
             </div>
 
-            {/* AI Render Generator Box */}
-            <div className="p-5 bg-[#0B1B2B] text-white rounded-2xl border border-[#C8A24A]/30 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Wand2 className="w-5 h-5 text-[#C8A24A]" />
-                  <h3 className="font-bold text-sm">AI Photorealistic Elevation & Staging Generator</h3>
+            {/* Project Scope Summary Strip */}
+            <div className="bg-[#121417] text-white rounded-xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div>
+                <span className="text-[11px] font-mono text-[#EA580C] uppercase block">
+                  Estimated Construction Budget
+                </span>
+                <div className="font-display font-bold text-3xl text-white mt-1 tabular-nums">
+                  {api.formatMoney(currentBudgetKes * 100, currency)}
                 </div>
+                <span className="text-xs text-[#9CA3AF]">
+                  Plus 10% recommended contingency reserve
+                </span>
+              </div>
+
+              <div className="text-xs space-y-1.5 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6">
+                <div className="flex justify-between">
+                  <span className="text-[#9CA3AF]">Location:</span>
+                  <span className="font-semibold">
+                    {ward}, {county} ({plotSize})
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#9CA3AF]">Height:</span>
+                  <span className="font-semibold">
+                    {floorLevels} {floorLevels === 1 ? 'Floor' : 'Storeys'}
+                    {includeBasement ? ' + Basement' : ''}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#9CA3AF]">Built-Up Area:</span>
+                  <span className="font-mono font-semibold">
+                    {computedBuiltUpSqm.toLocaleString()} m²
+                  </span>
+                </div>
+              </div>
+
+              <div className="text-xs space-y-1.5 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6">
+                <div className="flex justify-between">
+                  <span className="text-[#9CA3AF]">Finish Grade:</span>
+                  <span className="capitalize font-semibold">{finishLevel}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#9CA3AF]">Drawings:</span>
+                  <span className="font-semibold">
+                    {architecturalStatus === 'has_drawings' ? 'Drawings Ready' : 'Need Architect'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#9CA3AF]">Target Timeline:</span>
+                  <span className="font-mono font-semibold">{targetMonths} Months</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Direct Payment Method Configuration */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-bold text-sm text-[#111827] flex items-center gap-2">
+                    <CreditCard className="w-4 h-4 text-[#EA580C]" />
+                    <span>Construction Payment Structure</span>
+                  </h3>
+                  <p className="text-xs text-[#4B5563]">
+                    Choose how payments are staged between you and your contractor or suppliers.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={handleGenerateAiConcept}
-                  disabled={aiGenerating}
-                  className="px-4 py-2 bg-[#1F6FEB] hover:bg-[#185adb] text-white text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                  onClick={() => setPaymentMode('direct_milestone')}
+                  className={`p-4 rounded-xl border text-left cursor-pointer transition-colors ${
+                    paymentMode === 'direct_milestone'
+                      ? 'bg-[#121417] text-white border-[#121417]'
+                      : 'bg-[#F7F7F5] text-[#111827] border-[#E5E7EB]'
+                  }`}
                 >
-                  {aiGenerating ? (
-                    <>
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Synthesizing...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3.5 h-3.5 text-[#C8A24A]" />
-                      <span>Generate Architectural Render</span>
-                    </>
-                  )}
+                  <div className="font-bold text-xs">
+                    Direct Stage Milestones (M-Pesa / Bank RTGS)
+                  </div>
+                  <p className="text-[11px] opacity-80 mt-1">
+                    Pay your contractor directly in verified stages as foundation, floor slabs, roofing, and finishes are completed.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPaymentMode('pay_on_delivery')}
+                  className={`p-4 rounded-xl border text-left cursor-pointer transition-colors ${
+                    paymentMode === 'pay_on_delivery'
+                      ? 'bg-[#121417] text-white border-[#121417]'
+                      : 'bg-[#F7F7F5] text-[#111827] border-[#E5E7EB]'
+                  }`}
+                >
+                  <div className="font-bold text-xs">
+                    Direct Materials + Weekly Labour Payroll
+                  </div>
+                  <p className="text-[11px] opacity-80 mt-1">
+                    Purchase materials directly from suppliers (pay on delivery) and pay labour teams weekly against attendance.
+                  </p>
                 </button>
               </div>
 
-              {aiGeneratedConceptUrl && (
-                <div className="h-64 w-full rounded-xl overflow-hidden relative border border-white/20">
-                  <img
-                    src={aiGeneratedConceptUrl}
-                    alt="AI Architectural concept"
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute bottom-3 left-3 px-3 py-1.5 rounded-lg bg-black/75 backdrop-blur-md text-[11px] font-mono text-white flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#1E9E6A]" />
-                    <span>Rendered for {ward}, Kenya · {aestheticOptions.find(a => a.id === aestheticStyle)?.name}</span>
-                  </div>
-                </div>
-              )}
-
-              <p className="text-xs text-[#D9DEE3]/70 font-mono">
-                Prompt Spec: {aestheticOptions.find(a => a.id === aestheticStyle)?.name} with {showerSpec}, {doorSpec}, {parkingSpec}, and {gateSpec}.
-              </p>
-            </div>
-
-            {/* Two Column: AI Code Assistant Chat + Project Design Notes */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-              
-              {/* Left Column: AI Assistant Chat */}
-              <div className="border border-[#2B4560]/15 rounded-2xl p-4 flex flex-col justify-between h-[380px] bg-[#F4F1EA]/30">
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 border-b border-[#2B4560]/10 pb-2">
-                    <MessageSquare className="w-4 h-4 text-[#1F6FEB]" />
-                    <h4 className="font-bold text-xs text-[#0B1B2B]">NCA & Building Code AI Advisor</h4>
-                  </div>
-
-                  <div className="space-y-2 overflow-y-auto max-h-[260px] pr-1 text-xs">
-                    {chatMessages.map((msg, i) => (
-                      <div 
-                        key={i} 
-                        className={`p-2.5 rounded-xl ${
-                          msg.sender === 'user' 
-                            ? 'bg-[#0B1B2B] text-white ml-6 text-right' 
-                            : 'bg-white border text-[#2B4560] mr-6'
-                        }`}
-                      >
-                        {msg.text}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 pt-2 border-t border-[#2B4560]/10">
-                  <input
-                    type="text"
-                    placeholder="Ask about Nairobi permits, rebar, solar..."
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSendChat()}
-                    className="flex-1 text-xs p-2 rounded-lg border bg-white focus:outline-[#1F6FEB]"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSendChat}
-                    className="p-2 bg-[#0B1B2B] text-white rounded-lg hover:bg-[#1F6FEB] cursor-pointer"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Column: Project Design Notes Notebook */}
-              <div className="border border-[#2B4560]/15 rounded-2xl p-4 flex flex-col justify-between h-[380px] bg-white">
+              {/* Tranche Sliders */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] text-xs">
                 <div>
-                  <div className="flex items-center gap-2 border-b border-[#2B4560]/10 pb-2 mb-3">
-                    <FileText className="w-4 h-4 text-[#C8A24A]" />
-                    <h4 className="font-bold text-xs text-[#0B1B2B]">Client Project Design Notebook</h4>
+                  <div className="flex justify-between font-semibold mb-1">
+                    <span>Mobilization Advance</span>
+                    <span className="font-mono">{mobilizationPct}%</span>
                   </div>
-
-                  <div className="space-y-2 overflow-y-auto max-h-[240px] pr-1">
-                    {notesList.map((note, idx) => (
-                      <div key={idx} className="p-2 rounded-lg bg-[#F4F1EA] text-xs text-[#2B4560] flex items-start gap-2">
-                        <span className="text-[#C8A24A] font-bold">•</span>
-                        <span>{note}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 pt-2 border-t border-[#2B4560]/10">
                   <input
-                    type="text"
-                    placeholder="Add an architectural design note..."
-                    value={newNoteText}
-                    onChange={(e) => setNewNoteText(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleAddNote()}
-                    className="flex-1 text-xs p-2 rounded-lg border bg-white focus:outline-[#1F6FEB]"
+                    type="range"
+                    min={0}
+                    max={20}
+                    step={5}
+                    value={mobilizationPct}
+                    onChange={(e) => setMobilizationPct(Number(e.target.value))}
+                    className="w-full accent-[#EA580C]"
                   />
-                  <button
-                    type="button"
-                    onClick={handleAddNote}
-                    className="px-3 py-2 bg-[#0B1B2B] text-white text-xs font-bold rounded-lg hover:bg-[#1F6FEB] cursor-pointer"
-                  >
-                    Add
-                  </button>
+                </div>
+                <div>
+                  <div className="flex justify-between font-semibold mb-1">
+                    <span>Post-Handover Retention Holdback</span>
+                    <span className="font-mono">{retentionPct}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={10}
+                    step={5}
+                    value={retentionPct}
+                    onChange={(e) => setRetentionPct(Number(e.target.value))}
+                    className="w-full accent-[#EA580C]"
+                  />
                 </div>
               </div>
 
-            </div>
-
-            <div className="pt-4 flex items-center justify-between border-t border-[#2B4560]/10">
-              <button
-                type="button"
-                onClick={() => setStep(3)}
-                className="px-4 py-2 text-xs font-semibold text-[#2B4560] hover:text-[#0B1B2B] cursor-pointer"
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep(5)}
-                className="px-6 py-2.5 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
-              >
-                <span>Continue to BoQ & Escrow Milestone Schedule</span>
-                <ArrowRight className="w-4 h-4 text-[#C8A24A]" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================
-            STEP 5: BILL OF QUANTITIES & ESCROW MILESTONE PLAN
-           ======================================================== */}
-        {step === 5 && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#2B4560]/15 shadow-sm space-y-6">
-            <div>
-              <span className="text-xs font-mono font-bold text-[#1F6FEB] uppercase">STEP 5 OF 5</span>
-              <h2 className="font-display font-bold text-xl sm:text-2xl text-[#0B1B2B] mt-0.5">
-                Automated BoQ Estimate & Ironclad Escrow Milestone Schedule
-              </h2>
-              <p className="text-xs text-[#2B4560]/75 mt-1">
-                Your architectural specifications have generated a phased disbursement schedule. Money only moves as each verified physical milestone is certified.
-              </p>
-            </div>
-
-            {/* Total Budget Card */}
-            <div className="p-6 bg-[#0B1B2B] text-white rounded-2xl border border-[#C8A24A]/40 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className="text-[10px] font-mono text-[#C8A24A] font-bold uppercase tracking-wider block">
-                  CALCULATED BASELINE CONSTRUCTION BUDGET
-                </span>
-                <div className="text-3xl font-display font-black text-white mt-1">
-                  {api.formatMoney(currentBudgetKes * 100, currency)}
+              {/* Generated Payment Schedule Table */}
+              <div className="border border-[#E5E7EB] rounded-xl overflow-hidden">
+                <div className="bg-[#F7F7F5] px-4 py-2.5 border-b border-[#E5E7EB] text-xs font-bold text-[#111827] flex justify-between">
+                  <span>Proposed Stage Payment Schedule</span>
+                  <span className="font-mono text-[#4B5563]">100% Allocated</span>
                 </div>
-                <p className="text-xs text-[#D9DEE3]/75 mt-1">
-                  Includes {ward} site logistics, Class 25 concrete, structural rebar, {finishLevel} finishes, and off-grid utilities.
-                </p>
-              </div>
-
-              {/* Finish level selector */}
-              <div className="space-y-1">
-                <span className="text-[10px] text-[#D9DEE3]/60 font-semibold block uppercase">Finish Grade:</span>
-                <div className="flex items-center gap-1.5 bg-white/10 p-1 rounded-xl">
-                  {(['standard', 'premium', 'luxury'] as const).map((lvl) => (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => setFinishLevel(lvl)}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
-                        finishLevel === lvl
-                          ? 'bg-[#C8A24A] text-[#0B1B2B] font-bold'
-                          : 'text-white/80 hover:text-white'
-                      }`}
+                <div className="divide-y divide-[#E5E7EB]">
+                  {paymentTranches.map((tranche) => (
+                    <div
+                      key={tranche.label}
+                      className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                     >
-                      {lvl}
-                    </button>
+                      <div>
+                        <div className="font-semibold text-[#111827]">{tranche.label}</div>
+                        <div className="text-[11px] text-[#6B7280]">{tranche.trigger}</div>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0 font-mono">
+                        <span className="text-[#4B5563]">{tranche.pct}%</span>
+                        <span className="font-bold text-[#111827] tabular-nums">
+                          {api.formatMoney(tranche.amountKes * 100, currency)}
+                        </span>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
-            </div>
 
-            {/* Phased Escrow Milestone Schedule */}
-            <div className="space-y-3">
-              <h3 className="font-bold text-xs uppercase text-[#0B1B2B] tracking-wider">
-                Automated Milestone Tranche Breakdown:
-              </h3>
-
-              <div className="space-y-2">
-                {[
-                  { stage: 'Tranche 1: Geotechnical Survey, Excavation & Plinth Beam', pct: 20, time: 'Weeks 1-4' },
-                  { stage: 'Tranche 2: RC Columns, Suspended Slabs & Stone Walling', pct: 30, time: 'Weeks 5-10' },
-                  { stage: 'Tranche 3: Roof Trusses, IT5 Mabati & Waterproofing', pct: 20, time: 'Weeks 11-14' },
-                  { stage: 'Tranche 4: MEP Rough-in, Doors, Tiles & Solar PV', pct: 25, time: 'Weeks 15-20' },
-                  { stage: 'Tranche 5: Practical Completion & 5% Retention Holdback', pct: 5, time: 'Defect Period' }
-                ].map((m, idx) => (
-                  <div key={idx} className="p-3.5 rounded-xl bg-[#F4F1EA]/50 border border-[#2B4560]/10 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-3">
-                      <div className="w-6 h-6 rounded-full bg-[#0B1B2B] text-white flex items-center justify-center font-mono font-bold text-[10px]">
-                        {idx + 1}
-                      </div>
-                      <div>
-                        <span className="font-bold text-[#0B1B2B] block">{m.stage}</span>
-                        <span className="text-[10px] text-[#2B4560]/70 font-mono">Scheduled: {m.time} ({m.pct}%)</span>
-                      </div>
-                    </div>
-                    <span className="font-mono font-bold text-[#0B1B2B]">
-                      {api.formatMoney(Math.round(currentBudgetKes * (m.pct / 100)) * 100, currency)}
-                    </span>
+              {/* Escrow Retained as Future Consideration */}
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F7F5] p-4 space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
+                    <ShieldCheck className="w-4 h-4 text-[#6B7280]" />
+                    <span>Escrow Custody Option (Under Consideration for Later Rollout)</span>
                   </div>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setShowEscrowConsideration((v) => !v)}
+                    className="text-xs font-semibold text-[#EA580C] hover:underline cursor-pointer"
+                  >
+                    {showEscrowConsideration ? 'Hide Details' : 'View Escrow Option'}
+                  </button>
+                </div>
+                {showEscrowConsideration && (
+                  <div className="pt-2 border-t border-[#E5E7EB] text-xs text-[#4B5563] space-y-2">
+                    <p>
+                      Escrow custody is preserved in FUNDI&apos;s architecture for future activation. When enabled on a project, milestone tranches are held in custody until QS verification and auto-split between contractor, labour, and retention.
+                    </p>
+                    <label className="inline-flex items-center gap-2 font-medium text-[#111827] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={paymentMode === 'escrow_consideration'}
+                        onChange={(e) =>
+                          setPaymentMode(
+                            e.target.checked ? 'escrow_consideration' : 'direct_milestone'
+                          )
+                        }
+                        className="accent-[#EA580C]"
+                      />
+                      <span>Save project with Escrow Preview mode flagged</span>
+                    </label>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="pt-4 flex items-center justify-between border-t border-[#2B4560]/10">
+            <div className="pt-4 flex items-center justify-between border-t border-[#E5E7EB]">
               <button
                 type="button"
-                onClick={() => setStep(4)}
-                className="px-4 py-2 text-xs font-semibold text-[#2B4560] hover:text-[#0B1B2B] cursor-pointer"
+                onClick={() => setStep(3)}
+                className="px-4 py-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] cursor-pointer"
               >
                 Back
               </button>
               <button
                 type="button"
-                onClick={handleCompleteWizard}
                 disabled={submitting}
-                className="px-8 py-3 bg-[#0B1B2B] hover:bg-[#1E9E6A] text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                onClick={handleCompleteWizard}
+                className="px-6 py-3 bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                {submitting ? (
-                  <span>Initializing Ironclad Escrow...</span>
-                ) : (
-                  <>
-                    <Lock className="w-4 h-4 text-[#C8A24A]" />
-                    <span>Create Project & Initialize Escrow Vault</span>
-                  </>
-                )}
+                <span>{submitting ? 'Creating Project Workspace...' : 'Create Project Workspace'}</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

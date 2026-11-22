@@ -35,6 +35,7 @@ export const BudgetGuard: React.FC<BudgetGuardProps> = ({
   const [newVoDays, setNewVoDays] = useState(2);
   const [whatIfFinish, setWhatIfFinish] = useState<'standard' | 'premium' | 'luxury'>('luxury');
   const [whatIfSolar, setWhatIfSolar] = useState(true);
+  const [voError, setVoError] = useState<string | null>(null);
 
   // Compute total sums
   const totalAllocatedMinor = project.budgetCategories.reduce((sum, c) => sum + c.allocatedMinor, 0);
@@ -52,6 +53,7 @@ export const BudgetGuard: React.FC<BudgetGuardProps> = ({
     if (!newVoTitle.trim()) return;
 
     try {
+      setVoError(null);
       await api.addVariation(project.id, {
         projectId: project.id,
         title: newVoTitle,
@@ -59,20 +61,27 @@ export const BudgetGuard: React.FC<BudgetGuardProps> = ({
         costDeltaMinor: newVoCostKes * 100,
         timeDeltaDays: Number(newVoDays),
         requestedBy: 'Contractor Site Rep & QS',
-        scopeImpact: `Approved under contingency draw. Escrow top-up verified.`
+        scopeImpact: `Approved under contingency draw.`
       });
       setShowVariationModal(false);
       setNewVoTitle('');
       setNewVoReason('');
       onProjectUpdated();
     } catch (err: any) {
-      alert(err.message);
+      setVoError(err.message || 'Unable to save variation order.');
     }
   };
 
   return (
     <div className="space-y-6">
-      
+      {voError && (
+        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-center justify-between">
+          <span>{voError}</span>
+          <button type="button" onClick={() => setVoError(null)} className="font-mono font-semibold cursor-pointer">
+            Dismiss
+          </button>
+        </div>
+      )}
       {/* Dynamic Budget Alert Banner */}
       <BudgetGuardAlert project={project} currency={currency} />
       

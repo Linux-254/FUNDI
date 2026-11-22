@@ -23,6 +23,7 @@ export const ComplianceEngine: React.FC<ComplianceEngineProps> = ({
 }) => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [selectedDocItem, setSelectedDocItem] = useState<ComplianceItem | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const categories = [
     { id: 'all', label: 'All Statutory Items' },
@@ -44,16 +45,24 @@ export const ComplianceEngine: React.FC<ComplianceEngineProps> = ({
 
   const handleToggleVerify = async (itemId: string) => {
     try {
+      setActionError(null);
       await api.toggleComplianceItem(project.id, itemId);
       onProjectUpdated();
     } catch (err: any) {
-      alert(err.message);
+      setActionError(err.message || 'Could not update statutory verification status.');
     }
   };
 
   return (
     <div className="space-y-6">
-      
+      {actionError && (
+        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-center justify-between">
+          <span>{actionError}</span>
+          <button type="button" onClick={() => setActionError(null)} className="font-mono font-semibold cursor-pointer">
+            Dismiss
+          </button>
+        </div>
+      )}
       {/* Banner: Kenya Jurisdiction Pack Scorecard */}
       <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xs border border-[#2B4560]/15">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#2B4560]/10">

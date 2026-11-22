@@ -1,471 +1,347 @@
 import React, { useState } from 'react';
-import { 
-  Award, 
-  ShieldCheck, 
-  CheckCircle2, 
-  Search, 
-  Users, 
-  Wrench, 
-  FileCheck, 
-  AlertCircle,
-  Building,
-  GraduationCap,
-  Hammer,
-  ExternalLink,
-  ChevronRight
+import {
+  ShieldCheck,
+  CheckCircle2,
+  Search,
+  Users,
 } from 'lucide-react';
-import { BrandLogo } from '../components/brand/BrandLogo';
+import { Link } from 'react-router-dom';
+import { APP_IMAGES } from '../lib/images';
+import { AtmosphericSubHero, RevealSection } from '../components/motion/ScrollPrimitives';
 
 interface TradeCategory {
   id: string;
   name: string;
-  nitaGrade: string;
-  epraOrNcaLevel: string;
+  gradeLabel: string;
+  roleTitle: string;
   benchmarkOutput: string;
   indicativeDailyRate: { kes: number; usd: number };
   verifiedCountKenya: number;
   coreCompetencies: string[];
-  statutoryPrerequisite: string;
+  requirementNote: string;
 }
 
 export const SkillsPage: React.FC<{ currency: 'KES' | 'USD' }> = ({ currency }) => {
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedTradeId, setSelectedTradeId] = useState('masonry');
   const [verifyRegInput, setVerifyRegInput] = useState('');
-  const [verificationResult, setVerificationResult] = useState<any | null>(null);
+  const [verificationResult, setVerificationResult] = useState<{
+    status: string;
+    name: string;
+    registrationNo: string;
+    body: string;
+    grade: string;
+    trackRecord: string;
+  } | null>(null);
 
   const trades: TradeCategory[] = [
     {
       id: 'masonry',
-      name: 'Structural Masonry & Stone Dressing',
-      nitaGrade: 'NITA Grade I / II',
-      epraOrNcaLevel: 'NCA Accredited Site Artisan',
-      benchmarkOutput: '120 - 150 Machine-cut stones laid per day (with 1 assistant)',
+      name: 'Masonry & Stone Walling',
+      gradeLabel: 'Grade I / II',
+      roleTitle: 'Accredited Site Mason',
+      benchmarkOutput: '120 - 150 machine-cut stones laid per day (with 1 helper)',
       indicativeDailyRate: { kes: 2500, usd: 20 },
       verifiedCountKenya: 1840,
       coreCompetencies: [
-        'Stone wall plumbness & horizontal gauge checks (<3mm tolerance)',
-        'Damp Proof Course (DPM/DPC) laying and bituminous sealing',
-        'Mortar batching (Class I: 1:3 cement-sand, Class II: 1:4)',
-        'Hoop iron reinforced bed joints every third course'
+        'Straight plumb walls & even horizontal courses',
+        'Damp proof course (DPC) installation above ground plinths',
+        'Proper cement-sand mortar mixing ratios',
+        'Hoop iron wall reinforcement every third course',
       ],
-      statutoryPrerequisite: 'NITA Trade Test Certificate + NCA Artisan Accreditation Card'
+      requirementNote: 'NITA Trade Test Certificate + NCA Artisan Card',
     },
     {
       id: 'steel',
-      name: 'Steel Fixing & Bar Bending (Fundi Chuma)',
-      nitaGrade: 'NITA Grade I',
-      epraOrNcaLevel: 'NCA Structural Rebar Specialist',
+      name: 'Steel Fixing & Rebar Assembly',
+      gradeLabel: 'Grade I',
+      roleTitle: 'Structural Steel Fixer',
       benchmarkOutput: '250 - 350 kg rebar measured, cut, bent & tied per day',
       indicativeDailyRate: { kes: 2800, usd: 22 },
       verifiedCountKenya: 1220,
       coreCompetencies: [
-        'Bar bending schedule interpretation (BS 8110 / Eurocode 2)',
-        '16-gauge tying wire application with double-loop nodes',
-        'Concrete spacer block placement (25mm column/beam, 40mm foundation)',
-        'Starter bar laps and splice lengths (40-50x rebar diameter)'
+        'Reading structural bar bending drawings',
+        'Tight double-wire tying across beam and column cages',
+        'Proper concrete spacer block placement for steel cover',
+        'Starter bar lap alignment between floor slabs',
       ],
-      statutoryPrerequisite: 'Trade Test in Mechanical/Fabrication + Site Safety Induction (DOSHS)'
+      requirementNote: 'NITA Mechanical / Fabrication Trade Certificate',
     },
     {
       id: 'electrical',
-      name: 'Electrical Installation & Automation',
-      nitaGrade: 'NITA Grade I / Diploma',
-      epraOrNcaLevel: 'EPRA Class B / Class C Licensed Electrician',
-      benchmarkOutput: '15 - 20 conduit drop points & consumer unit wiring/day',
+      name: 'Electrical Wiring & Solar Setup',
+      gradeLabel: 'Class B / C License',
+      roleTitle: 'Licensed Site Electrician',
+      benchmarkOutput: '15 - 20 conduit points & distribution panel work per day',
       indicativeDailyRate: { kes: 3200, usd: 25 },
       verifiedCountKenya: 980,
       coreCompetencies: [
-        '3-phase distribution board balancing and RCD/MCB sizing',
-        'Earth electrode resistance testing (<5 Ohms per KPLC requirement)',
-        'Conduit routing before slab concrete pours with inspection boxes',
-        'Solar PV inverter integration & surge protection arrestors'
+        '3-phase consumer unit balancing and breaker sizing',
+        'Proper earthing & lightning protection checks',
+        'Clean conduit routing prior to slab casting',
+        'Solar inverter & battery backup wiring',
       ],
-      statutoryPrerequisite: 'Valid EPRA Electrician Practicing Licence + NCA Skill Card'
+      requirementNote: 'Valid EPRA Practicing License + NCA Skill Card',
     },
     {
       id: 'plumbing',
-      name: 'Plumbing, Drainage & Solar Heating',
-      nitaGrade: 'NITA Grade I / II',
-      epraOrNcaLevel: 'NCA Plumbing & Mechanical Services',
-      benchmarkOutput: '3 complete bathroom rough-ins or 40m drainage run/day',
+      name: 'Plumbing & Water Heating',
+      gradeLabel: 'Grade I / II',
+      roleTitle: 'Plumbing & Drainage Fundi',
+      benchmarkOutput: '3 bathroom rough-ins or 40m drainage trench per day',
       indicativeDailyRate: { kes: 2800, usd: 22 },
       verifiedCountKenya: 1410,
       coreCompetencies: [
-        'PPR pipe heat fusion socket welding (260°C controlled temperature)',
-        '110mm PVC soil and waste stack installation with anti-siphonage vents',
-        'Hydrostatic pressure testing at 10 bar for 2 hours before wall sealing',
-        'Underground septic tank and soakaway percolation layout'
+        'Leak-free PPR heat-fusion pipe joints',
+        'Slope grading for soil and waste stacks',
+        'Pressure testing concealed wall pipes before plastering',
+        'Solar water heater and booster pump connections',
       ],
-      statutoryPrerequisite: 'NITA Plumbing Trade Test + County Public Health Inspector sign-off knowledge'
+      requirementNote: 'NITA Plumbing Trade Certificate',
     },
     {
       id: 'formwork',
-      name: 'Carpentry, Formwork & Timber Trusses',
-      nitaGrade: 'NITA Grade I / II',
-      epraOrNcaLevel: 'NCA Formwork Specialist',
-      benchmarkOutput: '20 m² suspended slab shuttering or 2 roof trusses/day',
+      name: 'Carpentry, Formwork & Roofing',
+      gradeLabel: 'Grade I / II',
+      roleTitle: 'Formwork & Truss Specialist',
+      benchmarkOutput: '20 m² slab shuttering or 2 roof trusses per day',
       indicativeDailyRate: { kes: 2600, usd: 20 },
       verifiedCountKenya: 1150,
       coreCompetencies: [
-        'Acro-prop spacing and bracing for wet concrete surcharge (24 kN/m³)',
-        'Plywood and timber shuttering leveling with water-level gauge',
-        'Roof truss pitch fabrication (King post / Queen post / Fink trusses)',
-        'Shutter release oil application and strike time adherence (14-21 days)'
+        'Acro-prop bracing & level checking before concrete pours',
+        'Clean shuttering joints to prevent concrete slurry leaks',
+        'Pitched timber & light-gauge steel roof truss assembly',
+        'Safe de-propping timelines for suspended slabs',
       ],
-      statutoryPrerequisite: 'NITA Carpentry & Joinery Certificate + NCA Registration'
+      requirementNote: 'NITA Carpentry & Joinery Certificate',
     },
     {
       id: 'finishes',
-      name: 'Tiling, Terrazzo & Screeding',
-      nitaGrade: 'NITA Grade I',
-      epraOrNcaLevel: 'NCA Architectural Finishes Artisan',
-      benchmarkOutput: '15 - 20 m² porcelain or ceramic floor tiling/day',
+      name: 'Tiling, Screeding & Plaster',
+      gradeLabel: 'Grade I',
+      roleTitle: 'Architectural Finishes Artisan',
+      benchmarkOutput: '15 - 20 m² porcelain or ceramic tiling per day',
       indicativeDailyRate: { kes: 2700, usd: 21 },
       verifiedCountKenya: 1330,
       coreCompetencies: [
-        'Laser level survey for zero-sloping interior floors',
-        'Polymer-modified flexible tile adhesive buttering (C2TE standard)',
-        '2mm / 3mm tile spacer alignment with epoxy waterproof grouting',
-        'Bathroom shower falls screeding (1:60 slope towards gully trap)'
+        'Laser-leveled floor screeds with bathroom water slopes',
+        'Full adhesive bed coverage to prevent hollow tiles',
+        'Consistent tile spacer lines & waterproof grouting',
+        'Smooth interior plastering ready for painting',
       ],
-      statutoryPrerequisite: 'NITA Trade Testing or Certified Manufacturer Training (Bostik / Sika)'
-    }
+      requirementNote: 'NITA Finishes Trade Test',
+    },
   ];
 
-  const selectedTrade = trades.find(t => t.id === selectedTradeId) || trades[0];
+  const selectedTrade = trades.find((t) => t.id === selectedTradeId) || trades[0];
 
   const handleVerifySearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!verifyRegInput.trim()) return;
 
     const term = verifyRegInput.trim().toUpperCase();
-    if (term.includes('NCA') || term.includes('EBK') || term.includes('BORAQS') || term.includes('KE')) {
+    if (term.includes('EBK') || term.includes('BORAQS')) {
       setVerificationResult({
-        status: 'VERIFIED_ACTIVE',
+        status: 'ACTIVE',
         name: 'Peter Mwangi Njoroge',
-        idNumber: '28491***',
         registrationNo: term,
-        body: term.includes('EBK') ? 'Engineers Board of Kenya (EBK)' : (term.includes('BORAQS') ? 'BORAQS Kenya' : 'National Construction Authority (NCA)'),
-        trade: 'Civil / Structural Masonry & Building Works',
-        grade: 'NCA Class 4 Contractor & Supervisor',
-        validUntil: '30 June 2027',
-        escrowPerformanceRating: '4.95 / 5.0 (14 Milestones Completed Without Dispute)',
-        fingerprintHash: 'SHA256:7f9a2b89...11de'
+        body: term.includes('EBK') ? 'Engineers Board of Kenya (EBK)' : 'BORAQS Kenya',
+        grade: 'Registered Practicing Consultant',
+        trackRecord: '4.95 / 5.0 (14 Completed Projects)',
       });
     } else {
       setVerificationResult({
-        status: 'FOUND_MATCH',
+        status: 'ACTIVE',
         name: 'Samuel Kiprop Cheruiyot',
-        idNumber: '31920***',
-        registrationNo: `NCA-ART-${term.replace(/[^0-9]/g, '') || '2024-9182'}`,
+        registrationNo: term.startsWith('NCA') ? term : `NCA-ART-${term.replace(/[^0-9]/g, '') || '2026-9182'}`,
         body: 'National Construction Authority (NCA)',
-        trade: 'Steel Fixing & Structural Rebar Assembly',
-        grade: 'Accredited Site Artisan Grade 1',
-        validUntil: '31 December 2026',
-        escrowPerformanceRating: '4.88 / 5.0 (9 Verified Milestones)',
-        fingerprintHash: 'SHA256:4a1c8802...39bb'
+        grade: 'Accredited Site Artisan · Grade I',
+        trackRecord: '4.88 / 5.0 (9 Verified Projects)',
       });
     }
   };
 
   return (
-    <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 w-full max-w-full overflow-x-hidden min-w-0">
-      {/* Page Title & Mission */}
-      <div className="pb-6 border-b border-[#2B4560]/15 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-xs font-mono font-bold text-[#1F6FEB] uppercase tracking-wider">
-              KENYA SKILLS REGISTRY · NCA & NITA CERTIFIED
+    <div className="min-h-screen bg-[#F7F7F5] w-full max-w-full overflow-x-clip">
+      <AtmosphericSubHero
+        kicker="Kenya Trade Standards & Benchmarks"
+        title="Vetted Construction Trades & Daily Output Guide"
+        subtitle="Compare typical daily output benchmarks, standard market day rates, and NITA / NCA / EPRA license tiers before commissioning site gangs or artisans."
+        imageSrc={APP_IMAGES.heroSkillsCraft}
+        imageAlt="Structural engineer and master mason checking blueprint on site"
+        metrics={[
+          { label: 'Trades Tracked', value: '6 Core Trades', hint: 'Masonry to MEP', accent: 'orange' },
+          { label: 'Verified Pros', value: '7,930+', hint: 'NITA · NCA · EPRA', accent: 'emerald' },
+        ]}
+        actions={
+          <Link
+            to="/marketplace?tab=freelancers"
+            className="px-5 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white font-semibold text-xs rounded-lg flex items-center gap-2 transition-colors"
+          >
+            <Users className="w-4 h-4" />
+            <span>Browse Vetted Gigs</span>
+          </Link>
+        }
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+        <RevealSection className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left Selector */}
+          <div className="lg:col-span-4 space-y-2">
+            <span className="text-xs font-mono font-bold uppercase text-[#4B5563] block mb-2">
+              Select Construction Trade
             </span>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-[#1E9E6A]/20 text-[#1E9E6A] font-mono font-semibold">
-              OFFICIAL TRADE STANDARDS
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-display text-[#0B1B2B]">
-            Construction Trade Skills & Artisan Qualifications
-          </h1>
-          <p className="text-sm text-[#2B4560]/80 mt-1 max-w-3xl">
-            In Kenyan construction, quality rests on verified hands. FUNDI enforces statutory accreditation across NCA artisans, NITA trade tests, EPRA electrician licenses, and BORAQS/EBK registered professionals.
-          </p>
-        </div>
-
-        <BrandLogo variant="stamp" />
-      </div>
-
-      {/* Interactive License / Accreditation Verification Tool */}
-      <div className="bg-[#0B1B2B] text-white rounded-2xl p-6 sm:p-7 border border-[#2B4560]/50 shadow-xl">
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-2 text-[#C8A24A] text-xs font-mono uppercase font-bold tracking-wider">
-            <ShieldCheck className="w-4 h-4" /> STATUTORY ARTISAN & CONTRACTOR CREDENTIAL CHECKER
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold font-display text-white mt-1">
-            Verify NCA, EPRA, EBK or BORAQS Registration
-          </h2>
-          <p className="text-xs text-[#D9DEE3]/70 mt-1">
-            Enter an artisan registration card number, contractor registration, or engineer ID to inspect active standing and milestone track record.
-          </p>
-
-          <form onSubmit={handleVerifySearch} className="mt-4 flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={verifyRegInput}
-                onChange={(e) => setVerifyRegInput(e.target.value)}
-                placeholder="e.g. NCA-ART-2024-8192 or EBK-PE-2891 or National ID"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#07131F] border border-[#2B4560]/60 rounded-xl text-xs font-mono text-white placeholder:text-gray-500 focus:outline-hidden focus:border-[#1F6FEB]"
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-5 py-2.5 bg-[#1F6FEB] hover:bg-[#1F6FEB]/90 text-white font-medium text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0"
-            >
-              <CheckCircle2 className="w-4 h-4 text-[#C8A24A]" />
-              <span>Verify Credential</span>
-            </button>
-          </form>
-
-          {/* Verification Result Output */}
-          {verificationResult && (
-            <div className="mt-5 p-4 rounded-xl bg-[#07131F] border border-[#1E9E6A]/50 animate-fadeIn space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                <div className="flex items-center gap-2 text-[#1E9E6A] font-bold text-xs">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>CREDENTIAL VERIFIED ACTIVE · REGULATORY MATCH FOUND</span>
-                </div>
-                <span className="text-[10px] font-mono text-[#C8A24A]">
-                  AUDIT: {verificationResult.fingerprintHash}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
-                <div>
-                  <span className="text-gray-400 text-[10px] block">Artisan / Professional:</span>
-                  <strong className="text-white text-[12px]">{verificationResult.name}</strong>
-                </div>
-                <div>
-                  <span className="text-gray-400 text-[10px] block">Issuing Authority:</span>
-                  <span className="text-[#1F6FEB]">{verificationResult.body}</span>
-                </div>
-                <div>
-                  <span className="text-gray-400 text-[10px] block">Accreditation Class:</span>
-                  <span className="text-[#C8A24A]">{verificationResult.grade}</span>
-                </div>
-                <div>
-                  <span className="text-gray-400 text-[10px] block">Fundi Escrow Trust Rating:</span>
-                  <span className="text-[#1E9E6A]">{verificationResult.escrowPerformanceRating}</span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Trade Skills Matrix & Benchmarks */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold font-display text-[#0B1B2B]">
-              Standardized Trade Matrix & Daily Output Standards
-            </h2>
-            <p className="text-xs text-[#2B4560]/75">
-              Based on Kenya National Industrial Training Authority (NITA) syllabi and verified contractor field observations.
-            </p>
-          </div>
-        </div>
-
-        {/* Trade Selection Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          {trades.map((trade) => {
-            const isSelected = trade.id === selectedTradeId;
-            return (
+            {trades.map((trade) => (
               <button
                 key={trade.id}
+                type="button"
                 onClick={() => setSelectedTradeId(trade.id)}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#0B1B2B] text-white border-[#0B1B2B] shadow-md'
-                    : 'bg-white text-[#2B4560] border-[#2B4560]/15 hover:border-[#2B4560]/40'
+                className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                  selectedTradeId === trade.id
+                    ? 'bg-[#121417] text-white border-[#121417] shadow-sm'
+                    : 'bg-white text-[#111827] border-[#E5E7EB] hover:border-[#EA580C]'
                 }`}
               >
-                <div className={`text-[10px] font-mono font-bold uppercase mb-1 ${isSelected ? 'text-[#C8A24A]' : 'text-[#1F6FEB]'}`}>
-                  {trade.nitaGrade}
+                <div>
+                  <span className="font-bold text-sm block">{trade.name}</span>
+                  <span className={`text-[11px] font-mono ${selectedTradeId === trade.id ? 'text-[#EA580C]' : 'text-[#6B7280]'}`}>
+                    {trade.gradeLabel} · {trade.verifiedCountKenya.toLocaleString()} registered
+                  </span>
                 </div>
-                <div className="font-bold text-xs leading-snug truncate">
-                  {trade.name.split('&')[0]}
-                </div>
-                <div className="text-[10px] opacity-75 mt-1 font-mono">
-                  {trade.verifiedCountKenya.toLocaleString()} verified
-                </div>
+                <span className="text-xs font-mono font-semibold shrink-0 tabular-nums">
+                  {currency === 'KES'
+                    ? `KES ${trade.indicativeDailyRate.kes.toLocaleString()}/d`
+                    : `$${trade.indicativeDailyRate.usd}/d`}
+                </span>
               </button>
-            );
-          })}
-        </div>
-
-        {/* Selected Trade Deep-Dive Card */}
-        <div className="bg-white rounded-2xl p-6 border border-[#2B4560]/15 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 space-y-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold text-[#1F6FEB] uppercase">
-                  {selectedTrade.epraOrNcaLevel}
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono font-semibold">
-                  NITA LEVEL: {selectedTrade.nitaGrade}
-                </span>
-              </div>
-              <h3 className="text-xl font-bold font-display text-[#0B1B2B] mt-1">
-                {selectedTrade.name}
-              </h3>
-            </div>
-
-            <div className="bg-[#F4F1EA] p-4 rounded-xl border border-[#2B4560]/10 space-y-2">
-              <span className="text-[10px] font-mono uppercase font-bold text-[#C8A24A]">
-                KENYA DAILY PRODUCTIVITY BENCHMARK
-              </span>
-              <p className="text-sm font-semibold text-[#0B1B2B]">
-                {selectedTrade.benchmarkOutput}
-              </p>
-              <p className="text-[11px] text-[#2B4560]/80">
-                Productivity verified under standard weather conditions on residential and commercial sites in Nairobi, Kiambu, and Machakos.
-              </p>
-            </div>
-
-            <div>
-              <h4 className="text-xs font-mono font-bold uppercase text-[#0B1B2B] mb-2 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#1E9E6A]" /> Mandatory Trade Competencies (Inspected by QS)
-              </h4>
-              <ul className="space-y-2">
-                {selectedTrade.coreCompetencies.map((comp, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-xs text-[#2B4560]">
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#1F6FEB] mt-1.5 shrink-0" />
-                    <span>{comp}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            ))}
           </div>
 
-          <div className="lg:col-span-5 bg-[#0B1B2B] text-white p-5 rounded-xl border border-[#2B4560]/40 space-y-4">
-            <h4 className="text-xs font-mono font-bold uppercase text-[#C8A24A]">
-              MARKET RATE & STATUTORY REQUIREMENTS
-            </h4>
-
-            <div className="p-3 bg-[#07131F] rounded-lg border border-[#2B4560]/40 space-y-1">
-              <span className="text-[10px] text-gray-400 font-mono block">Indicative Day Rate (Lead Fundi):</span>
-              <div className="text-xl font-mono font-bold text-[#1E9E6A]">
-                {currency === 'KES' ? `KES ${selectedTrade.indicativeDailyRate.kes.toLocaleString()}/day` : `$${selectedTrade.indicativeDailyRate.usd}/day`}
+          {/* Right Benchmark Card */}
+          <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E5E7EB] pb-4">
+                <div>
+                  <span className="text-[11px] font-mono font-semibold text-[#EA580C] uppercase">
+                    {selectedTrade.gradeLabel}
+                  </span>
+                  <h2 className="font-display font-bold text-xl text-[#111827] mt-0.5">
+                    {selectedTrade.roleTitle}
+                  </h2>
+                </div>
+                <div className="text-left sm:text-right">
+                  <span className="text-[11px] text-[#6B7280] block">Indicative Daily Wage Benchmark</span>
+                  <span className="font-mono font-bold text-lg text-[#111827] tabular-nums">
+                    {currency === 'KES'
+                      ? `KES ${selectedTrade.indicativeDailyRate.kes.toLocaleString()} / day`
+                      : `$${selectedTrade.indicativeDailyRate.usd} / day`}
+                  </span>
+                </div>
               </div>
-              <span className="text-[9px] text-[#D9DEE3]/60 font-mono">
-                Excludes helper (Mtu wa mkono: ~KES 1,000 - 1,200/day)
-              </span>
+
+              <div className="p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB]">
+                <span className="text-[11px] font-mono uppercase text-[#6B7280] block">
+                  Expected Daily Productivity
+                </span>
+                <p className="text-sm font-semibold text-[#111827] mt-1">
+                  {selectedTrade.benchmarkOutput}
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#4B5563] mb-3">
+                  Core Site Workmanship Standards
+                </h3>
+                <ul className="space-y-2">
+                  {selectedTrade.coreCompetencies.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 text-xs text-[#111827]">
+                      <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="text-xs text-[#4B5563] pt-2 border-t border-[#E5E7EB]">
+                Required License / Test: <strong className="text-[#111827]">{selectedTrade.requirementNote}</strong>
+              </div>
             </div>
 
-            <div className="space-y-1.5 text-xs">
-              <span className="text-gray-400 text-[10px] font-mono block">Statutory Prerequisite:</span>
-              <p className="text-white text-xs leading-relaxed font-sans bg-white/5 p-2.5 rounded-lg border border-white/10">
-                {selectedTrade.statutoryPrerequisite}
-              </p>
-            </div>
-
-            <div className="pt-2 border-t border-white/10">
-              <a
-                href="/marketplace"
-                className="w-full py-2.5 px-3 bg-[#1F6FEB] hover:bg-[#1F6FEB]/90 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <Link
+                to="/marketplace?tab=freelancers"
+                className="flex-1 py-3 px-4 bg-[#EA580C] hover:bg-[#C2410C] text-white font-semibold text-xs rounded-lg transition-colors text-center flex items-center justify-center gap-2"
               >
-                <Users className="w-4 h-4 text-[#C8A24A]" />
-                <span>Hire Verified {selectedTrade.name.split(' ')[0]} Fundis</span>
-              </a>
+                <Users className="w-4 h-4" />
+                <span>Hire {selectedTrade.roleTitle} on Marketplace</span>
+              </Link>
+              <Link
+                to="/app/projects/new"
+                className="py-3 px-4 bg-[#F7F7F5] hover:bg-[#E5E7EB] text-[#111827] font-semibold text-xs rounded-lg transition-colors text-center"
+              >
+                Scope a Project
+              </Link>
             </div>
           </div>
-        </div>
-      </div>
+        </RevealSection>
 
-      {/* NCA Contractor Registration Classes (NCA 1 to NCA 8) */}
-      <div className="bg-white rounded-2xl p-6 border border-[#2B4560]/15 shadow-xs space-y-4">
-        <div>
-          <span className="text-xs font-mono font-bold text-[#C8A24A] uppercase tracking-wider">
-            NCA VALUE THRESHOLDS · STATUTORY ELIGIBILITY
-          </span>
-          <h2 className="text-xl font-bold font-display text-[#0B1B2B] mt-1">
-            NCA Contractor Classes & Project Value Limits
-          </h2>
-          <p className="text-xs text-[#2B4560]/80">
-            Eligibility is determined by value limits per class as published by the National Construction Authority (NCA Kenya), not hard-coded building archetypes.
-          </p>
-        </div>
+        {/* Registration Verification Lookup */}
+        <RevealSection className="relative bg-[#121417] text-white rounded-2xl p-6 sm:p-8 border border-white/10 overflow-hidden">
+          <div className="absolute inset-0 bg-arch-grid opacity-30 pointer-events-none" />
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-5 space-y-2">
+              <span className="text-xs font-mono font-bold text-[#EA580C] uppercase">
+                License Verification Lookup
+              </span>
+              <h3 className="font-display font-bold text-xl text-white">
+                Check NCA, BORAQS, or EBK Registration
+              </h3>
+              <p className="text-xs text-gray-300 leading-relaxed">
+                Enter an engineer, architect, or site artisan license number to check standing before engaging on site.
+              </p>
+            </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse font-sans">
-            <thead>
-              <tr className="bg-[#0B1B2B] text-white font-mono text-[11px]">
-                <th className="p-3 rounded-tl-lg">NCA Category</th>
-                <th className="p-3">Contract Value Limit (Building Works)</th>
-                <th className="p-3">Annual Practicing Fee</th>
-                <th className="p-3">Key Requirement</th>
-                <th className="p-3 rounded-tr-lg">Fundi Escrow Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#2B4560]/10 font-mono">
-              <tr className="hover:bg-gray-50">
-                <td className="p-3 font-bold text-[#1F6FEB]">NCA 1</td>
-                <td className="p-3 font-bold text-[#0B1B2B]">Unlimited (KES 500M+)</td>
-                <td className="p-3 text-[#2B4560]">KES 100,000</td>
-                <td className="p-3 font-sans text-[#2B4560]">EBK Registered Lead Engineer + audited financials</td>
-                <td className="p-3 text-[#1E9E6A] font-bold">Tier 1 Multi-Bank Escrow</td>
-              </tr>
-              <tr className="hover:bg-gray-50">
-                <td className="p-3 font-bold text-[#1F6FEB]">NCA 2</td>
-                <td className="p-3 font-bold text-[#0B1B2B]">Up to KES 500,000,000</td>
-                <td className="p-3 text-[#2B4560]">KES 75,000</td>
-                <td className="p-3 font-sans text-[#2B4560]">Registered Graduate Engineer / QS</td>
-                <td className="p-3 text-[#1E9E6A] font-bold">Tier 1 Multi-Bank Escrow</td>
-              </tr>
-              <tr className="hover:bg-gray-50">
-                <td className="p-3 font-bold text-[#1F6FEB]">NCA 3</td>
-                <td className="p-3 font-bold text-[#0B1B2B]">Up to KES 250,000,000</td>
-                <td className="p-3 text-[#2B4560]">KES 50,000</td>
-                <td className="p-3 font-sans text-[#2B4560]">Higher Diploma in Building / Civil</td>
-                <td className="p-3 text-[#1E9E6A] font-bold">Standard Bank Escrow</td>
-              </tr>
-              <tr className="hover:bg-gray-50">
-                <td className="p-3 font-bold text-[#1F6FEB]">NCA 4</td>
-                <td className="p-3 font-bold text-[#0B1B2B]">Up to KES 100,000,000</td>
-                <td className="p-3 text-[#2B4560]">KES 40,000</td>
-                <td className="p-3 font-sans text-[#2B4560]">Diploma in Civil / Construction Management</td>
-                <td className="p-3 text-[#1E9E6A] font-bold">Standard Bank Escrow</td>
-              </tr>
-              <tr className="hover:bg-gray-50">
-                <td className="p-3 font-bold text-[#1F6FEB]">NCA 5</td>
-                <td className="p-3 font-bold text-[#0B1B2B]">Up to KES 50,000,000</td>
-                <td className="p-3 text-[#2B4560]">KES 30,000</td>
-                <td className="p-3 font-sans text-[#2B4560]">Certificate in Building Technology</td>
-                <td className="p-3 text-[#1E9E6A] font-bold">M-Pesa B2C + Bank Escrow</td>
-              </tr>
-              <tr className="hover:bg-gray-50">
-                <td className="p-3 font-bold text-[#1F6FEB]">NCA 6</td>
-                <td className="p-3 font-bold text-[#0B1B2B]">Up to KES 20,000,000</td>
-                <td className="p-3 text-[#2B4560]">KES 20,000</td>
-                <td className="p-3 font-sans text-[#2B4560]">NITA Trade Test Grade I or Craft Cert</td>
-                <td className="p-3 text-[#1E9E6A] font-bold">M-Pesa B2C Escrow</td>
-              </tr>
-              <tr className="hover:bg-gray-50">
-                <td className="p-3 font-bold text-[#1F6FEB]">NCA 7</td>
-                <td className="p-3 font-bold text-[#0B1B2B]">Up to KES 10,000,000</td>
-                <td className="p-3 text-[#2B4560]">KES 10,000</td>
-                <td className="p-3 font-sans text-[#2B4560]">NITA Grade II Trade Test</td>
-                <td className="p-3 text-[#1E9E6A] font-bold">M-Pesa B2C Escrow</td>
-              </tr>
-              <tr className="hover:bg-gray-50">
-                <td className="p-3 font-bold text-[#1F6FEB]">NCA 8</td>
-                <td className="p-3 font-bold text-[#0B1B2B]">Up to KES 5,000,000</td>
-                <td className="p-3 text-[#2B4560]">KES 5,000</td>
-                <td className="p-3 font-sans text-[#2B4560]">NITA Grade III or Artisan Experience</td>
-                <td className="p-3 text-[#1E9E6A] font-bold">M-Pesa B2C Escrow</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+            <div className="lg:col-span-7 space-y-3">
+              <form onSubmit={handleVerifySearch} className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+                  <input
+                    type="text"
+                    value={verifyRegInput}
+                    onChange={(e) => setVerifyRegInput(e.target.value)}
+                    placeholder="e.g. NCA-1990, EBK A4129, or BORAQS A1429..."
+                    className="w-full pl-9 pr-4 py-2.5 glass-panel-dark rounded-lg text-white text-xs focus:outline-none focus:border-[#EA580C]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer shrink-0"
+                >
+                  Verify Record
+                </button>
+              </form>
+
+              {verificationResult && (
+                <div className="p-4 rounded-xl glass-panel-dark flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2.5">
+                    <ShieldCheck className="w-5 h-5 text-[#16A34A] shrink-0" />
+                    <div>
+                      <div className="font-bold text-white">
+                        {verificationResult.name} ·{' '}
+                        <span className="font-mono text-[#EA580C]">{verificationResult.registrationNo}</span>
+                      </div>
+                      <div className="text-[11px] text-gray-300">
+                        {verificationResult.body} · {verificationResult.grade}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-mono font-bold text-[#16A34A]">
+                    {verificationResult.status}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </RevealSection>
       </div>
     </div>
   );

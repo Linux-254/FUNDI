@@ -45,6 +45,8 @@ import { ProjectGanttChart } from './ProjectGanttChart';
 import { CostAnalyticsPanel } from './CostAnalyticsPanel';
 import { BudgetGuardAlert } from '../budget/BudgetGuardAlert';
 import { IoTHealth } from '../iot/IoTHealth';
+import { APP_IMAGES } from '../../lib/images';
+import { AtmosphericSubHero, RevealSection, StaggerGrid, StaggerItem } from '../motion/ScrollPrimitives';
 
 interface ProjectDashboardProps {
   currency: 'KES' | 'USD';
@@ -183,72 +185,102 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
   });
 
   return (
-    <div className="min-h-screen bg-[#F4F1EA] py-8 sm:py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        {/* ========================================================
-            FLAGSHIP HEADER & ROLE-BASED DASHBOARD SWITCHER
-           ======================================================== */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#2B4560]/15 shadow-sm space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#2B4560]/10">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F6FEB]/10 text-[#1F6FEB] text-xs font-mono font-bold mb-2">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C8A24A]" />
-                <span>ROLE-TAILORED CONSTRUCTION WORKSPACE</span>
-              </div>
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1B2B]">
-                FUNDI Active Construction Portfolio
-              </h1>
-              <p className="text-xs sm:text-sm text-[#2B4560]/75 mt-1">
-                Role-specific commands, milestone releases, IoT structural telemetry, and change orders.
-              </p>
-            </div>
+    <div className="min-h-screen bg-[#F7F7F5] w-full max-w-full overflow-x-clip">
+      <AtmosphericSubHero
+        compact
+        kicker="Project Operations Portfolio"
+        title="Active Construction Projects & Role Console"
+        subtitle="Switch between Client/Owner, Contractor, Clerk of Works, and Supplier workflows across active Kenyan sites."
+        imageSrc={APP_IMAGES.projectModernApartments}
+        imageAlt="Completed multi-storey apartment construction development"
+        metrics={[
+          {
+            label: 'Active Portfolio',
+            value: `${projects.length} Builds`,
+            hint: 'Live tracked projects',
+          },
+          {
+            label: 'Active Role',
+            value: activeRole.toUpperCase(),
+            hint: 'Role view synced',
+            accent: 'orange',
+          },
+        ]}
+        actions={
+          <Link
+            to="/app/projects/new"
+            className="px-4 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Start New Project</span>
+          </Link>
+        }
+      />
 
-            <div className="flex items-center gap-2">
-              <Link
-                to="/app/projects/new"
-                className="px-4 py-2.5 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
-              >
-                <Plus className="w-4 h-4 text-[#C8A24A]" />
-                <span>New Project Brief</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Role Navigation Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+        {/* Role Navigation Bar */}
+        <RevealSection className="glass-panel-light rounded-2xl p-4 sm:p-5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {[
-              { role: 'owner', label: 'Client / Diaspora Owner', icon: Building2, desc: 'Escrow Vault & Approvals' },
-              { role: 'contractor', label: 'NCA Contractor', icon: Wrench, desc: 'Daily Logs & Payouts' },
-              { role: 'verifier', label: 'Clerk of Works / Verifier', icon: ShieldCheck, desc: 'Site Inspections & Tests' },
-              { role: 'supplier', label: 'Supplier & Plant Hire', icon: Truck, desc: 'Materials & Equipment' }
+              { role: 'owner', label: 'Client / Owner', icon: Building2, desc: 'Stage Payments & Progress' },
+              { role: 'contractor', label: 'Contractor', icon: Wrench, desc: 'Site Crew & Stage Claims' },
+              { role: 'verifier', label: 'Clerk of Works', icon: ShieldCheck, desc: 'Inspections & Quality Checks' },
+              { role: 'supplier', label: 'Supplier & Plant Hire', icon: Truck, desc: 'Materials & Fleet Dispatch' }
             ].map(item => {
               const Icon = item.icon;
               const isSelected = activeRole === item.role;
               return (
                 <button
                   key={item.role}
+                  type="button"
                   onClick={() => handleRoleTabClick(item.role as UserRole)}
-                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
                     isSelected
-                      ? 'bg-[#0B1B2B] text-white border-[#0B1B2B] shadow-md ring-2 ring-[#C8A24A]/40'
-                      : 'bg-[#F4F1EA]/60 border-[#2B4560]/15 text-[#0B1B2B] hover:bg-white'
+                      ? 'bg-[#121417] text-white border-[#121417] shadow-sm'
+                      : 'bg-white border-[#E5E7EB] text-[#111827] hover:border-[#EA580C]'
                   }`}
                 >
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                    isSelected ? 'bg-[#1F6FEB] text-white' : 'bg-white text-[#1F6FEB]'
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                    isSelected ? 'bg-[#EA580C] text-white' : 'bg-[#F7F7F5] text-[#EA580C] border border-[#E5E7EB]'
                   }`}>
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
                     <span className="font-bold text-xs truncate block">{item.label}</span>
-                    <span className="text-[10px] opacity-70 truncate block">{item.desc}</span>
+                    <span className={`text-[10px] truncate block ${isSelected ? 'text-gray-300' : 'text-[#4B5563]'}`}>{item.desc}</span>
                   </div>
                 </button>
               );
             })}
           </div>
-        </div>
+        </RevealSection>
+
+        {/* Active Projects Selector Grid */}
+        <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {filteredProjects.map((proj) => (
+            <StaggerItem key={proj.id}>
+              <Link
+                to={`/app/projects/${proj.id}`}
+                className="bg-white rounded-xl border border-[#E5E7EB] p-4 hover:border-[#EA580C] hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3 h-full"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#4B5563]">
+                    <span>{proj.county} · {proj.floors} {proj.floors === 1 ? 'Storey' : 'Storeys'}</span>
+                    <span className="text-[#16A34A] font-bold tabular-nums">{proj.overallProgressPct}%</span>
+                  </div>
+                  <h3 className="font-display font-bold text-sm text-[#111827] mt-1 line-clamp-1">{proj.title}</h3>
+                  <p className="text-xs text-[#4B5563] mt-0.5 line-clamp-1">{proj.stage}</p>
+                </div>
+                <div className="pt-2 border-t border-[#E5E7EB] flex items-center justify-between text-xs">
+                  <span className="font-mono font-bold text-[#111827] tabular-nums">
+                    {api.formatMoney(proj.budgetBaselineMinor, currency)}
+                  </span>
+                  <span className="text-[#EA580C] font-semibold">Open →</span>
+                </div>
+              </Link>
+            </StaggerItem>
+          ))}
+        </StaggerGrid>
 
         {/* Global Budget Guard Alert Component */}
         {primaryProject && <BudgetGuardAlert project={primaryProject} currency={currency} />}
@@ -267,41 +299,41 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
               <div className="lg:col-span-8 space-y-6">
                 
                 {/* Milestone Approvals Action Card */}
-                <div className="bg-white rounded-3xl p-6 border border-[#2B4560]/15 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between border-b pb-3 border-[#2B4560]/10">
+                <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] space-y-4">
+                  <div className="flex items-center justify-between border-b pb-3 border-[#E5E7EB]">
                     <div className="flex items-center gap-2">
-                      <Lock className="w-5 h-5 text-[#C8A24A]" />
-                      <h3 className="font-bold text-sm text-[#0B1B2B]">
-                        Milestone Releases Pending Owner Authorization
+                      <CheckCircle2 className="w-5 h-5 text-[#EA580C]" />
+                      <h3 className="font-bold text-sm text-[#111827]">
+                        Direct Stage Payment Pending Owner Review
                       </h3>
                     </div>
-                    <span className="text-xs font-mono font-bold text-[#1E9E6A]">
-                      1 Awaiting Release
+                    <span className="text-xs font-mono font-bold text-[#16A34A]">
+                      1 Stage Ready
                     </span>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-[#F4F1EA]/50 border border-[#2B4560]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="p-4 rounded-xl bg-[#F7F7F5] border border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <span className="text-[10px] font-mono font-bold text-[#1F6FEB] uppercase">
-                        KAREN RESIDENCE · TRANCHE 2
+                      <span className="text-[10px] font-mono font-bold text-[#EA580C] uppercase">
+                        KAREN RESIDENCE · STAGE 2 PAYMENT
                       </span>
-                      <h4 className="font-bold text-sm text-[#0B1B2B]">
+                      <h4 className="font-bold text-sm text-[#111827]">
                         Ground Floor Reinforced Columns & Plinth Beam Casting
                       </h4>
-                      <p className="text-xs text-[#2B4560]/80 mt-1">
-                        Independent Clerk of Works has verified Class 25 concrete slump (75mm), 25mm rebar cover blocks, and formwork plumbness.
+                      <p className="text-xs text-[#4B5563] mt-1">
+                        Clerk of Works verified concrete slump (75mm), rebar cover blocks, and formwork alignment. Ready for direct M-Pesa / Bank settlement.
                       </p>
                     </div>
 
                     <div className="flex sm:flex-col items-end justify-between sm:justify-center shrink-0">
-                      <span className="text-sm font-mono font-extrabold text-[#0B1B2B]">
+                      <span className="text-sm font-mono font-extrabold text-[#111827] tabular-nums">
                         {api.formatMoney(320000000, currency)}
                       </span>
                       <Link
                         to="/app/projects/proj-karen-villa"
-                        className="mt-2 px-4 py-1.5 bg-[#1E9E6A] hover:bg-[#168a55] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+                        className="mt-2 px-4 py-2 bg-[#16A34A] hover:bg-[#15803d] text-white text-xs font-semibold rounded-lg transition-colors"
                       >
-                        Approve & Release
+                        Review & Pay Stage
                       </Link>
                     </div>
                   </div>
@@ -440,20 +472,20 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
                   </div>
                 </div>
 
-                {/* Quick Link to CAD Blueprints */}
-                <div className="bg-white rounded-3xl p-6 border border-[#2B4560]/15 shadow-sm space-y-3">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-[#0B1B2B]">
-                    Architectural CAD BIM Engine
+                {/* Quick Link to Drawings & Specs */}
+                <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] space-y-3">
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-[#111827]">
+                    Architectural Drawings Hub
                   </h4>
-                  <p className="text-xs text-[#2B4560]/75">
-                    View structural engineering foundation layers, beam schedules, and MEP conduit pathways in the interactive viewer.
+                  <p className="text-xs text-[#4B5563]">
+                    Attach your licensed architect drawing sets or connect with registered BORAQS architects and structural engineers.
                   </p>
                   <Link
                     to="/blueprint"
-                    className="w-full py-2 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors"
+                    className="w-full py-2.5 bg-[#121417] hover:bg-[#EA580C] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
                   >
-                    <span>Launch Blueprint Studio</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#C8A24A]" />
+                    <span>Open Drawings Hub</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
 
@@ -730,25 +762,26 @@ export const ProjectDashboard: React.FC<ProjectDashboardProps> = ({
             <ProjectHealthChart projects={projects} />
           </div>
 
-          <div className="lg:col-span-4 bg-white rounded-3xl p-6 border border-[#2B4560]/15 shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-4 bg-white rounded-2xl p-6 border border-[#E5E7EB] flex flex-col justify-between">
             <div className="space-y-3">
-              <span className="text-[10px] font-mono text-[#1F6FEB] font-bold uppercase">
-                STATUTORY COMPLIANCE INSPECTOR
+              <span className="text-[11px] font-mono text-[#EA580C] font-bold uppercase">
+                STATUTORY PERMITS & CHECKS
               </span>
-              <h3 className="font-bold text-base text-[#0B1B2B]">
+              <h3 className="font-bold text-base text-[#111827]">
                 Agency Permit Status
               </h3>
-              <p className="text-xs text-[#2B4560]/75 leading-relaxed">
-                Nairobi City County building approval, NEMA environmental impact assessment (EIA), and NCA 0.5% construction levy are in order.
+              <p className="text-xs text-[#4B5563] leading-relaxed">
+                County building approval, NEMA environmental clearance, and NCA project registration status.
               </p>
             </div>
 
-            <div className="pt-4 border-t border-[#2B4560]/10">
+            <div className="pt-4 border-t border-[#E5E7EB]">
               <button
+                type="button"
                 onClick={() => setComplianceModalProject(primaryProject)}
-                className="w-full py-2.5 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-2.5 bg-[#121417] hover:bg-[#EA580C] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
               >
-                <FileCheck className="w-4 h-4 text-[#C8A24A]" />
+                <FileCheck className="w-4 h-4" />
                 <span>Open Full Compliance Checklist</span>
               </button>
             </div>

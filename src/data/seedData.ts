@@ -1,4 +1,5 @@
 import { Project, MarketplaceEntity, EscrowTransaction, SiteLogEntry, AttendanceRecord, FundiHomeUnit, StopWorkOrder } from '../types';
+import { APP_IMAGES } from '../lib/images';
 
 export const SEED_PROJECTS: Project[] = [
   {
@@ -25,7 +26,7 @@ export const SEED_PROJECTS: Project[] = [
     activeContractorName: 'Apex Build Construction Ltd (NCA 1)',
     leadArchitectName: 'Arch. Njeri Kamau (BORAQS #A1092)',
     quantitySurveyorName: 'QS Brian Mwangi (BORAQS #Q812)',
-    imageThumbnail: '/src/assets/images/project_karen_villa_1792155227975.jpg',
+    imageThumbnail: APP_IMAGES.projectKarenVilla,
     zones: [
       {
         id: 'zone-main-residence',
@@ -213,7 +214,7 @@ export const SEED_PROJECTS: Project[] = [
         submittedEvidence: [
           {
             id: 'ev-1',
-            photoUrl: '/src/assets/images/site_inspection_foundation_1792155229622.jpg',
+            photoUrl: APP_IMAGES.siteInspectionFoundation,
             description: 'Slab rebar spacing & MEP orange conduits verified on site by Clerk of Works prior to pour.',
             geoCoordinates: '-1.3214° S, 36.7118° E (Karen, Nairobi)',
             timestamp: '2026-10-14 11:24 EAT',
@@ -540,7 +541,7 @@ export const SEED_PROJECTS: Project[] = [
     activeContractorName: 'Crown Heights Contractors (NCA 1)',
     leadArchitectName: 'Studio Arch Design (BORAQS #A0941)',
     quantitySurveyorName: 'QS Brian Mwangi (BORAQS #Q812)',
-    imageThumbnail: '/src/assets/images/project_kilimani_apartments_1792155228819.jpg',
+    imageThumbnail: APP_IMAGES.projectKilimaniApartments,
     zones: [
       {
         id: 'zone-kilimani-tower',
@@ -700,7 +701,7 @@ export const SEED_PROJECTS: Project[] = [
     activeContractorName: 'Rift Valley Eco-Structures Ltd (NCA 3)',
     leadArchitectName: 'Arch. David Kimani (BORAQS #A1140)',
     quantitySurveyorName: 'QS Brian Mwangi (BORAQS #Q812)',
-    imageThumbnail: '/src/assets/images/project_karen_villa_1792155227975.jpg',
+    imageThumbnail: APP_IMAGES.projectKarenVilla,
     zones: [
       {
         id: 'zone-lodge-chalets',
@@ -834,8 +835,8 @@ export const SEED_MARKETPLACE_ENTITIES: MarketplaceEntity[] = [
     completedProjectsCount: 28,
     rateDisplay: 'KES 4,500 / hr or 6% of BoQ',
     verificationTier: 'Trusted',
-    photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
-    skills: ['Tropical Modern Architecture', 'BORAQS Board Certified', 'Nairobi County Approvals', 'ArchiCAD / Revit BIM'],
+    photo: APP_IMAGES.proContractorPortrait,
+    skills: ['Architectural Plans', 'County Approvals', 'Spatial Planning'],
     insuranceOnBoard: true,
     contactMasked: true
   },
@@ -843,15 +844,15 @@ export const SEED_MARKETPLACE_ENTITIES: MarketplaceEntity[] = [
     id: 'exp-eng-david',
     category: 'expert',
     title: 'Eng. David Ochieng, PE',
-    subtitle: 'Consulting Civil & Structural Engineer',
-    registrationBadge: 'EBK Reg #E4821 | IEK Member',
+    subtitle: 'Structural & Civil Engineer — Stamped Drawings & Site Audits',
+    registrationBadge: 'EBK Registered Engineer',
     county: 'Nairobi & Kiambu',
     rating: 4.98,
     completedProjectsCount: 42,
     rateDisplay: 'KES 5,000 / hr or milestone fee',
     verificationTier: 'Trusted',
-    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-    skills: ['Seismic Structural Calculations', 'Deep Foundations', 'Post-Tensioned Slabs', 'EBK Stamped Calculations'],
+    photo: APP_IMAGES.siteInspectionFoundation,
+    skills: ['Structural Engineering', 'Foundation Design', 'Multi-Storey Framing'],
     insuranceOnBoard: true,
     contactMasked: true
   },
@@ -859,15 +860,15 @@ export const SEED_MARKETPLACE_ENTITIES: MarketplaceEntity[] = [
     id: 'exp-qs-brian',
     category: 'expert',
     title: 'QS Brian Mwangi',
-    subtitle: 'Chartered Quantity Surveyor & Independent Verifier',
-    registrationBadge: 'BORAQS Reg #Q812 | IQSK',
+    subtitle: 'Chartered Quantity Surveyor — Bills of Quantities & Cost Audits',
+    registrationBadge: 'BORAQS Registered QS',
     county: 'Nairobi & Nakuru',
     rating: 4.94,
     completedProjectsCount: 35,
     rateDisplay: 'KES 4,000 / hr or 2.5% BoQ',
     verificationTier: 'Trusted',
-    photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-    skills: ['Detailed BoQ Preparation', 'Milestone Evidence Verification', 'Cost Control & Auditing', 'Arbitration Advice'],
+    photo: APP_IMAGES.heroBlueprint,
+    skills: ['Bills of Quantities (BoQ)', 'Cost Control', 'Stage Valuation'],
     insuranceOnBoard: true,
     contactMasked: true
   },
@@ -875,15 +876,15 @@ export const SEED_MARKETPLACE_ENTITIES: MarketplaceEntity[] = [
     id: 'con-apex-build',
     category: 'contractor',
     title: 'Apex Build Construction Ltd',
-    subtitle: 'NCA 1 Registered Building & Civil Works Contractor',
-    registrationBadge: 'NCA 1 Building | KRA Compliant',
+    subtitle: 'Full-Service Building & Multi-Storey Construction Contractor',
+    registrationBadge: 'NCA 1 Contractor',
     county: 'Nationwide (HQ Nairobi)',
     rating: 4.92,
     completedProjectsCount: 19,
     rateDisplay: 'Contract values KES 15M - 350M',
     verificationTier: 'Trusted',
-    photo: 'https://images.unsplash.com/photo-1541888946425-d0fbb1861564?auto=format&fit=crop&w=400&q=80',
-    skills: ['Turnkey Construction', 'CAR & WIBA In Force', 'Dedicated Site Plant', 'ISO 9001 Quality QA'],
+    photo: APP_IMAGES.heroCranes,
+    skills: ['Turnkey Builds', 'Apartments & Villas', 'Dedicated Site Crew'],
     insuranceOnBoard: true,
     contactMasked: true
   },
@@ -891,63 +892,63 @@ export const SEED_MARKETPLACE_ENTITIES: MarketplaceEntity[] = [
     id: 'con-primestone',
     category: 'contractor',
     title: 'PrimeStone Residential Ltd',
-    subtitle: 'NCA 3 Specialist Residential & Townhouse Builders',
-    registrationBadge: 'NCA 3 Residential',
+    subtitle: 'Custom Residential & Townhouse Builders',
+    registrationBadge: 'NCA 3 Contractor',
     county: 'Nairobi & Machakos',
     rating: 4.88,
     completedProjectsCount: 12,
     rateDisplay: 'Contract values KES 5M - 80M',
     verificationTier: 'Verified',
-    photo: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=400&q=80',
-    skills: ['Luxury Villas', 'Timber & Stone Masonry', 'Green Construction', 'On-Time Guaranteed'],
+    photo: APP_IMAGES.projectKarenVilla,
+    skills: ['Residential Villas', 'Stone Masonry', 'Timely Handover'],
     insuranceOnBoard: true,
     contactMasked: true
   },
   {
     id: 'labour-peter-mason',
     category: 'labour',
-    title: 'Fundi Peter Maina (Gang Lead)',
-    subtitle: 'Master Stone Mason & Plinth Specialist (8-Fundi Crew)',
-    registrationBadge: 'NCA Certified Craftsman #CR882',
+    title: 'Peter Maina Masonry Crew',
+    subtitle: 'Master Stone Mason & Structural Walling Team (8 Artisans)',
+    registrationBadge: 'Verified Artisan Crew',
     county: 'Nairobi (Karen / Langata)',
     rating: 4.95,
     completedProjectsCount: 48,
-    rateDisplay: 'KES 2,200 / day (Master), KES 1,200 (Helper)',
+    rateDisplay: 'KES 2,200 / day (Lead), KES 1,200 (Helper)',
     verificationTier: 'Trusted',
-    photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
-    skills: ['Machine-Cut Stone Walling', 'Blockwork', 'Reinforced Formwork', 'Daily M-Pesa Muster Payouts'],
+    photo: APP_IMAGES.siteInspectionFoundation,
+    skills: ['Stone Walling', 'Blockwork', 'Concrete Formwork'],
     insuranceOnBoard: true,
     contactMasked: true
   },
   {
     id: 'labour-juma-carpenter',
     category: 'labour',
-    title: 'Fundi Juma Hassan',
-    subtitle: 'Master Roofer & Swahili Coastal Hardwood Joiner',
-    registrationBadge: 'VTC Certified Master Joiner',
+    title: 'Juma Hassan Roofing & Joinery',
+    subtitle: 'Roof Trusses, Stone-Coated Tiles & Hardwood Doors',
+    registrationBadge: 'Verified Trade Specialist',
     county: 'Mombasa & Nairobi',
     rating: 4.91,
     completedProjectsCount: 31,
     rateDisplay: 'KES 2,400 / day or piece-rate',
     verificationTier: 'Verified',
-    photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-    skills: ['Engineered Timber Trusses', 'Decra / Shingle Installation', 'Mvule & Teak Doors', 'Cabinetry'],
+    photo: APP_IMAGES.projectKilimaniApartments,
+    skills: ['Timber & Steel Trusses', 'Roofing Tiles', 'Doors & Cabinetry'],
     insuranceOnBoard: false,
     contactMasked: true
   },
   {
     id: 'mat-bamburi-cement',
     category: 'material',
-    title: 'Bamburi PowerMax 42.5N Structural Cement',
-    subtitle: 'Direct Depot Bulk Supply (50kg Bag Tiers)',
-    registrationBadge: 'KEBS Diamond Mark Certified',
-    county: 'Nairobi & Environs (Depot Delivery)',
+    title: 'Bamburi PowerMax 42.5N Cement',
+    subtitle: 'Direct Depot Bulk Supply (50kg Bag)',
+    registrationBadge: 'Certified Depot Stock',
+    county: 'Nairobi & Environs',
     rating: 4.99,
     completedProjectsCount: 160,
-    rateDisplay: 'KES 760 / bag (Min 200 bags, delivered)',
+    rateDisplay: 'KES 760 / bag (Min 200 bags)',
     verificationTier: 'Trusted',
-    photo: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=400&q=80',
-    skills: ['42.5N High Early Strength', 'Tested Batch Certificates', 'Free Offloading within 25km'],
+    photo: APP_IMAGES.productConcreteMaterials,
+    skills: ['High Early Strength', 'Batch Tested', 'Same-Day Dispatch'],
     insuranceOnBoard: true,
     contactMasked: false
   },
@@ -955,15 +956,15 @@ export const SEED_MARKETPLACE_ENTITIES: MarketplaceEntity[] = [
     id: 'mach-cat-excavator',
     category: 'machinery',
     title: 'CAT 320D Hydraulic Track Excavator',
-    subtitle: 'Includes Certified Operator & Diesel Mobilisation',
-    registrationBadge: 'DOSHS Annual Boiler & Plant Inspected',
+    subtitle: 'Includes Licensed Operator & Site Mobilization',
+    registrationBadge: 'Inspected Heavy Fleet',
     county: 'Nairobi, Kiambu, Machakos',
     rating: 4.93,
     completedProjectsCount: 52,
-    rateDisplay: 'KES 38,000 / 8-hr dry shift',
+    rateDisplay: 'KES 28,000 / day (Dry Hire)',
     verificationTier: 'Trusted',
-    photo: 'https://images.unsplash.com/photo-1579829366248-204fe8413f31?auto=format&fit=crop&w=400&q=80',
-    skills: ['Rock Bucket 1.2m³', 'Certified Heavy Plant Operator', 'GPS Telemetry Logged'],
+    photo: APP_IMAGES.productExcavatorFleet,
+    skills: ['Rock Bucket 1.0m³', 'Operator Included', 'GPS Tracked'],
     insuranceOnBoard: true,
     contactMasked: false
   }
@@ -1039,7 +1040,7 @@ export const SEED_SITE_LOGS: SiteLogEntry[] = [
     photos: [
       {
         id: 'p-1',
-        url: '/src/assets/images/site_inspection_foundation_1792155229622.jpg',
+        url: APP_IMAGES.siteInspectionFoundation,
         caption: 'Curing ponding test & concrete surface integrity check',
         geotag: 'Karen Plot LR 330/512 (-1.3214°, 36.7118°)',
         timestamp: '15 Oct 2026, 09:15 AM'
@@ -1118,8 +1119,8 @@ export const SEED_HOMES: FundiHomeUnit[] = [
       { item: 'Window Glazing & Sliding Tracks', status: 'Good', notes: 'Clean seal intact' }
     ],
     photos: [
-      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80'
+      APP_IMAGES.projectModernApartments,
+      APP_IMAGES.projectKilimaniApartments
     ]
   },
   {
@@ -1151,8 +1152,8 @@ export const SEED_HOMES: FundiHomeUnit[] = [
       { item: 'Gas Piping & Hob Installation', status: 'Good', notes: 'Pressure tested' }
     ],
     photos: [
-      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=800&q=80'
+      APP_IMAGES.projectModernApartments,
+      APP_IMAGES.projectKarenVilla
     ]
   },
   {
@@ -1184,8 +1185,8 @@ export const SEED_HOMES: FundiHomeUnit[] = [
       { item: 'Pantry Shelving & Utility Balcony', status: 'Excellent', notes: 'Washing machine connections intact' }
     ],
     photos: [
-      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80'
+      APP_IMAGES.projectKilimaniApartments,
+      APP_IMAGES.projectModernApartments
     ]
   },
   {
@@ -1216,8 +1217,8 @@ export const SEED_HOMES: FundiHomeUnit[] = [
       { item: 'Solar Inverter 10kVA with Battery Bank', status: 'Excellent', notes: '98% health' }
     ],
     photos: [
-      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80'
+      APP_IMAGES.projectKarenVilla,
+      APP_IMAGES.projectModernApartments
     ]
   },
   {
@@ -1248,8 +1249,8 @@ export const SEED_HOMES: FundiHomeUnit[] = [
       { item: 'Rooftop Private Terrace & Pergola', status: 'Excellent', notes: 'Waterproofing inspected' }
     ],
     photos: [
-      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=800&q=80'
+      APP_IMAGES.projectModernApartments,
+      APP_IMAGES.projectKarenVilla
     ]
   },
   {
@@ -1280,7 +1281,7 @@ export const SEED_HOMES: FundiHomeUnit[] = [
       { item: 'Personal RFID Secure Locker', status: 'Excellent', notes: 'Lock operational' }
     ],
     photos: [
-      'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80'
+      APP_IMAGES.projectKilimaniApartments
     ]
   }
 ];

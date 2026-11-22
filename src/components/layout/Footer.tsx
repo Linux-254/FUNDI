@@ -1,82 +1,93 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, ShieldCheck, Scale, Lock, Landmark } from 'lucide-react';
-
+import { ArrowRight } from 'lucide-react';
 import { BrandLogo } from '../brand/BrandLogo';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-[#0B1B2B] text-[#D9DEE3] border-t border-[#2B4560]/30 pt-16 pb-12 w-full max-w-full overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Brand Header & Acronym Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-8 mb-8 border-b border-[#2B4560]/30 gap-4">
-          <BrandLogo theme="dark" variant="full" />
-          <BrandLogo variant="stamp" />
+    <footer className="relative bg-[#121417] text-[#D1D5DB] border-t border-white/10 pt-14 pb-12 w-full max-w-full overflow-hidden">
+      <div className="absolute inset-0 bg-arch-grid opacity-30 pointer-events-none" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="glass-panel-dark rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between mb-10 gap-5">
+          <BrandLogo theme="dark" variant="full" subtext="Construction Scoping, Talent & Procurement" />
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/marketplace?tab=freelancers"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold transition-colors"
+            >
+              Browse Verified Pros
+            </Link>
+            <Link
+              to="/app/projects/new"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-semibold transition-colors"
+            >
+              <span>Start a Project</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
-
-
-        {/* Links Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
           <div>
-            <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">Workspace & Platform</h4>
-            <ul className="space-y-2.5 text-xs text-[#D9DEE3]/80">
-              <li><Link to="/dashboard" className="hover:text-white transition-colors font-medium">Projects Dashboard</Link></li>
-              <li><Link to="/homes" className="hover:text-[#1E9E6A] transition-colors font-bold text-white flex items-center gap-1.5"><span className="text-[#1E9E6A]">●</span> FUNDI Homes (Rentals & Pre-Booking)</Link></li>
-              <li><Link to="/blueprint" className="hover:text-[#1F6FEB] transition-colors font-semibold text-white">CAD Design Studio</Link></li>
-              <li><Link to="/skills" className="hover:text-[#C8A24A] transition-colors font-semibold text-white">Trade Skills & NCA Matrix</Link></li>
-              <li><Link to="/instagram" className="hover:text-[#1E9E6A] transition-colors font-semibold text-white">Site Stories Feed</Link></li>
-              <li><Link to="/app/projects/proj-karen-villa" className="hover:text-white transition-colors">Karen Villa Workspace</Link></li>
-              <li><Link to="/knowledge-base" className="hover:text-white transition-colors text-[#C8A24A] font-semibold">Guides, Standards & Checklists</Link></li>
-              <li><Link to="/marketplace" className="hover:text-white transition-colors">Market (Materials & Machinery)</Link></li>
-              <li><Link to="/trust" className="hover:text-white transition-colors">CBK Escrow Vault</Link></li>
+            <h4 className="text-xs font-mono font-semibold text-white uppercase tracking-wider mb-3">
+              Platform
+            </h4>
+            <ul className="space-y-2 text-xs text-[#9CA3AF]">
+              <li><Link to="/app/projects/new" className="hover:text-white transition-colors">Project Builder &amp; BoQ</Link></li>
+              <li><Link to="/dashboard" className="hover:text-white transition-colors">Role Dashboards</Link></li>
+              <li><Link to="/app/projects/proj-karen-villa" className="hover:text-white transition-colors">Active Site Workspace</Link></li>
+              <li><Link to="/homes" className="hover:text-white transition-colors">FUNDI Homes Rentals</Link></li>
+              <li><Link to="/instagram" className="hover:text-white transition-colors">Live Site Progress Feed</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">Regulatory & Compliance</h4>
-            <ul className="space-y-2.5 text-xs text-[#D9DEE3]/80">
-              <li><span className="text-white/60">BORAQS Regulated Architects & QS</span></li>
-              <li><span className="text-white/60">Engineers Board of Kenya (EBK)</span></li>
-              <li><span className="text-white/60">National Construction Authority (NCA)</span></li>
-              <li><span className="text-white/60">NEMA Environmental Licences</span></li>
-              <li><span className="text-white/60">ODPC Data Protection Act 2019</span></li>
+            <h4 className="text-xs font-mono font-semibold text-white uppercase tracking-wider mb-3">
+              Marketplace
+            </h4>
+            <ul className="space-y-2 text-xs text-[#9CA3AF]">
+              <li><Link to="/marketplace?tab=freelancers" className="hover:text-white transition-colors">Hire Construction Pros</Link></li>
+              <li><Link to="/marketplace?tab=machinery" className="hover:text-white transition-colors">Machinery &amp; Plant Hire</Link></li>
+              <li><Link to="/marketplace?tab=materials" className="hover:text-white transition-colors">Building Materials Store</Link></li>
+              <li><Link to="/skills" className="hover:text-white transition-colors">Trades &amp; Output Benchmarks</Link></li>
+              <li><Link to="/blueprint" className="hover:text-white transition-colors">Drawings &amp; Architect Briefs</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">Governance & Legal</h4>
-            <ul className="space-y-2.5 text-xs text-[#D9DEE3]/80">
+            <h4 className="text-xs font-mono font-semibold text-white uppercase tracking-wider mb-3">
+              Standards &amp; Guides
+            </h4>
+            <ul className="space-y-2 text-xs text-[#9CA3AF]">
+              <li><Link to="/knowledge-base" className="hover:text-white transition-colors">Kenya Cost &amp; Permit Guide</Link></li>
+              <li><Link to="/safe" className="hover:text-white transition-colors">Site Safety Center</Link></li>
+              <li><Link to="/trust" className="hover:text-white transition-colors">Payment &amp; Escrow Preview</Link></li>
+              <li><Link to="/pricing" className="hover:text-white transition-colors">Fee Structure</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-mono font-semibold text-white uppercase tracking-wider mb-3">
+              Legal &amp; Contact
+            </h4>
+            <ul className="space-y-2 text-xs text-[#9CA3AF]">
               <li><Link to="/legal/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
-              <li><Link to="/legal/privacy" className="hover:text-white transition-colors">Privacy & Data Notice</Link></li>
-              <li><Link to="/legal/escrow-terms" className="hover:text-white transition-colors">Escrow Trust Framework</Link></li>
-              <li><Link to="/legal/disputes" className="hover:text-white transition-colors">ADR & Dispute Resolution</Link></li>
-              <li><Link to="/legal/safety" className="hover:text-white transition-colors">Site Safety & OSHA Compliance</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">Corporate & Investors</h4>
-            <ul className="space-y-2.5 text-xs text-[#D9DEE3]/80">
-              <li><Link to="/investors" className="text-[#C8A24A] hover:underline flex items-center gap-1 font-medium"><span>Investor Demo Dashboard</span></Link></li>
-              <li><span className="text-white/60">Nairobi Headquarters, Westlands</span></li>
-              <li><span className="text-white/60">Diaspora Liaison: London & New York</span></li>
-              <li><span className="text-white/60">Support: support@fundi.build</span></li>
+              <li><Link to="/legal/privacy" className="hover:text-white transition-colors">Privacy Notice</Link></li>
+              <li><Link to="/legal/safety" className="hover:text-white transition-colors">Site Safety Policy</Link></li>
+              <li><span className="text-[#9CA3AF]">Westlands, Nairobi</span></li>
+              <li><span className="text-[#9CA3AF]">support@fundi.build</span></li>
             </ul>
           </div>
         </div>
 
-        {/* Regulatory Disclaimer Notice (Essential for Trust & Legal Standards) */}
-        <div className="pt-8 border-t border-[#2B4560]/30 text-[11px] text-[#D9DEE3]/60 leading-relaxed space-y-2">
+        <div className="pt-6 border-t border-white/10 text-[11px] text-[#9CA3AF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p>
-            <strong className="text-white/80">Custodial Regulatory Notice:</strong> FUNDI Technology Ltd is a construction project orchestration and evidence verification platform. FUNDI does not custody customer deposits directly. Escrow custody, payment rails, and settlement payouts (including M-Pesa B2C disbursements and RTGS transfers) are administered by Central Bank of Kenya (CBK) authorised banking and trust partners under the National Payment System Act.
+            © {new Date().getFullYear()} FUNDI. Direct project costing, verified pros, and construction supply across Kenya.
           </p>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-4 gap-4 text-[#D9DEE3]/50">
-            <p>© {new Date().getFullYear()} FUNDI Technology Ltd. All rights reserved. Registered in Kenya under the Companies Act 2015.</p>
-          </div>
+          <p className="text-[#9CA3AF]">
+            Escrow milestone custody remains available in preview for enterprise builds.
+          </p>
         </div>
-
       </div>
     </footer>
   );

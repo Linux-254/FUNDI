@@ -11,6 +11,8 @@ import { ComplianceChecklist } from '../components/compliance/ComplianceChecklis
 import { SiteLogAttendance } from '../components/site/SiteLogAttendance';
 import { InstantEstimator } from '../components/estimator/InstantEstimator';
 import { IoTHealth } from '../components/iot/IoTHealth';
+import { APP_IMAGES } from '../lib/images';
+import { AtmosphericSubHero } from '../components/motion/ScrollPrimitives';
 import { 
   Building2, 
   MapPin, 
@@ -97,119 +99,93 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F1EA] py-6 sm:py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        
-        {/* Project Header Card */}
-        <div className="bg-white rounded-2xl p-5 sm:p-7 border border-[#2B4560]/15 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#2B4560]/10">
-            <div>
-
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1B2B]">
-                {project.title}
-              </h1>
-
-              <p className="text-xs text-[#2B4560]/80 mt-1">
-                Owner: <strong className="text-[#0B1B2B]">{project.ownerName}</strong> · Lead Contractor: <strong>{project.activeContractorName}</strong>
-              </p>
-            </div>
-
-            {/* Quick Summary Pill Badges & Sync Indicator */}
-            <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
-              {/* Sync Status Indicator for Intermittent Connections */}
-              <div className="p-2.5 bg-[#F4F1EA] rounded-xl border border-[#2B4560]/10 flex flex-col justify-between text-right min-w-[130px]">
-                <div className="flex items-center justify-end gap-1.5 font-mono font-bold text-[11px]">
-                  {isOnline ? (
-                    <span className="inline-flex items-center gap-1 text-[#1E9E6A]">
-                      <span className="w-2 h-2 rounded-full bg-[#1E9E6A] animate-pulse" />
-                      <Wifi className="w-3 h-3" /> ONLINE
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[#D64545]">
-                      <span className="w-2 h-2 rounded-full bg-[#D64545]" />
-                      <WifiOff className="w-3 h-3" /> OFFLINE
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-end gap-1.5 mt-1">
-                  <span className="text-[9px] font-mono text-[#2B4560]/60 truncate max-w-[80px]">
-                    {lastSyncTime}
-                  </span>
-                  <button
-                    onClick={handleSyncNow}
-                    disabled={isSyncing}
-                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white hover:bg-white/80 border border-[#2B4560]/20 text-[10px] font-bold text-[#1F6FEB] cursor-pointer disabled:opacity-50 transition-colors shadow-2xs"
-                    title="Manually synchronize offline site logs, attendance, and escrow ledger"
-                  >
-                    <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
-                    <span>{isSyncing ? 'Syncing' : 'Sync'}</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-3 bg-[#F4F1EA] rounded-xl border border-[#2B4560]/10 text-right">
-                <span className="text-[10px] text-[#2B4560]/60 uppercase font-semibold block">Total Baseline</span>
-                <span className="font-display font-bold text-sm sm:text-base text-[#0B1B2B]">
+    <div className="min-h-screen bg-[#F7F7F5] w-full max-w-full overflow-x-clip">
+      <AtmosphericSubHero
+        compact
+        kicker={`${project.county} · ${project.floors} ${project.floors === 1 ? 'Floor' : 'Storeys'} · ${project.sizeSqm.toLocaleString()} m²`}
+        title={project.title}
+        subtitle={`Owner: ${project.ownerName} · Contractor: ${project.activeContractorName} · Stage: ${project.stage}`}
+        imageSrc={APP_IMAGES.projectKarenVilla}
+        imageAlt={project.title}
+        rightSlot={
+          <div className="flex flex-col gap-3 w-full sm:min-w-[360px]">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="glass-panel-dark rounded-xl px-4 py-3 text-right">
+                <span className="text-[10px] font-mono uppercase text-gray-300 block">Total Baseline</span>
+                <span className="font-display font-bold text-base sm:text-lg text-white tabular-nums">
                   {api.formatMoney(project.budgetBaselineMinor, currency)}
                 </span>
               </div>
-              <div className="p-3 bg-[#F4F1EA] rounded-xl border border-[#2B4560]/10 text-right">
-                <span className="text-[10px] text-[#2B4560]/60 uppercase font-semibold block">Overall Progress</span>
-                <span className="font-display font-bold text-sm sm:text-base text-[#1F6FEB]">
-                  {project.overallProgressPct}%
+              <div className="glass-panel-dark rounded-xl px-4 py-3 text-right">
+                <span className="text-[10px] font-mono uppercase text-gray-300 block">Progress · Compliance</span>
+                <span className="font-display font-bold text-base sm:text-lg text-[#EA580C] tabular-nums">
+                  {project.overallProgressPct}% · <span className="text-[#4ADE80]">{project.complianceScorePct}%</span>
                 </span>
               </div>
             </div>
+
+            <div className="glass-panel-dark rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 font-mono font-bold text-[11px]">
+                {isOnline ? (
+                  <span className="inline-flex items-center gap-1.5 text-[#4ADE80]">
+                    <Wifi className="w-3.5 h-3.5" /> ONLINE · {lastSyncTime}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-[#F87171]">
+                    <WifiOff className="w-3.5 h-3.5" /> OFFLINE
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleSyncNow}
+                disabled={isSyncing}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-[11px] font-semibold text-white cursor-pointer disabled:opacity-50 transition-colors"
+                title="Synchronize site logs and cached project data"
+              >
+                <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
+                <span>{isSyncing ? 'Syncing' : 'Sync Now'}</span>
+              </button>
+            </div>
           </div>
+        }
+      />
 
-          {/* Quick Context Breadcrumb */}
-          <div className="pt-3 flex items-center justify-between text-xs text-[#2B4560]/80 flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-[#0B1B2B]">Active Stage:</span>
-              <span>{project.stage}</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="font-mono text-[#1E9E6A] font-semibold">
-                Compliance: {project.complianceScorePct}%
-              </span>
-              <span>·</span>
-              <span className="font-mono text-[#C8A24A] font-semibold">
-                Locked in Escrow: {api.formatMoney(project.escrowHeldMinor, currency)}
-              </span>
-            </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+        {syncToast && (
+          <div className="p-3 bg-[#16A34A]/10 border border-[#16A34A]/30 rounded-xl text-xs text-[#16A34A] font-semibold flex items-center gap-2">
+            <Check className="w-4 h-4 text-[#16A34A] shrink-0" />
+            <span>{syncToast}</span>
           </div>
+        )}
 
-          {/* Sync Toast Feedback */}
-          {syncToast && (
-            <div className="mt-2 p-2 bg-[#1E9E6A]/10 border border-[#1E9E6A]/30 rounded-lg text-xs text-[#1E9E6A] font-semibold flex items-center gap-2 animate-in fade-in duration-150">
-              <Check className="w-4 h-4 text-[#1E9E6A] shrink-0" />
-              <span>{syncToast}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Workspace Layout: Word-style TOC on Left (Col-span-3), Dynamic Section on Right (Col-span-9) */}
+        {/* Workspace Layout: TOC on Left (Col-span-3), Dynamic Section on Right (Col-span-9) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start w-full min-w-0">
           
-          {/* Left Column: Word-Style Table of Contents (TOC) */}
+          {/* Left Column: Table of Contents (TOC) */}
           <div className="lg:col-span-3 min-w-0 sticky top-20">
             <TOCNavigation
               activeSection={activeSection}
               onSelectSection={(secId) => {
                 setActiveSection(secId);
-                window.scrollTo({ top: 180, behavior: 'smooth' });
+                window.scrollTo({ top: 220, behavior: 'smooth' });
               }}
             />
 
-            {/* Impersonated Persona Notice */}
-            <div className="mt-4 p-3 bg-white/60 rounded-xl border border-[#2B4560]/10 text-[11px] text-[#2B4560] space-y-1">
-              <div className="font-semibold text-[#0B1B2B] flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-[#1F6FEB]" />
-                <span>Simulated Role: {currentUserRole.toUpperCase()}</span>
+            <div className="mt-4 p-3.5 glass-panel-light rounded-xl text-[11px] text-[#4B5563] space-y-1">
+              <div className="font-semibold text-[#111827] flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-[#EA580C]" />
+                <span>Active Role: {currentUserRole.toUpperCase()}</span>
               </div>
-              <p className="text-[#2B4560]/70">
-                You can switch between Owner, Contractor, Expert, and Fundi personas from the top navigation bar at any time.
+              <p className="text-[#4B5563]">
+                Payment schedule:{' '}
+                <strong className="text-[#111827]">
+                  {project.paymentMode === 'pay_on_delivery'
+                    ? 'Pay on Delivery'
+                    : project.paymentMode === 'escrow_consideration'
+                    ? 'Escrow Preview'
+                    : 'Direct Stage Payments'}
+                </strong>
               </p>
             </div>
           </div>
@@ -274,28 +250,60 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             {/* 2. Brief & Specifications */}
             {(activeSection === 'brief' || activeSection === 'brief-specs' || activeSection === 'brief-estimator') && (
               <div className="space-y-6">
-                <div className="bg-white rounded-xl p-6 shadow-xs border border-[#2B4560]/15 space-y-4">
-                  <h3 className="font-display font-bold text-base text-[#0B1B2B]">
+                <div className="bg-white rounded-xl p-6 border border-[#E5E7EB] space-y-5">
+                  <h3 className="font-display font-bold text-base text-[#111827]">
                     Project Specifications & Architectural Brief
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
-                    <div className="p-3 bg-[#F4F1EA] rounded-lg">
-                      <span className="text-[#2B4560]/70 block font-sans">Plot Size</span>
-                      <span className="font-bold text-[#0B1B2B]">{project.plotSize}</span>
+                    <div className="p-3 bg-[#F7F7F5] rounded-lg border border-[#E5E7EB]">
+                      <span className="text-[#4B5563] block font-sans">Plot Size</span>
+                      <span className="font-bold text-[#111827]">{project.plotSize}</span>
                     </div>
-                    <div className="p-3 bg-[#F4F1EA] rounded-lg">
-                      <span className="text-[#2B4560]/70 block font-sans">Built-up Area</span>
-                      <span className="font-bold text-[#0B1B2B]">{project.sizeSqm} m² ({Math.round(project.sizeSqm * 10.764)} sqft)</span>
+                    <div className="p-3 bg-[#F7F7F5] rounded-lg border border-[#E5E7EB]">
+                      <span className="text-[#4B5563] block font-sans">Built-up Area</span>
+                      <span className="font-bold text-[#111827] tabular-nums">{project.sizeSqm} m² ({Math.round(project.sizeSqm * 10.764)} sqft)</span>
                     </div>
-                    <div className="p-3 bg-[#F4F1EA] rounded-lg">
-                      <span className="text-[#2B4560]/70 block font-sans">Floors</span>
-                      <span className="font-bold text-[#0B1B2B]">{project.floors} Storeys</span>
+                    <div className="p-3 bg-[#F7F7F5] rounded-lg border border-[#E5E7EB]">
+                      <span className="text-[#4B5563] block font-sans">Storeys / Floors</span>
+                      <span className="font-bold text-[#111827] tabular-nums">{project.floors} {project.floors === 1 ? 'Storey' : 'Storeys'}</span>
                     </div>
-                    <div className="p-3 bg-[#F4F1EA] rounded-lg">
-                      <span className="text-[#2B4560]/70 block font-sans">Finishes</span>
-                      <span className="font-bold text-[#0B1B2B] capitalize">{project.finishLevel}</span>
+                    <div className="p-3 bg-[#F7F7F5] rounded-lg border border-[#E5E7EB]">
+                      <span className="text-[#4B5563] block font-sans">Finishes</span>
+                      <span className="font-bold text-[#111827] capitalize">{project.finishLevel}</span>
                     </div>
                   </div>
+
+                  {/* Per-Floor Layout Breakdown (when defined via Build Scope Wizard) */}
+                  {project.floorLayouts && project.floorLayouts.length > 0 && (
+                    <div className="space-y-2 pt-2 border-t border-[#E5E7EB]">
+                      <h4 className="text-xs font-bold text-[#111827]">Floor-by-Floor Mix</h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        {project.floorLayouts.map((fg) => (
+                          <div key={fg.id} className="p-3 rounded-lg bg-[#F7F7F5] border border-[#E5E7EB]">
+                            <div className="font-semibold text-[#111827]">{fg.label} (Floors {fg.fromFloor}–{fg.toFloor})</div>
+                            <div className="text-[11px] text-[#4B5563] mt-1 font-mono">
+                              Bedsitters: {fg.units.bedsitters} · 1B: {fg.units.oneBed} · 2B: {fg.units.twoBed} · 3B: {fg.units.threeBed} · Commercial: {fg.units.retailOrOfficeSqm} m²
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Room Sizing Breakdown */}
+                  {project.roomSpecs && project.roomSpecs.length > 0 && (
+                    <div className="space-y-2 pt-2 border-t border-[#E5E7EB]">
+                      <h4 className="text-xs font-bold text-[#111827]">Custom Room Sizing Schedule</h4>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        {project.roomSpecs.map((r) => (
+                          <div key={r.id} className="p-2.5 rounded-lg bg-[#F7F7F5] border border-[#E5E7EB] font-mono">
+                            <span className="text-[11px] font-sans text-[#4B5563] block truncate">{r.label}</span>
+                            <span className="font-bold text-[#111827] tabular-nums">{r.count} × {r.sqmEach} m²</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <InstantEstimator currency={currency} />

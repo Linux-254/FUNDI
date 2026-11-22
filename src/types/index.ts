@@ -243,6 +243,36 @@ export interface ComplianceItem {
   notes?: string;
 }
 
+export type PaymentScheduleMode =
+  | 'direct_milestone'
+  | 'pay_on_delivery'
+  | 'escrow_consideration';
+
+export interface RoomSizeSpec {
+  id: string;
+  roomType: 'bedroom' | 'master_bedroom' | 'living_dining' | 'kitchen' | 'bathroom' | 'study_office' | 'utility_dsq' | 'balcony_veranda';
+  label: string;
+  count: number;
+  sqmEach: number;
+}
+
+export interface FloorUnitAllocation {
+  bedsitters: number;
+  oneBed: number;
+  twoBed: number;
+  threeBed: number;
+  penthouses: number;
+  retailOrOfficeSqm: number;
+}
+
+export interface FloorLayoutGroup {
+  id: string;
+  label: string;
+  fromFloor: number;
+  toFloor: number;
+  units: FloorUnitAllocation;
+}
+
 export interface Project {
   id: string;
   ownerId: string;
@@ -255,6 +285,10 @@ export interface Project {
   plotSize: string;
   sizeSqm: number;
   floors: number;
+  floorLayouts?: FloorLayoutGroup[];
+  roomSpecs?: RoomSizeSpec[];
+  paymentMode?: PaymentScheduleMode;
+  architecturalStatus?: 'has_drawings' | 'needs_architect';
   finishLevel: FinishLevel;
   budgetBaselineMinor: number;
   contingencyMinor: number;

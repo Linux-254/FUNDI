@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Project, SiteLogEntry, AttendanceRecord, UserRole } from '../../types';
 import { api } from '../../lib/api';
+import { APP_IMAGES } from '../../lib/images';
 import confetti from 'canvas-confetti';
 import { 
   Camera, 
@@ -48,7 +49,7 @@ export const SiteLogAttendance: React.FC<SiteLogAttendanceProps> = ({
       setPayoutMessage(`M-Pesa B2C instant disbursement of ${api.formatMoney(rateMinor, 'KES')} sent to ${workerName}.`);
       api.getAttendance(project.id).then(setAttendanceList);
     } catch (e: any) {
-      alert(e.message);
+      setPayoutMessage(e.message || 'Unable to process wage disbursement.');
     }
   };
 
@@ -68,7 +69,7 @@ export const SiteLogAttendance: React.FC<SiteLogAttendanceProps> = ({
         photos: [
           {
             id: `p-${Date.now()}`,
-            url: '/src/assets/images/site_inspection_foundation_1792155229622.jpg',
+            url: APP_IMAGES.siteInspectionFoundation,
             caption: 'On-site progress photo logged with GPS metadata',
             geotag: 'Karen Plot LR 330/512 (-1.3214°, 36.7118°)',
             timestamp: new Date().toLocaleTimeString()
@@ -80,7 +81,7 @@ export const SiteLogAttendance: React.FC<SiteLogAttendanceProps> = ({
       api.getSiteLogs(project.id).then(setSiteLogs);
       onProjectUpdated();
     } catch (e: any) {
-      alert(e.message);
+      setPayoutMessage(e.message || 'Unable to save site log entry.');
     }
   };
 

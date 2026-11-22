@@ -27,6 +27,7 @@ import {
 } from '../data/seedData';
 import { INITIAL_KNOWLEDGE_BASE } from '../data/knowledgeBaseData';
 import { computeWaterfall, DEFAULT_KENYA_WATERFALL_RULES, WaterfallResult } from '../../packages/escrow-core/src/index';
+import { APP_IMAGES } from './images';
 
 const STORAGE_KEYS = {
   PROJECTS: 'fundi_projects_v1',
@@ -168,6 +169,9 @@ class FundiApiAdapter {
 
   public async createProject(newProj: Partial<Project>): Promise<Project> {
     const defaultTemplate = SEED_PROJECTS[0];
+    const baseline = newProj.budgetBaselineMinor || 1800000000;
+    const floorsCount = Math.max(1, newProj.floors || 1);
+
     const created: Project = {
       ...defaultTemplate,
       id: `proj-${Date.now()}`,
@@ -178,17 +182,24 @@ class FundiApiAdapter {
       ward: newProj.ward || 'Central',
       plotSize: newProj.plotSize || '0.25 Acre',
       sizeSqm: newProj.sizeSqm || 240,
-      floors: newProj.floors || 2,
+      floors: floorsCount,
+      floorLayouts: newProj.floorLayouts,
+      roomSpecs: newProj.roomSpecs,
+      paymentMode: newProj.paymentMode || 'direct_milestone',
+      architecturalStatus: newProj.architecturalStatus || 'needs_architect',
       finishLevel: newProj.finishLevel || 'standard',
-      budgetBaselineMinor: newProj.budgetBaselineMinor || 1800000000,
-      contingencyMinor: Math.round((newProj.budgetBaselineMinor || 1800000000) * 0.1),
+      budgetBaselineMinor: baseline,
+      contingencyMinor: Math.round(baseline * 0.1),
       currency: 'KES',
-      stage: '1 Brief and feasibility',
+      stage: 'Stage 1 · Scope, Drawings & Permitting',
       overallProgressPct: 5,
       escrowHeldMinor: 0,
       escrowReleasedMinor: 0,
-      complianceScorePct: 15,
-      imageThumbnail: '/src/assets/images/project_karen_villa_1792155227975.jpg'
+      complianceScorePct: 20,
+      imageThumbnail:
+        floorsCount >= 4
+          ? APP_IMAGES.projectModernApartments
+          : APP_IMAGES.projectKarenVilla,
     };
     this.projects.unshift(created);
     this.persist();
@@ -243,7 +254,7 @@ class FundiApiAdapter {
     if (!milestone.submittedEvidence) milestone.submittedEvidence = [];
     milestone.submittedEvidence.push({
       id: `ev-${Date.now()}`,
-      photoUrl: photoUrl || '/src/assets/images/site_inspection_foundation_1792155229622.jpg',
+      photoUrl: photoUrl || APP_IMAGES.siteInspectionFoundation,
       description,
       geoCoordinates: '-1.3214° S, 36.7118° E',
       timestamp: new Date().toLocaleString(),

@@ -51,11 +51,11 @@ export const EscrowVault: React.FC<EscrowVaultProps> = ({
     setVerifyingLoading(true);
     try {
       await api.verifyMilestoneByExpert(project.id, selectedMilestone.id, expertName, expertReg, inspectionNotes);
-      setActionMessage(`Milestone cryptographically signed and verified by ${expertName} (${expertReg}). Ready for Owner release.`);
+      setActionMessage(`Milestone signed and verified by ${expertName} (${expertReg}). Ready for Owner release.`);
       setVerifyModalOpen(false);
       onProjectUpdated();
     } catch (e: any) {
-      alert(e.message);
+      setActionMessage(e.message || 'Verification failed.');
     } finally {
       setVerifyingLoading(false);
     }
@@ -70,23 +70,20 @@ export const EscrowVault: React.FC<EscrowVaultProps> = ({
       setFundingModalOpen(false);
       onProjectUpdated();
     } catch (e: any) {
-      alert(e.message);
+      setActionMessage(e.message || 'M-Pesa request could not be completed.');
     } finally {
       setFundingLoading(false);
     }
   };
 
   const handleApproveAndRelease = async () => {
-    if (!window.confirm(`Confirm release of ${api.formatMoney(selectedMilestone.amountMinor, currency)} for ${selectedMilestone.title}? Retention holdback (5%) and M-Pesa direct labour splits will execute.`)) {
-      return;
-    }
     try {
       const res = await api.approveAndReleaseMilestone(project.id, selectedMilestone.id);
       confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
       setActionMessage(res.message);
       onProjectUpdated();
     } catch (e: any) {
-      alert(e.message);
+      setActionMessage(e.message || 'Unable to release milestone.');
     }
   };
 
@@ -99,66 +96,63 @@ export const EscrowVault: React.FC<EscrowVaultProps> = ({
       setDisputeReason('');
       onProjectUpdated();
     } catch (e: any) {
-      alert(e.message);
+      setActionMessage(e.message || 'Unable to raise dispute.');
     }
   };
 
   return (
     <div className="space-y-6">
       
-      {/* Top Banner: Custody Vault Overview */}
-      <div className="bg-[#0B1B2B] text-white rounded-2xl p-6 sm:p-8 border border-[#C8A24A]/40 relative overflow-hidden shadow-xl">
-        {/* Subtle gold glow & watermark */}
-        <div className="absolute -right-8 -top-8 w-64 h-64 bg-[#C8A24A]/10 rounded-full blur-3xl pointer-events-none" />
-        
+      {/* Top Banner: Payment Schedule & Escrow Preview (Future Option) */}
+      <div className="bg-[#121417] text-white rounded-2xl p-6 sm:p-8 border border-white/10 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#C8A24A] animate-pulse" />
-              <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#C8A24A]">
-                IRONCLAD ESCROW VAULT (NCBA / M-PESA TRUST)
+              <span className="w-2.5 h-2.5 rounded-full bg-[#EA580C]" />
+              <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#EA580C]">
+                STAGE PAYMENT SCHEDULE · ESCROW CUSTODY (FUTURE OPTION)
               </span>
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
               {project.title}
             </h2>
-            <p className="text-xs sm:text-sm text-[#D9DEE3]/70 mt-1 max-w-2xl">
-              Funds are held under statutory custody with Stanbic / NCBA Trust. Money only moves when milestones satisfy photographic and licensed engineer sign-offs.
+            <p className="text-xs sm:text-sm text-gray-300 mt-1 max-w-2xl">
+              Track and settle staged payments directly after site inspection checks. Automated regulated escrow custody remains built in as a future option.
             </p>
           </div>
 
-          {/* Locked vs Released Metrics */}
+          {/* Stage Totals */}
           <div className="grid grid-cols-2 gap-3 shrink-0">
-            <div className="p-4 bg-white/5 rounded-xl border border-[#C8A24A]/30">
-              <span className="text-[10px] text-[#C8A24A] font-semibold uppercase tracking-wider block">
-                Currently Locked in Escrow
+            <div className="p-4 bg-white/5 rounded-xl border border-white/10">
+              <span className="text-[10px] text-[#EA580C] font-semibold uppercase tracking-wider block">
+                Upcoming / Held Balance
               </span>
-              <span className="font-display font-bold text-xl sm:text-2xl text-white">
+              <span className="font-display font-bold text-xl sm:text-2xl text-white tabular-nums">
                 {api.formatMoney(project.escrowHeldMinor, currency)}
               </span>
-              <span className="text-[10px] text-[#D9DEE3]/60 font-mono block mt-0.5">
-                Protected against dispute
+              <span className="text-[10px] text-gray-400 font-mono block mt-0.5">
+                Pending verification
               </span>
             </div>
 
-            <div className="p-4 bg-white/5 rounded-xl border border-[#1E9E6A]/30">
-              <span className="text-[10px] text-[#1E9E6A] font-semibold uppercase tracking-wider block">
-                Released Against Evidence
+            <div className="p-4 bg-white/5 rounded-xl border border-white/10">
+              <span className="text-[10px] text-[#4ADE80] font-semibold uppercase tracking-wider block">
+                Settled Against Proof
               </span>
-              <span className="font-display font-bold text-xl sm:text-2xl text-white">
+              <span className="font-display font-bold text-xl sm:text-2xl text-white tabular-nums">
                 {api.formatMoney(project.escrowReleasedMinor, currency)}
               </span>
-              <span className="text-[10px] text-[#D9DEE3]/60 font-mono block mt-0.5">
-                Paid to contractors & fundis
+              <span className="text-[10px] text-gray-400 font-mono block mt-0.5">
+                Disbursed to team
               </span>
             </div>
           </div>
         </div>
 
         {actionMessage && (
-          <div className="mt-4 p-3 bg-[#1F6FEB]/20 border border-[#1F6FEB]/40 rounded-lg text-xs text-blue-200 flex items-center justify-between">
+          <div className="mt-4 p-3 bg-[#EA580C]/20 border border-[#EA580C]/40 rounded-lg text-xs text-white flex items-center justify-between">
             <span>{actionMessage}</span>
-            <button onClick={() => setActionMessage(null)} className="text-white hover:text-white/80">✕</button>
+            <button onClick={() => setActionMessage(null)} className="text-white hover:text-white/80 cursor-pointer">✕</button>
           </div>
         )}
       </div>

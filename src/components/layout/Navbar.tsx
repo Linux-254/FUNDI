@@ -1,34 +1,29 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
- * FUNDI UNIVERSAL TOP NAVIGATION & APPSHELL
- * Features 5-item mega public nav, utility bar with Ctrl+K, currency toggle,
- * bilingual switcher (EN/SW), role switcher, and mobile thumb-zone navigation.
+ *
+ * FUNDI TOP NAVIGATION - Glass Pill Floating Navbar (Style 1 from Video)
+ * Floats off the edges with soft blur and expands into a gorgeous menu.
  */
 
-import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { 
-  Building2, 
-  ShieldCheck, 
-  DollarSign, 
-  Briefcase, 
-  Users, 
-  Menu, 
+import React, { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence, useScroll } from 'motion/react';
+import {
+  Menu,
   X,
-  ChevronDown,
-  Search,
-  Globe,
   Home,
-  Wrench,
-  BookOpen,
+  Briefcase,
+  ShoppingBag,
   PlusCircle,
-  AlertTriangle
+  ArrowRight,
+  Layers,
+  Search,
 } from 'lucide-react';
 import { UserRole, Language } from '../../types';
 import { BrandLogo } from '../brand/BrandLogo';
 import { CommandPalette } from '../common/CommandPalette';
+import { ScrollProgressRule } from '../motion/ScrollPrimitives';
 
 interface NavbarProps {
   currentRole: UserRole;
@@ -40,380 +35,269 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  currentRole,
   onRoleChange,
   currency,
   onCurrencyToggle,
   language = 'en',
-  onLanguageToggle
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
+  const { scrollY } = useScroll();
 
-  const roleLabels: Record<string, string> = {
-    owner: 'Owner / Developer',
-    contractor: 'General Contractor (NCA 1)',
-    project_manager: 'Project Manager',
-    architect: 'Architect (BORAQS)',
-    quantity_surveyor: 'Quantity Surveyor (BORAQS)',
-    structural_engineer: 'Structural Engineer (EBK)',
-    safety_officer: 'Safety Officer (DOSHS)',
-    storekeeper: 'Materials Storekeeper',
-    foreman: 'Site Foreman',
-    labour: 'Fundi / Artisan Lead',
-    verifier: 'Independent Verifier',
-    supplier: 'Material & Plant Supplier',
-    admin: 'Platform Admin'
-  };
-
-  const navGroups = [
-    {
-      id: 'build',
-      label: language === 'sw' ? 'Ujenzi (Build)' : 'Build',
-      path: '/app/projects/proj-karen-villa',
-      items: [
-        { label: 'Project Workspace (Karen Villa)', path: '/app/projects/proj-karen-villa', desc: 'Active construction dashboard & daily logs' },
-        { label: 'Start a Project (Smart Brief)', path: '/app/projects/new', desc: 'Cost estimator & amenity builder' },
-        { label: 'Design Studio & Elevation', path: '/blueprint', desc: 'CAD cross-sections & AI renderings' },
-        { label: 'Site Stories & Live Feed', path: '/instagram', desc: 'Drone photos & verified work logs' }
-      ]
-    },
-    {
-      id: 'hire',
-      label: language === 'sw' ? 'Ajiri (Hire)' : 'Hire',
-      path: '/skills',
-      items: [
-        { label: 'Fundi Registry & Trade Skills', path: '/skills', desc: 'Masons, plumbers, electricians, steel fixers' },
-        { label: 'NCA Contractors & Engineers', path: '/marketplace?tab=contractor', desc: 'BORAQS architects & EBK structural engineers' },
-        { label: 'Construction Materials Market', path: '/marketplace?tab=material', desc: 'Cement, high-tensile steel, quarry stone' },
-        { label: 'Heavy Machinery & Cranes', path: '/marketplace?tab=machinery', desc: 'Excavators, mixers, dumpers' }
-      ]
-    },
-    {
-      id: 'vault',
-      label: language === 'sw' ? 'Hazina (Vault)' : 'Vault',
-      path: '/trust',
-      items: [
-        { label: 'CBK Milestone Escrow Vault', path: '/trust', desc: 'Basis-point waterfall & multi-sig custody' },
-        { label: 'Transparent Pricing & Fees', path: '/pricing', desc: '1.5% - 2.5% platform custody schedule' },
-        { label: 'Investor & Audit Room', path: '/investors', desc: 'Risk controls, double-entry ledger' }
-      ]
-    },
-    {
-      id: 'homes',
-      label: language === 'sw' ? 'Nyumba (Homes)' : 'Homes',
-      path: '/homes',
-      badge: 'NEW',
-      items: [
-        { label: 'Explore Verified Homes', path: '/homes', desc: 'Rentals, hostels & serviced apartments' },
-        { label: 'Upcoming Vacancy Pre-Booking', path: '/homes?filter=upcoming', desc: 'Secure units 30-60 days before move-out' },
-        { label: 'Holding Deposit Escrow', path: '/homes', desc: 'Vault security deposit custody & refunds' }
-      ]
-    },
-    {
-      id: 'learn',
-      label: language === 'sw' ? 'Miongozo (Learn)' : 'Learn',
-      path: '/knowledge-base',
-      items: [
-        { label: 'Statutory Guides & Checklists', path: '/knowledge-base', desc: 'NCA, NEMA, DOSHS, County approvals' },
-        { label: 'Kenyan Cost per Sqm Guide', path: '/knowledge-base?tab=costs', desc: 'Live Nairobi & regional benchmark costs' },
-        { label: 'Safety & Incident Protocols', path: '/safe', desc: 'Stop-work authority & PPE matrix' }
-      ]
-    }
-  ];
-
-  const isCurrentGroupActive = (items: { path: string }[]) => {
-    return items.some(item => {
-      const base = item.path.split('?')[0];
-      return location.pathname === base;
+  useEffect(() => {
+    return scrollY.on('change', (latest) => {
+      setScrolled(latest > 20);
     });
-  };
+  }, [scrollY]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  const navLinks = [
+    {
+      label: language === 'sw' ? 'Miradi' : 'Projects',
+      path: '/dashboard',
+      match: (p: string) => p === '/dashboard' || (p.startsWith('/app/projects') && p !== '/app/projects/new'),
+    },
+    {
+      label: language === 'sw' ? 'Anza Ujenzi' : 'Build Scope',
+      path: '/app/projects/new',
+      match: (p: string) => p === '/app/projects/new' || p === '/build/start',
+    },
+    {
+      label: language === 'sw' ? 'Wataalamu' : 'Hire Talent',
+      path: '/marketplace?tab=freelancers',
+      match: (p: string) => p === '/skills' || (p.startsWith('/marketplace') && location.search.includes('freelancers')),
+    },
+    {
+      label: language === 'sw' ? 'Duka & Mitambo' : 'Market',
+      path: '/marketplace?tab=materials',
+      match: (p: string) => p.startsWith('/marketplace') && !location.search.includes('freelancers'),
+    },
+    {
+      label: language === 'sw' ? 'Nyumba' : 'Homes',
+      path: '/homes',
+      match: (p: string) => p === '/homes',
+    },
+    {
+      label: language === 'sw' ? 'Miongozo' : 'Guides',
+      path: '/knowledge-base',
+      match: (p: string) => p === '/knowledge-base' || p === '/blueprint' || p === '/safe',
+    },
+  ];
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#F4F1EA]/95 backdrop-blur-md border-b border-[#2B4560]/10 transition-colors w-full">
-        {/* Top Utility Announcement Bar */}
-        <div className="bg-[#0B1B2B] text-white px-4 py-1 text-[11px] font-mono flex items-center justify-between border-b border-[#1F6FEB]/20">
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5 text-[#C8A24A] font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#1E9E6A]" />
-              CBK-Regulated Escrow Custody Active
-            </span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            {/* Quick Search Shortcut */}
-            <button
-              onClick={() => setCommandPaletteOpen(true)}
-              className="flex items-center gap-1.5 text-white/80 hover:text-white bg-white/10 hover:bg-white/15 px-2 py-0.5 rounded cursor-pointer transition-colors"
-            >
-              <Search className="w-3 h-3 text-[#1F6FEB]" />
-              <span className="hidden sm:inline">Search Ctrl+K</span>
-            </button>
-
-            {/* Language Switcher */}
-            {onLanguageToggle && (
-              <button
-                onClick={onLanguageToggle}
-                className="flex items-center gap-1 text-white/80 hover:text-[#C8A24A] cursor-pointer transition-colors"
-                title="Badili Lugha / Switch Language"
-              >
-                <Globe className="w-3 h-3 text-[#C8A24A]" />
-                <span className="font-bold uppercase">{language}</span>
-              </button>
-            )}
-
-            {/* Admin Console Shortcut */}
-            <Link
-              to="/admin"
-              className="text-[#1F6FEB] hover:underline font-bold hidden sm:inline"
-            >
-              Admin Control Room
-            </Link>
-          </div>
-        </div>
-
-        {/* Main Navbar */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 sm:h-16 gap-3 sm:gap-4">
-            
-            {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 group shrink-0">
-              <BrandLogo variant="full" />
+      {/* Floating Glass Pill Navbar Container */}
+      <div className="fixed top-4 left-4 right-4 z-50 max-w-7xl mx-auto pointer-events-none">
+        <header
+          className={`pointer-events-auto rounded-2xl transition-all duration-300 border ${
+            scrolled
+              ? 'glass-nav-obsidian-scrolled border-white/20 shadow-2xl shadow-black/40'
+              : 'glass-nav-obsidian border-white/15 shadow-xl shadow-black/25'
+          } text-white px-4 sm:px-6 py-3`}
+        >
+          <div className="flex items-center justify-between gap-4">
+            {/* Zone 1: Brand Wordmark */}
+            <Link to="/" className="flex items-center group shrink-0">
+              <BrandLogo theme="dark" variant="full" subtext="" />
             </Link>
 
-            {/* 5-Item Mega Public Nav */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
-              {navGroups.map((group) => {
-                const isGroupActive = isCurrentGroupActive(group.items);
-                const isOpen = activeDropdown === group.id;
-
+            {/* Zone 2: Glass Pill Center Navigation */}
+            <nav className="hidden lg:flex items-center gap-1 bg-white/[0.06] border border-white/10 rounded-xl p-1 shadow-inner" aria-label="Main navigation">
+              {navLinks.map((item) => {
+                const active = item.match(location.pathname);
                 return (
-                  <div
-                    key={group.id}
-                    className="relative"
-                    onMouseEnter={() => setActiveDropdown(group.id)}
-                    onMouseLeave={() => setActiveDropdown(null)}
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={`relative px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+                      active
+                        ? 'text-white font-semibold'
+                        : 'text-gray-300 hover:text-white hover:bg-white/[0.08]'
+                    }`}
                   >
-                    <button
-                      onClick={() => navigate(group.path)}
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs xl:text-sm font-semibold tracking-tight transition-colors cursor-pointer ${
-                        isGroupActive
-                          ? 'text-[#1F6FEB] bg-[#1F6FEB]/10'
-                          : 'text-[#2B4560] hover:text-[#0B1B2B] hover:bg-black/5'
-                      }`}
-                    >
-                      <span>{group.label}</span>
-                      {group.badge && (
-                        <span className="px-1 py-0.2 rounded text-[9px] font-mono bg-[#1E9E6A] text-white font-bold">
-                          {group.badge}
-                        </span>
-                      )}
-                      <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-                    </button>
-
-                    {/* Mega Dropdown */}
-                    {isOpen && (
-                      <div className="absolute top-full left-0 mt-1 w-72 rounded-xl bg-white border border-[#2B4560]/15 shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-                        {group.items.map((subItem, idx) => (
-                          <Link
-                            key={idx}
-                            to={subItem.path}
-                            onClick={() => setActiveDropdown(null)}
-                            className="block p-2.5 rounded-lg hover:bg-[#F4F1EA] transition-colors group"
-                          >
-                            <div className="font-semibold text-xs text-[#0B1B2B] group-hover:text-[#1F6FEB] flex items-center justify-between">
-                              {subItem.label}
-                            </div>
-                            <div className="text-[11px] text-[#2B4560]/70 mt-0.5 line-clamp-1">
-                              {subItem.desc}
-                            </div>
-                          </Link>
-                        ))}
-                      </div>
+                    {active && (
+                      <motion.span
+                        layoutId="fundi-nav-glass-active"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-[#EA580C] text-white shadow-sm border border-white/20"
+                      />
                     )}
-                  </div>
+                    <span className="relative z-10">{item.label}</span>
+                  </Link>
                 );
               })}
             </nav>
 
-            {/* Utility Bar Actions */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              {/* Currency Toggle */}
+            {/* Zone 3: Global Search + Currency Switch + Primary CTA */}
+            <div className="flex items-center gap-2.5 shrink-0">
               <button
-                onClick={onCurrencyToggle}
-                className="px-2 sm:px-2.5 py-1 text-xs font-mono font-bold rounded-lg border border-[#2B4560]/20 bg-white hover:bg-white text-[#0B1B2B] shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
-                title="Toggle KES / USD"
+                type="button"
+                onClick={() => setCommandPaletteOpen(true)}
+                className="hidden md:flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-xl border border-white/15 bg-white/[0.08] hover:bg-white/20 text-gray-200 transition-colors cursor-pointer"
+                title="Global Search (Projects, Contractors, Guides)"
               >
-                <DollarSign className="w-3.5 h-3.5 text-[#C8A24A]" />
-                <span>{currency}</span>
+                <Search className="w-3.5 h-3.5 text-[#EA580C]" />
+                <span>Search...</span>
+                <kbd className="font-mono text-[10px] bg-white/10 px-1.5 py-0.5 rounded text-gray-400">⌘K</kbd>
               </button>
 
-              {/* Role Switcher Menu */}
-              <div className="relative">
-                <button
-                  onClick={() => setShowRoleMenu(!showRoleMenu)}
-                  className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[#2B4560]/20 bg-white hover:bg-[#F4F1EA] text-[#0B1B2B] transition-colors cursor-pointer shadow-2xs"
-                >
-                  <Users className="w-3.5 h-3.5 text-[#1F6FEB]" />
-                  <span className="max-w-[120px] truncate">{roleLabels[currentRole] || currentRole}</span>
-                  <ChevronDown className="w-3 h-3 text-[#2B4560]/60" />
-                </button>
-
-                {showRoleMenu && (
-                  <div className="absolute right-0 mt-2 w-64 rounded-xl bg-white border border-[#2B4560]/15 shadow-xl py-1 z-50 text-xs">
-                    <div className="px-3 py-1.5 text-[11px] font-semibold text-[#2B4560]/60 uppercase tracking-wider border-b border-[#2B4560]/10">
-                      Switch Active Persona
-                    </div>
-                    {Object.entries(roleLabels).map(([r, label]) => (
-                      <button
-                        key={r}
-                        onClick={() => {
-                          onRoleChange(r as UserRole);
-                          setShowRoleMenu(false);
-                        }}
-                        className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[#F4F1EA] transition-colors cursor-pointer ${
-                          currentRole === r ? 'font-bold text-[#1F6FEB] bg-[#1F6FEB]/5' : 'text-[#0B1B2B]'
-                        }`}
-                      >
-                        <span className="truncate">{label}</span>
-                        {currentRole === r && <span className="w-1.5 h-1.5 rounded-full bg-[#1F6FEB] shrink-0" />}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Primary Action Button */}
-              <Link
-                to="/app/projects/proj-karen-villa"
-                className="px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-[#0B1B2B] hover:bg-[#1F6FEB] rounded-lg shadow-sm transition-all whitespace-nowrap flex items-center gap-1.5"
+              <button
+                type="button"
+                onClick={onCurrencyToggle}
+                className="px-2.5 py-1.5 text-xs font-mono font-semibold rounded-xl border border-white/15 bg-white/[0.08] hover:bg-white/20 text-white transition-colors cursor-pointer whitespace-nowrap backdrop-blur-md"
+                title="Switch display currency (KES / USD)"
               >
-                <Briefcase className="w-3.5 h-3.5 text-[#C8A24A]" />
-                <span className="hidden sm:inline">Workspace</span>
-                <span className="sm:hidden">App</span>
+                {currency}
+              </button>
+
+              <Link
+                to="/app/projects/new"
+                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-xl transition-colors whitespace-nowrap shadow-md shadow-black/30 border border-white/15"
+              >
+                <span>Start a Project</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
 
-              {/* Mobile Drawer Hamburger */}
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-1.5 rounded-lg text-[#2B4560] lg:hidden hover:bg-black/5"
-                aria-label="Toggle navigation"
+                className="p-2 rounded-xl text-gray-200 lg:hidden hover:bg-white/10 cursor-pointer transition-colors border border-white/10 bg-white/[0.06]"
+                aria-label="Toggle navigation menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </div>
-        </div>
 
-        {/* Mobile Full Menu Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#2B4560]/10 bg-[#F4F1EA] px-4 pt-3 pb-6 space-y-4 max-h-[85vh] overflow-y-auto">
-            {navGroups.map((group) => (
-              <div key={group.id} className="space-y-1">
-                <div className="text-[11px] font-mono font-bold text-[#C8A24A] uppercase tracking-wider px-2">
-                  {group.label}
-                </div>
-                <div className="grid grid-cols-1 gap-1">
-                  {group.items.map((item, idx) => (
-                    <Link
-                      key={idx}
-                      to={item.path}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="px-3 py-2 text-xs font-semibold rounded-lg bg-white/70 hover:bg-white text-[#0B1B2B] border border-[#2B4560]/10 flex flex-col"
-                    >
-                      <span>{item.label}</span>
-                      <span className="text-[10px] text-[#2B4560]/70 font-normal">{item.desc}</span>
-                    </Link>
-                  ))}
-                </div>
+          {/* Dynamic hairline scroll progress bar inside pill */}
+          <div className="mt-2.5 -mx-4 -mb-3 rounded-b-2xl overflow-hidden">
+            <ScrollProgressRule />
+          </div>
+        </header>
+
+        {/* Frosted Mobile & Expanded Pill Menu Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="pointer-events-auto mt-3 rounded-2xl border border-white/20 bg-[#121417]/95 backdrop-blur-2xl p-5 space-y-3 shadow-2xl text-white"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#EA580C] font-bold">
+                  Navigation Menu
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-1 rounded-lg hover:bg-white/10"
+                >
+                  <X className="w-4 h-4 text-gray-300" />
+                </button>
               </div>
-            ))}
 
-            <div className="pt-3 border-t border-[#2B4560]/10">
-              <span className="text-xs font-bold text-[#2B4560]">Switch Persona:</span>
-              <div className="grid grid-cols-2 gap-1.5 mt-2">
-                {Object.entries(roleLabels).slice(0, 8).map(([r, label]) => (
-                  <button
-                    key={r}
-                    onClick={() => {
-                      onRoleChange(r as UserRole);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`p-2 text-[11px] text-left rounded-lg border transition-colors ${
-                      currentRole === r
-                        ? 'border-[#1F6FEB] bg-[#1F6FEB]/10 text-[#1F6FEB] font-bold'
-                        : 'border-[#2B4560]/15 bg-white text-[#0B1B2B]'
+              <div className="space-y-1">
+                {navLinks.map((item) => (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`block px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      item.match(location.pathname)
+                        ? 'bg-[#EA580C] text-white font-semibold shadow-sm'
+                        : 'text-gray-200 hover:bg-white/[0.08]'
                     }`}
                   >
-                    {label}
-                  </button>
+                    {item.label}
+                  </Link>
                 ))}
               </div>
-            </div>
-          </div>
-        )}
-      </header>
 
-      {/* Mobile Sticky Thumb-Zone Bottom AppShell (Sub-768px) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#2B4560]/15 px-2 py-1.5 shadow-lg">
+              <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2">
+                <Link
+                  to="/app/projects/proj-karen-villa"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 px-3 text-center text-xs font-semibold rounded-xl border border-white/15 bg-white/[0.06] text-white hover:bg-white/15 transition-colors"
+                >
+                  Active Workspace
+                </Link>
+                <Link
+                  to="/app/projects/new"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 px-3 text-center text-xs font-semibold rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white transition-colors shadow-sm"
+                >
+                  Start a Project
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Mobile Bottom Frosted Glass Dock */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav-obsidian-scrolled border-t border-white/20 px-2 py-2 text-white">
         <div className="flex items-center justify-around">
           <Link
             to="/dashboard"
-            className={`flex flex-col items-center py-1 px-2 text-[10px] font-semibold transition-colors ${
-              location.pathname === '/dashboard' ? 'text-[#1F6FEB]' : 'text-[#2B4560]'
+            className={`flex flex-col items-center py-1 px-2 text-[10px] font-medium ${
+              location.pathname === '/dashboard' ? 'text-[#EA580C]' : 'text-gray-300'
             }`}
           >
-            <Home className="w-5 h-5 mb-0.5" />
-            <span>Home</span>
-          </Link>
-
-          <Link
-            to="/app/projects/proj-karen-villa"
-            className={`flex flex-col items-center py-1 px-2 text-[10px] font-semibold transition-colors ${
-              location.pathname.startsWith('/app/projects') ? 'text-[#1F6FEB]' : 'text-[#2B4560]'
-            }`}
-          >
-            <Building2 className="w-5 h-5 mb-0.5" />
+            <Layers className="w-5 h-5 mb-0.5" />
             <span>Projects</span>
           </Link>
 
-          {/* Center Thumb FAB */}
+          <Link
+            to="/marketplace?tab=freelancers"
+            className={`flex flex-col items-center py-1 px-2 text-[10px] font-medium ${
+              location.pathname.startsWith('/marketplace') && location.search.includes('freelancers')
+                ? 'text-[#EA580C]'
+                : 'text-gray-300'
+            }`}
+          >
+            <Briefcase className="w-5 h-5 mb-0.5" />
+            <span>Hire</span>
+          </Link>
+
           <Link
             to="/app/projects/new"
-            className="flex items-center justify-center w-11 h-11 -mt-4 rounded-full bg-[#1F6FEB] text-white shadow-lg border-2 border-white transition-transform active:scale-95"
-            title="Start Project / New Log"
+            className="flex items-center justify-center w-11 h-11 -mt-4 rounded-full bg-[#EA580C] text-white shadow-lg shadow-black/50 border-2 border-[#121417]"
+            title="Start a Project"
           >
             <PlusCircle className="w-6 h-6" />
           </Link>
 
           <Link
-            to="/trust"
-            className={`flex flex-col items-center py-1 px-2 text-[10px] font-semibold transition-colors ${
-              location.pathname === '/trust' ? 'text-[#1F6FEB]' : 'text-[#2B4560]'
+            to="/marketplace?tab=materials"
+            className={`flex flex-col items-center py-1 px-2 text-[10px] font-medium ${
+              location.pathname.startsWith('/marketplace') && !location.search.includes('freelancers')
+                ? 'text-[#EA580C]'
+                : 'text-gray-300'
             }`}
           >
-            <ShieldCheck className="w-5 h-5 mb-0.5" />
-            <span>Vault</span>
+            <ShoppingBag className="w-5 h-5 mb-0.5" />
+            <span>Market</span>
           </Link>
 
           <Link
             to="/homes"
-            className={`flex flex-col items-center py-1 px-2 text-[10px] font-semibold transition-colors ${
-              location.pathname === '/homes' ? 'text-[#1E9E6A]' : 'text-[#2B4560]'
+            className={`flex flex-col items-center py-1 px-2 text-[10px] font-medium ${
+              location.pathname === '/homes' ? 'text-[#EA580C]' : 'text-gray-300'
             }`}
           >
-            <Home className="w-5 h-5 mb-0.5 text-[#1E9E6A]" />
+            <Home className="w-5 h-5 mb-0.5" />
             <span>Homes</span>
           </Link>
         </div>
       </div>
 
-      {/* Global Command Palette Modal */}
       <CommandPalette
         isOpen={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}

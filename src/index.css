@@ -1,107 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Sora", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Sora", "Plus Jakarta Sans", -apple-system, sans-serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-ink: #0B1B2B;
-  --color-steel: #2B4560;
-  --color-blueprint: #1F6FEB;
-  --color-safety-orange: #FF6B2C;
-  --color-vault-gold: #C8A24A;
-  --color-limestone: #F4F1EA;
-  --color-concrete: #D9DEE3;
-  --color-success: #1E9E6A;
-  --color-warning: #E8A317;
-  --color-danger: #D64545;
-}
-
-:root {
-  --header-h: 56px;
+  --color-obsidian: #121417;
+  --color-charcoal: #1A1D23;
+  --color-chalk: #F7F7F5;
+  --color-ink: #111827;
+  --color-slate-ink: #4B5563;
+  --color-hairline: #E5E7EB;
+  --color-safety-orange: #EA580C;
+  --color-safety-orange-hover: #C2410C;
+  --color-verified-green: #16A34A;
 }
 
 @layer base {
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-
-  /* Layout Contract: overflow-x: clip on html only, no nested overflow-x: hidden masks */
   html {
-    overflow-x: clip;
-    max-width: 100%;
-    width: 100%;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #F7F7F5;
+    color: #111827;
     scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   body {
-    font-family: var(--font-sans);
-    background-color: #F4F1EA;
-    color: #0B1B2B;
     max-width: 100%;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    position: relative;
+    min-width: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  #root {
-    width: 100%;
-    max-width: 100%;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Defend flex/grid children from blowing out containers */
-  :where(.grid, .flex) > * {
+  *, *::before, *::after {
     min-width: 0;
   }
 
-  :target, [id] {
-    scroll-margin-top: calc(var(--header-h) + 12px);
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Sora", "Plus Jakarta Sans", sans-serif;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
-  }
-
-  .font-mono, [data-tabular="true"] {
-    font-family: var(--font-mono);
+  .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
-
-  img, svg, video, canvas {
-    max-width: 100%;
-    height: auto;
-  }
 }
 
-/* Custom scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* Purposeful Architectural Glassmorphism Surfaces */
+.glass-nav-obsidian {
+  background-color: rgba(18, 20, 23, 0.82);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 40px rgba(0, 0, 0, 0.28);
 }
 
-::-webkit-scrollbar-track {
-  background: rgba(11, 27, 43, 0.05);
+.glass-nav-obsidian-scrolled {
+  background-color: rgba(18, 20, 23, 0.92);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 16px 48px rgba(0, 0, 0, 0.35);
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(43, 69, 96, 0.2);
-  border-radius: 3px;
+.glass-panel-dark {
+  background-color: rgba(18, 20, 23, 0.72);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 40px rgba(0, 0, 0, 0.25);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(43, 69, 96, 0.35);
+.glass-panel-light {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(247, 247, 245, 0.90) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(234, 88, 12, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 12px 40px rgba(18, 20, 23, 0.08);
+}
+
+.glass-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 247, 245, 0.92) 100%);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(234, 88, 12, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 32px rgba(18, 20, 23, 0.07);
+}
+
+/* Architectural Grid Texture Overlay & 3-Color Gradients */
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(18, 20, 23, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 20, 23, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-gradient-architectural {
+  background: linear-gradient(160deg, #121417 0%, #1A1D23 55%, #2B303B 100%);
+}
+
+.bg-gradient-fade-subtle {
+  background: linear-gradient(145deg, #F7F7F5 0%, #FFFFFF 45%, #F0EFEA 100%);
+}
+
+.bg-gradient-accent-glow {
+  background: radial-gradient(circle at 85% 15%, rgba(234, 88, 12, 0.18) 0%, rgba(18, 20, 23, 0.03) 60%, transparent 100%);
 }
 
 .scrollbar-none {
@@ -112,53 +116,8 @@
   display: none;
 }
 
-.scrollbar-thin {
-  scrollbar-width: thin;
-}
-
-/* Responsive Table-to-Card Pattern */
-@media (max-width: 768px) {
-  .table-responsive-cards table,
-  .table-responsive-cards thead,
-  .table-responsive-cards tbody,
-  .table-responsive-cards th,
-  .table-responsive-cards td,
-  .table-responsive-cards tr {
-    display: block;
-  }
-
-  .table-responsive-cards thead tr {
-    position: absolute;
-    top: -9999px;
-    left: -9999px;
-  }
-
-  .table-responsive-cards tr {
-    margin-bottom: 0.75rem;
-    background: #ffffff;
-    border: 1px solid rgba(43, 69, 96, 0.15);
-    border-radius: 0.75rem;
-    padding: 0.75rem;
-  }
-
-  .table-responsive-cards td {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid rgba(43, 69, 96, 0.08);
-  }
-
-  .table-responsive-cards td:last-child {
-    border-bottom: none;
-  }
-
-  .table-responsive-cards td::before {
-    content: attr(data-label);
-    font-weight: 600;
-    font-size: 0.75rem;
-    color: #2B4560;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

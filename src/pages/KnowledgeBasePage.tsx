@@ -31,6 +31,8 @@ import {
   NcaClassLimit
 } from '../types';
 import { IndicativeBadge } from '../components/common/IndicativeBadge';
+import { APP_IMAGES } from '../lib/images';
+import { AtmosphericSubHero } from '../components/motion/ScrollPrimitives';
 
 export const KnowledgeBasePage: React.FC = () => {
   const [kb, setKb] = useState<KnowledgeBaseData | null>(null);
@@ -90,58 +92,34 @@ export const KnowledgeBasePage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#F4F1EA] text-[#0B1B2B] py-8 sm:py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        {/* Top Header Card */}
-        <div className="bg-[#0B1B2B] text-white rounded-2xl p-6 sm:p-10 border border-[#2B4560]/30 shadow-xl relative overflow-hidden">
-          <div className="relative z-10 max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-xs font-mono font-medium text-[#C8A24A]">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>FUNDI KENYA TECHNICAL & REGULATORY KNOWLEDGE BASE v1</span>
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
-              Sector Packs, Statutory Standards & Price Book
-            </h1>
-            <p className="text-sm sm:text-base text-[#D9DEE3]/80 leading-relaxed">
-              Kenya-specific compliance engine, NCA contract limits, statutory fee calculators, OSHA safety signages, and material rate snapshots grounded in BORAQS, EBK, NCA, NEMA, and DOSHS standards.
-            </p>
-            
-            {/* Quick Metrics */}
-            <div className="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-              <div className="p-2.5 rounded-lg bg-white/5 border border-white/10">
-                <span className="text-white/60 block font-sans text-[11px]">Sector Packs</span>
-                <span className="text-lg font-bold text-white">12 Sectors</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-white/5 border border-white/10">
-                <span className="text-white/60 block font-sans text-[11px]">Statutory Agencies</span>
-                <span className="text-lg font-bold text-[#C8A24A]">24 Regulators</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-white/5 border border-white/10">
-                <span className="text-white/60 block font-sans text-[11px]">NCA Class Limits</span>
-                <span className="text-lg font-bold text-[#1E9E6A]">NCA 1 to 8</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-white/5 border border-white/10">
-                <span className="text-white/60 block font-sans text-[11px]">Safety Protocols</span>
-                <span className="text-lg font-bold text-[#1F6FEB]">OSHA 2007</span>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className="min-h-screen bg-[#F7F7F5] text-[#111827] w-full max-w-full overflow-x-clip">
+      <AtmosphericSubHero
+        kicker="FUNDI Kenya Technical & Regulatory Knowledge Base"
+        title="Sector Packs, Statutory Standards & Price Book"
+        subtitle="Kenya-specific compliance engine, NCA contract limits, statutory fee calculators, OSHA safety signage, and material rate snapshots grounded in BORAQS, EBK, NCA, NEMA, and DOSHS standards."
+        imageSrc={APP_IMAGES.heroBlueprint}
+        imageAlt="Architectural blueprints and regulatory standards"
+        metrics={[
+          { label: 'Sector Packs', value: '12 Sectors', hint: 'Bespoke to Towers' },
+          { label: 'Regulators', value: '24 Agencies', hint: 'BORAQS · EBK · NCA', accent: 'orange' },
+          { label: 'Safety', value: 'OSHA 2007', hint: 'NCA 1–8 classes', accent: 'emerald' },
+        ]}
+      />
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         {/* Strict Data Quality Warning Banner */}
         <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-start gap-3 text-xs text-amber-950">
           <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <span className="font-bold text-sm block">FUNDI Data Quality & Fiduciary Guarantee</span>
+            <span className="font-bold text-sm block">FUNDI Data Quality &amp; Verification Standard</span>
             <p className="text-amber-900/90 leading-relaxed">
               Every regulatory requirement, rate, and fee carries a verification pedigree. Records marked <strong className="font-mono bg-amber-200/60 px-1.5 py-0.5 rounded text-[10px]">Indicative · verify</strong> are benchmark snapshots from industry surveys and <strong className="underline">cannot be used in final binding contracts or statutory filings</strong> until verified against primary Kenya Gazette notices, county fee schedules, or supplier certificates.
             </p>
           </div>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex items-center gap-2 w-full max-w-full overflow-x-auto scrollbar-none pb-2 border-b border-[#2B4560]/15 text-xs font-semibold shrink-0">
+        {/* Frosted Tab Navigation */}
+        <div className="glass-panel-light rounded-2xl p-2 flex items-center gap-2 w-full max-w-full overflow-x-auto scrollbar-none text-xs font-semibold shrink-0">
           {[
             { id: 'sectors', label: '12 Sector Packs & Approvals', icon: Layers },
             { id: 'nca', label: 'NCA Class Limits & 0.5% Levy', icon: Scale },
@@ -155,13 +133,13 @@ export const KnowledgeBasePage: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-4 py-2.5 rounded-lg flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-4 py-2.5 rounded-xl flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-[#0B1B2B] text-white shadow-sm font-bold'
-                    : 'bg-white text-[#2B4560] hover:bg-[#F4F1EA] border border-[#2B4560]/10'
+                    ? 'bg-[#121417] text-white shadow-sm font-bold'
+                    : 'bg-white text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB]'
                 }`}
               >
-                <Icon className="w-4 h-4 text-[#C8A24A]" />
+                <Icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-[#EA580C]' : 'text-[#EA580C]'}`} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -193,12 +171,12 @@ export const KnowledgeBasePage: React.FC = () => {
                     }}
                     className={`w-full text-left p-3.5 flex items-start justify-between gap-2 transition-colors cursor-pointer select-none ${
                       selectedSectorId === sector.id 
-                        ? 'bg-[#1F6FEB]/10 border-l-4 border-[#1F6FEB]' 
-                        : 'hover:bg-[#F4F1EA]/60'
+                        ? 'bg-[#121417] text-white' 
+                        : 'hover:bg-[#F7F7F5]'
                     }`}
                   >
                     <div>
-                      <span className={`text-xs font-bold block ${selectedSectorId === sector.id ? 'text-[#1F6FEB]' : 'text-[#0B1B2B]'}`}>
+                      <span className={`text-xs font-bold block ${selectedSectorId === sector.id ? 'text-[#EA580C]' : 'text-[#111827]'}`}>
                         {sector.label}
                       </span>
                       <span className="text-[11px] text-[#2B4560]/70 line-clamp-1">
@@ -749,11 +727,11 @@ export const KnowledgeBasePage: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {kb.safety.siteDemarcation.signage.map((sign, i) => (
-                  <div key={i} className="p-3.5 bg-amber-500/10 border-l-4 border-amber-600 rounded-r-lg space-y-1">
-                    <span className="font-mono font-bold text-xs text-amber-950 block">
+                  <div key={i} className="p-4 bg-[#FFF7ED] border border-[#EA580C]/25 rounded-xl space-y-1">
+                    <span className="font-mono font-bold text-xs text-[#121417] block">
                       {sign.en}
                     </span>
-                    <span className="font-sans italic text-xs text-amber-800 block">
+                    <span className="font-sans italic text-xs text-[#9A3412] block">
                       &ldquo;{sign.sw}&rdquo;
                     </span>
                   </div>
