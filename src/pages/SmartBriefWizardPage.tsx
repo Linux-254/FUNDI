@@ -9,7 +9,7 @@ import {
 } from '../types';
 import { api } from '../lib/api';
 import { APP_IMAGES } from '../lib/images';
-import { AtmosphericSubHero } from '../components/motion/ScrollPrimitives';
+import { AtmosphericSubHero, TiltCard } from '../components/motion/ScrollPrimitives';
 import confetti from 'canvas-confetti';
 import {
   Building2,
@@ -131,11 +131,10 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
   ]);
   const [newNoteText, setNewNoteText] = useState('');
 
-  // STEP 4: PAYMENT SCHEDULE (DIRECT MILESTONE PRIMARY, ESCROW MAINTAINED AS CONSIDERATION)
+  // STEP 4: PAYMENT SCHEDULE (PAYSTACK STAGED MILESTONES OR DIRECT SUPPLY)
   const [paymentMode, setPaymentMode] = useState<PaymentScheduleMode>('direct_milestone');
   const [mobilizationPct, setMobilizationPct] = useState<number>(10);
   const [retentionPct, setRetentionPct] = useState<number>(5);
-  const [showEscrowConsideration, setShowEscrowConsideration] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState(false);
 
   // Calculations for Apartment Floor Groups
@@ -331,6 +330,7 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
         architecturalStatus,
         finishLevel,
         budgetBaselineMinor: currentBudgetKes * 100,
+        durationWeeks: targetMonths * 4,
       });
 
       confetti({ particleCount: 60, spread: 65 });
@@ -407,65 +407,86 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
             STEP 1: STRUCTURE, UNLIMITED FLOORS, PER-FLOOR & ROOM SIZES
            ======================================================== */}
         {step === 1 && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E7EB] space-y-6">
+          <div className="glass-panel-light rounded-3xl p-6 sm:p-8 border border-white/60 space-y-6 shadow-xs">
             <div>
               <span className="text-xs font-mono font-semibold text-[#EA580C] uppercase">
                 Step 1 of 4
               </span>
               <h2 className="font-display font-bold text-xl text-[#111827] mt-0.5">
-                Building Typology, Storeys & Room Dimensions
+                Building Typology, Storeys &amp; Room Dimensions
               </h2>
             </div>
 
-            {/* Primary Typology Selector */}
+            {/* Primary Typology Selector with Hover Tilt */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <button
-                type="button"
-                onClick={() => setMainCategory('residential-bespoke')}
-                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                  mainCategory === 'residential-bespoke'
-                    ? 'bg-[#121417] text-white border-[#121417]'
-                    : 'bg-[#F7F7F5] border-[#E5E7EB] text-[#111827] hover:bg-white'
-                }`}
-              >
-                <Home className="w-5 h-5 mb-2 text-[#EA580C]" />
-                <div className="font-bold text-sm">Single Home / Villa</div>
-                <p className="text-[11px] opacity-75 mt-1">
-                  Configure room counts & individual room sqm sizes
-                </p>
-              </button>
+              <TiltCard tiltMaxAngle={4} scaleHover={1.02} className="h-full">
+                <button
+                  type="button"
+                  onClick={() => setMainCategory('residential-bespoke')}
+                  className={`w-full h-full p-5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                    mainCategory === 'residential-bespoke'
+                      ? 'bg-[#121417] text-white border-[#121417] shadow-sm'
+                      : 'glass-card border-white/60 text-[#111827] hover:border-[#EA580C]'
+                  }`}
+                >
+                  <div>
+                    <Home className="w-5 h-5 mb-2 text-[#EA580C]" />
+                    <div className="font-bold text-sm">Single Home / Villa</div>
+                    <p className={`text-[11px] mt-1 ${mainCategory === 'residential-bespoke' ? 'text-gray-300' : 'text-[#4B5563]'}`}>
+                      Configure room counts &amp; individual room sqm sizes
+                    </p>
+                  </div>
+                  <span className={`text-[10px] font-mono font-semibold mt-3 ${mainCategory === 'residential-bespoke' ? 'text-[#EA580C]' : 'text-gray-400'}`}>
+                    Bespoke Residential
+                  </span>
+                </button>
+              </TiltCard>
 
-              <button
-                type="button"
-                onClick={() => setMainCategory('residential-apartments')}
-                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                  mainCategory === 'residential-apartments'
-                    ? 'bg-[#121417] text-white border-[#121417]'
-                    : 'bg-[#F7F7F5] border-[#E5E7EB] text-[#111827] hover:bg-white'
-                }`}
-              >
-                <Building2 className="w-5 h-5 mb-2 text-[#EA580C]" />
-                <div className="font-bold text-sm">Apartments / Mixed-Use</div>
-                <p className="text-[11px] opacity-75 mt-1">
-                  Unlimited storeys with per-floor unit mixes & unit sizes
-                </p>
-              </button>
+              <TiltCard tiltMaxAngle={4} scaleHover={1.02} className="h-full">
+                <button
+                  type="button"
+                  onClick={() => setMainCategory('residential-apartments')}
+                  className={`w-full h-full p-5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                    mainCategory === 'residential-apartments'
+                      ? 'bg-[#121417] text-white border-[#121417] shadow-sm'
+                      : 'glass-card border-white/60 text-[#111827] hover:border-[#EA580C]'
+                  }`}
+                >
+                  <div>
+                    <Building2 className="w-5 h-5 mb-2 text-[#EA580C]" />
+                    <div className="font-bold text-sm">Apartments / Mixed-Use</div>
+                    <p className={`text-[11px] mt-1 ${mainCategory === 'residential-apartments' ? 'text-gray-300' : 'text-[#4B5563]'}`}>
+                      Unlimited storeys with per-floor unit mixes &amp; unit sizes
+                    </p>
+                  </div>
+                  <span className={`text-[10px] font-mono font-semibold mt-3 ${mainCategory === 'residential-apartments' ? 'text-[#EA580C]' : 'text-gray-400'}`}>
+                    Investment Block
+                  </span>
+                </button>
+              </TiltCard>
 
-              <button
-                type="button"
-                onClick={() => setMainCategory('commercial-office')}
-                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                  mainCategory === 'commercial-office'
-                    ? 'bg-[#121417] text-white border-[#121417]'
-                    : 'bg-[#F7F7F5] border-[#E5E7EB] text-[#111827] hover:bg-white'
-                }`}
-              >
-                <Briefcase className="w-5 h-5 mb-2 text-[#EA580C]" />
-                <div className="font-bold text-sm">Commercial & Office</div>
-                <p className="text-[11px] opacity-75 mt-1">
-                  Multi-floor office plates, workstation spacing & retail
-                </p>
-              </button>
+              <TiltCard tiltMaxAngle={4} scaleHover={1.02} className="h-full">
+                <button
+                  type="button"
+                  onClick={() => setMainCategory('commercial-office')}
+                  className={`w-full h-full p-5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                    mainCategory === 'commercial-office'
+                      ? 'bg-[#121417] text-white border-[#121417] shadow-sm'
+                      : 'glass-card border-white/60 text-[#111827] hover:border-[#EA580C]'
+                  }`}
+                >
+                  <div>
+                    <Briefcase className="w-5 h-5 mb-2 text-[#EA580C]" />
+                    <div className="font-bold text-sm">Commercial &amp; Office</div>
+                    <p className={`text-[11px] mt-1 ${mainCategory === 'commercial-office' ? 'text-gray-300' : 'text-[#4B5563]'}`}>
+                      Multi-floor office plates, workstation spacing &amp; retail
+                    </p>
+                  </div>
+                  <span className={`text-[10px] font-mono font-semibold mt-3 ${mainCategory === 'commercial-office' ? 'text-[#EA580C]' : 'text-gray-400'}`}>
+                    Workplace / Retail
+                  </span>
+                </button>
+              </TiltCard>
             </div>
 
             {/* Arbitrary Number of Floors Configurator */}
@@ -931,13 +952,13 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
             STEP 2: ARCHITECTURAL DRAWINGS STATUS, FINISH TIER & SPECS
            ======================================================== */}
         {step === 2 && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E7EB] space-y-6">
+          <div className="glass-panel-light rounded-3xl p-6 sm:p-8 border border-white/60 space-y-6 shadow-xs">
             <div>
               <span className="text-xs font-mono font-semibold text-[#EA580C] uppercase">
                 Step 2 of 4
               </span>
               <h2 className="font-display font-bold text-xl text-[#111827] mt-0.5">
-                Architectural Drawings, Finishes & Site Systems
+                Architectural Drawings, Finishes &amp; Site Systems
               </h2>
             </div>
 
@@ -980,7 +1001,7 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
                 >
                   <div className="font-bold text-xs">Connect me with a licensed Architect</div>
                   <p className="text-[11px] opacity-75 mt-1">
-                    Use this room & floor brief to hire an architect on FUNDI Marketplace with clear deliverables.
+                    Use this room &amp; floor brief to hire a verified architect on BuildGrid Marketplace with clear deliverables.
                   </p>
                 </button>
               </div>
@@ -1174,13 +1195,13 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
             STEP 3: SCOPE NOTES & TARGET TIMELINE
            ======================================================== */}
         {step === 3 && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E7EB] space-y-6">
+          <div className="glass-panel-light rounded-3xl p-6 sm:p-8 border border-white/60 space-y-6 shadow-xs">
             <div>
               <span className="text-xs font-mono font-semibold text-[#EA580C] uppercase">
                 Step 3 of 4
               </span>
               <h2 className="font-display font-bold text-xl text-[#111827] mt-0.5">
-                Build Timeline & Special Instructions
+                Build Timeline &amp; Special Instructions
               </h2>
             </div>
 
@@ -1269,19 +1290,20 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
             STEP 4: BOQ SUMMARY & DIRECT PAYMENT SCHEDULE
            ======================================================== */}
         {step === 4 && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E7EB] space-y-6">
+          <div className="glass-panel-light rounded-3xl p-6 sm:p-8 border border-white/60 space-y-6 shadow-xs">
             <div>
               <span className="text-xs font-mono font-semibold text-[#EA580C] uppercase">
                 Step 4 of 4
               </span>
               <h2 className="font-display font-bold text-xl text-[#111827] mt-0.5">
-                Budget Breakdown & Payment Schedule
+                Budget Breakdown &amp; Payment Schedule
               </h2>
             </div>
 
             {/* Project Scope Summary Strip */}
-            <div className="bg-[#121417] text-white rounded-xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
+            <div className="bg-[#121417] text-white rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6 shadow-xl border border-white/10 relative overflow-hidden">
+              <div className="absolute inset-0 bg-arch-grid opacity-20 pointer-events-none" />
+              <div className="relative z-10">
                 <span className="text-[11px] font-mono text-[#EA580C] uppercase block">
                   Estimated Construction Budget
                 </span>
@@ -1293,7 +1315,7 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
                 </span>
               </div>
 
-              <div className="text-xs space-y-1.5 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6">
+              <div className="relative z-10 text-xs space-y-1.5 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6">
                 <div className="flex justify-between">
                   <span className="text-[#9CA3AF]">Location:</span>
                   <span className="font-semibold">
@@ -1315,7 +1337,7 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
                 </div>
               </div>
 
-              <div className="text-xs space-y-1.5 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6">
+              <div className="relative z-10 text-xs space-y-1.5 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6">
                 <div className="flex justify-between">
                   <span className="text-[#9CA3AF]">Finish Grade:</span>
                   <span className="capitalize font-semibold">{finishLevel}</span>
@@ -1348,39 +1370,45 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMode('direct_milestone')}
-                  className={`p-4 rounded-xl border text-left cursor-pointer transition-colors ${
-                    paymentMode === 'direct_milestone'
-                      ? 'bg-[#121417] text-white border-[#121417]'
-                      : 'bg-[#F7F7F5] text-[#111827] border-[#E5E7EB]'
-                  }`}
-                >
-                  <div className="font-bold text-xs">
-                    Direct Stage Milestones (M-Pesa / Bank RTGS)
-                  </div>
-                  <p className="text-[11px] opacity-80 mt-1">
-                    Pay your contractor directly in verified stages as foundation, floor slabs, roofing, and finishes are completed.
-                  </p>
-                </button>
+                <TiltCard tiltMaxAngle={4} scaleHover={1.02} className="h-full">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMode('direct_milestone')}
+                    className={`w-full h-full p-5 rounded-2xl border text-left cursor-pointer transition-colors shadow-xs ${
+                      paymentMode === 'direct_milestone'
+                        ? 'bg-[#121417] text-white border-[#121417]'
+                        : 'glass-card text-[#111827] border-white/60 hover:border-[#EA580C]'
+                    }`}
+                  >
+                    <div className="font-bold text-xs flex items-center justify-between">
+                      <span>Paystack Stage Milestones (M-Pesa, Card &amp; Bank)</span>
+                      <span className={`w-2 h-2 rounded-full ${paymentMode === 'direct_milestone' ? 'bg-[#EA580C]' : 'bg-gray-300'}`} />
+                    </div>
+                    <p className={`text-[11px] mt-1.5 leading-relaxed ${paymentMode === 'direct_milestone' ? 'text-gray-300' : 'text-[#4B5563]'}`}>
+                      Release verified Paystack milestone payouts stage-by-stage as foundation, floor slabs, roofing, and finishes pass inspection.
+                    </p>
+                  </button>
+                </TiltCard>
 
-                <button
-                  type="button"
-                  onClick={() => setPaymentMode('pay_on_delivery')}
-                  className={`p-4 rounded-xl border text-left cursor-pointer transition-colors ${
-                    paymentMode === 'pay_on_delivery'
-                      ? 'bg-[#121417] text-white border-[#121417]'
-                      : 'bg-[#F7F7F5] text-[#111827] border-[#E5E7EB]'
-                  }`}
-                >
-                  <div className="font-bold text-xs">
-                    Direct Materials + Weekly Labour Payroll
-                  </div>
-                  <p className="text-[11px] opacity-80 mt-1">
-                    Purchase materials directly from suppliers (pay on delivery) and pay labour teams weekly against attendance.
-                  </p>
-                </button>
+                <TiltCard tiltMaxAngle={4} scaleHover={1.02} className="h-full">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMode('pay_on_delivery')}
+                    className={`w-full h-full p-5 rounded-2xl border text-left cursor-pointer transition-colors shadow-xs ${
+                      paymentMode === 'pay_on_delivery'
+                        ? 'bg-[#121417] text-white border-[#121417]'
+                        : 'glass-card text-[#111827] border-white/60 hover:border-[#EA580C]'
+                    }`}
+                  >
+                    <div className="font-bold text-xs flex items-center justify-between">
+                      <span>Direct Materials + Weekly Crew Payroll</span>
+                      <span className={`w-2 h-2 rounded-full ${paymentMode === 'pay_on_delivery' ? 'bg-[#EA580C]' : 'bg-gray-300'}`} />
+                    </div>
+                    <p className={`text-[11px] mt-1.5 leading-relaxed ${paymentMode === 'pay_on_delivery' ? 'text-gray-300' : 'text-[#4B5563]'}`}>
+                      Order building materials directly through BuildGrid checkout and pay crew members weekly against verified site check-ins.
+                    </p>
+                  </button>
+                </TiltCard>
               </div>
 
               {/* Tranche Sliders */}
@@ -1420,7 +1448,7 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
               {/* Generated Payment Schedule Table */}
               <div className="border border-[#E5E7EB] rounded-xl overflow-hidden">
                 <div className="bg-[#F7F7F5] px-4 py-2.5 border-b border-[#E5E7EB] text-xs font-bold text-[#111827] flex justify-between">
-                  <span>Proposed Stage Payment Schedule</span>
+                  <span>Proposed Paystack Stage Schedule</span>
                   <span className="font-mono text-[#4B5563]">100% Allocated</span>
                 </div>
                 <div className="divide-y divide-[#E5E7EB]">
@@ -1444,41 +1472,15 @@ export const SmartBriefWizardPage: React.FC<SmartBriefWizardPageProps> = ({ curr
                 </div>
               </div>
 
-              {/* Escrow Retained as Future Consideration */}
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F7F5] p-4 space-y-2">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
-                    <ShieldCheck className="w-4 h-4 text-[#6B7280]" />
-                    <span>Escrow Custody Option (Under Consideration for Later Rollout)</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowEscrowConsideration((v) => !v)}
-                    className="text-xs font-semibold text-[#EA580C] hover:underline cursor-pointer"
-                  >
-                    {showEscrowConsideration ? 'Hide Details' : 'View Escrow Option'}
-                  </button>
+              {/* Paystack Stage Settlement & Non-Liability Notice */}
+              <div className="rounded-xl border border-[#16A34A]/25 bg-[#16A34A]/5 p-4 flex items-start gap-2.5 text-xs text-[#111827]">
+                <ShieldCheck className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold block">Paystack Milestone Receipts &amp; Planning Notice</span>
+                  <p className="text-[11px] text-[#4B5563] mt-0.5 leading-relaxed">
+                    All stage payments are processed through Paystack checkout with M-Pesa, card, or bank transfer receipts. Budget totals remain planning guides until confirmed on-site by licensed professionals; BuildGrid acts solely as the technology platform and does not assume construction liability.
+                  </p>
                 </div>
-                {showEscrowConsideration && (
-                  <div className="pt-2 border-t border-[#E5E7EB] text-xs text-[#4B5563] space-y-2">
-                    <p>
-                      Escrow custody is preserved in FUNDI&apos;s architecture for future activation. When enabled on a project, milestone tranches are held in custody until QS verification and auto-split between contractor, labour, and retention.
-                    </p>
-                    <label className="inline-flex items-center gap-2 font-medium text-[#111827] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={paymentMode === 'escrow_consideration'}
-                        onChange={(e) =>
-                          setPaymentMode(
-                            e.target.checked ? 'escrow_consideration' : 'direct_milestone'
-                          )
-                        }
-                        className="accent-[#EA580C]"
-                      />
-                      <span>Save project with Escrow Preview mode flagged</span>
-                    </label>
-                  </div>
-                )}
               </div>
             </div>
 

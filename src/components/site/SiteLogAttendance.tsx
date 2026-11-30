@@ -3,17 +3,14 @@ import { Project, SiteLogEntry, AttendanceRecord, UserRole } from '../../types';
 import { api } from '../../lib/api';
 import { APP_IMAGES } from '../../lib/images';
 import confetti from 'canvas-confetti';
-import { 
-  Camera, 
-  MapPin, 
-  Clock, 
-  Smartphone, 
-  CheckCircle2, 
-  UserCheck, 
-  Calendar, 
-  Plus, 
+import {
+  Camera,
+  MapPin,
+  Smartphone,
+  CheckCircle2,
+  UserCheck,
   Sun,
-  ShieldCheck
+  Info,
 } from 'lucide-react';
 
 interface SiteLogAttendanceProps {
@@ -26,10 +23,9 @@ interface SiteLogAttendanceProps {
 export const SiteLogAttendance: React.FC<SiteLogAttendanceProps> = ({
   project,
   currency,
-  currentUserRole,
-  onProjectUpdated
+  onProjectUpdated,
 }) => {
-  const [activeTab, setActiveTab] = useState<'attendance' | 'photos'>('attendance');
+  const [activeTab, setActiveTab] = useState<'photos' | 'attendance'>('photos');
   const [attendanceList, setAttendanceList] = useState<AttendanceRecord[]>([]);
   const [siteLogs, setSiteLogs] = useState<SiteLogEntry[]>([]);
   const [newLogModal, setNewLogModal] = useState(false);
@@ -46,10 +42,12 @@ export const SiteLogAttendance: React.FC<SiteLogAttendanceProps> = ({
     try {
       await api.markAttendancePayout(workerId);
       confetti({ particleCount: 40, spread: 50 });
-      setPayoutMessage(`M-Pesa B2C instant disbursement of ${api.formatMoney(rateMinor, 'KES')} sent to ${workerName}.`);
+      setPayoutMessage(
+        `Paystack wage payout of ${api.formatMoney(rateMinor, currency)} recorded for ${workerName}.`
+      );
       api.getAttendance(project.id).then(setAttendanceList);
-    } catch (e: any) {
-      setPayoutMessage(e.message || 'Unable to process wage disbursement.');
+    } catch (e: unknown) {
+      setPayoutMessage(e instanceof Error ? e.message : 'Unable to record wage payout.');
     }
   };
 
@@ -63,162 +61,204 @@ export const SiteLogAttendance: React.FC<SiteLogAttendanceProps> = ({
         date: new Date().toISOString().split('T')[0],
         weather: 'Clear & Sunny',
         notes: newLogNotes,
-        authorName: 'Eng. Ochieng (Site Engineer)',
+        authorName: 'Site Supervisor',
         role: 'Contractor Site Rep',
         workersPresentCount: newLogWorkers,
         photos: [
           {
             id: `p-${Date.now()}`,
             url: APP_IMAGES.siteInspectionFoundation,
-            caption: 'On-site progress photo logged with GPS metadata',
-            geotag: 'Karen Plot LR 330/512 (-1.3214°, 36.7118°)',
-            timestamp: new Date().toLocaleTimeString()
-          }
-        ]
+            caption: 'Site progress update uploaded by site team',
+            geotag: `${project.ward}, ${project.county}`,
+            timestamp: new Date().toLocaleTimeString(),
+          },
+        ],
       });
       setNewLogModal(false);
       setNewLogNotes('');
       api.getSiteLogs(project.id).then(setSiteLogs);
       onProjectUpdated();
-    } catch (e: any) {
-      setPayoutMessage(e.message || 'Unable to save site log entry.');
+    } catch (e: unknown) {
+      setPayoutMessage(e instanceof Error ? e.message : 'Unable to save site log entry.');
     }
   };
 
   return (
-    <div className="space-y-6">
-      
-      {/* Top Banner: Site Field Command */}
-      <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-xs border border-[#2B4560]/15">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#2B4560]/10">
+    <div className="space-y-5">
+      {/* Platform Non-Liability Notice for Site Photos */}
+      <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-3">
+        <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+        <div>
+          <strong className="font-semibold block">Progress Photos Disclaimer (Non-Liability)</strong>
+          <span>
+            Photos and daily site notes below are uploaded by the contractor or project team to document visual progress. BuildGrid records these timestamps for transparency and does not independently inspect or guarantee structural safety from photos.
+          </span>
+        </div>
+      </div>
+
+      {/* Top Banner */}
+      <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-[#E5E7EB]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB]">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#FF6B2C]">
-                MOBILE-FIRST FIELD APPLICATION
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono font-bold">
-                Geo-Fence Active (Karen Site)
-              </span>
-            </div>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0B1B2B] mt-1">
-              Site Evidence & Fundi Wage Payroll
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#EA580C]">
+              SITE PROGRESS &amp; CREW ATTENDANCE
+            </span>
+            <h3 className="font-display text-lg sm:text-xl font-bold text-[#121417] mt-0.5">
+              Site Photo Updates &amp; Daily Crew Roll
             </h3>
-            <p className="text-xs text-[#2B4560]/70 mt-0.5">
-              Daily geotagged photo logs and daily muster roll. Weekly wage pots disburse directly to craftspersons' M-Pesa.
+            <p className="text-xs text-[#4B5563] mt-0.5">
+              Keep owners updated with visual site progress and daily attendance records.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setNewLogModal(true)}
-              className="py-2 px-3.5 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-white text-xs font-semibold rounded-lg shadow-xs flex items-center gap-1.5 cursor-pointer"
-            >
-              <Camera className="w-3.5 h-3.5 text-[#C8A24A]" />
-              <span>Capture Site Photo Log</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setNewLogModal(true)}
+            className="py-2.5 px-4 bg-[#121417] hover:bg-[#EA580C] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors"
+          >
+            <Camera className="w-4 h-4 text-[#EA580C]" />
+            <span>Add Site Photo Update</span>
+          </button>
         </div>
 
         {payoutMessage && (
           <div className="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#1E9E6A]" />
+              <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
               <span>{payoutMessage}</span>
             </div>
-            <button onClick={() => setPayoutMessage(null)}>✕</button>
+            <button type="button" onClick={() => setPayoutMessage(null)} className="cursor-pointer">
+              ✕
+            </button>
           </div>
         )}
 
-        {/* Tab Controls */}
         <div className="flex items-center gap-2 pt-4">
           <button
-            onClick={() => setActiveTab('attendance')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-              activeTab === 'attendance'
-                ? 'bg-[#0B1B2B] text-white'
-                : 'text-[#2B4560] hover:bg-black/5'
+            type="button"
+            onClick={() => setActiveTab('photos')}
+            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'photos'
+                ? 'bg-[#121417] text-white'
+                : 'text-[#4B5563] hover:bg-[#F7F7F5]'
             }`}
           >
-            Today's Attendance Muster Roll ({attendanceList.length})
+            Site Photo Updates ({siteLogs.length})
           </button>
           <button
-            onClick={() => setActiveTab('photos')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-              activeTab === 'photos'
-                ? 'bg-[#0B1B2B] text-white'
-                : 'text-[#2B4560] hover:bg-black/5'
+            type="button"
+            onClick={() => setActiveTab('attendance')}
+            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'attendance'
+                ? 'bg-[#121417] text-white'
+                : 'text-[#4B5563] hover:bg-[#F7F7F5]'
             }`}
           >
-            Site Inspection Photo Log ({siteLogs.length})
+            Crew Attendance &amp; Wages ({attendanceList.length})
           </button>
         </div>
       </div>
 
-      {/* TAB 1: Attendance & Wage Muster Roll */}
+      {activeTab === 'photos' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {siteLogs.map((log) => (
+            <div
+              key={log.id}
+              className="p-4 rounded-xl border border-[#E5E7EB] bg-white shadow-xs space-y-3"
+            >
+              <div className="flex items-center justify-between text-xs text-[#4B5563]">
+                <span className="font-mono font-bold text-[#121417]">{log.date}</span>
+                <span className="flex items-center gap-1">
+                  <Sun className="w-3.5 h-3.5 text-amber-500" />
+                  <span>{log.weather}</span>
+                </span>
+              </div>
+
+              <p className="text-xs text-[#121417] leading-relaxed">{log.notes}</p>
+
+              {log.photos && log.photos.length > 0 && (
+                <div className="space-y-1.5">
+                  <img
+                    src={log.photos[0].url}
+                    alt="Site progress documentation"
+                    className="w-full h-44 object-cover rounded-lg border border-[#E5E7EB]"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="text-[10px] text-[#6B7280] font-mono flex items-center justify-between">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#EA580C]" />
+                      <span>{log.photos[0].geotag}</span>
+                    </span>
+                    <span>{log.photos[0].timestamp}</span>
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-2 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280]">
+                <span>Posted by: {log.authorName}</span>
+                <span className="font-mono">{log.workersPresentCount} crew on site</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {activeTab === 'attendance' && (
-        <div className="bg-white rounded-xl shadow-xs border border-[#2B4560]/15 overflow-hidden">
-          <div className="p-4 bg-[#F4F1EA] border-b border-[#2B4560]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="bg-white rounded-xl shadow-xs border border-[#E5E7EB] overflow-hidden">
+          <div className="p-4 bg-[#F7F7F5] border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-xs font-display font-bold text-[#0B1B2B] block">
-                Daily Verified Worker Muster Roll
+              <span className="text-xs font-display font-bold text-[#121417] block">
+                Daily Crew Roll (Private Numbers Masked)
               </span>
-              <span className="text-[11px] text-[#2B4560]/70">
-                Gang Lead: Fundi Peter Maina · Geo-fence GPS timestamp verified
+              <span className="text-[11px] text-[#4B5563]">
+                Lead: Peter Maina · Phone numbers remain masked on public views
               </span>
             </div>
-            <span className="text-[11px] font-mono text-[#0B1B2B] font-bold">
-              Total Day Payroll: {api.formatMoney(attendanceList.reduce((s, a) => s + a.dailyRateMinor, 0), currency)}
+            <span className="text-[11px] font-mono text-[#121417] font-bold tabular-nums">
+              Total Day Roll: {api.formatMoney(attendanceList.reduce((s, a) => s + a.dailyRateMinor, 0), currency)}
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#2B4560]/10 bg-white text-[#2B4560]/80 font-mono text-[11px]">
-                  <th className="py-2.5 px-4 font-semibold">Craftsperson</th>
+                <tr className="border-b border-[#E5E7EB] bg-white text-[#6B7280] font-mono text-[11px]">
+                  <th className="py-2.5 px-4 font-semibold">Worker</th>
                   <th className="py-2.5 px-4 font-semibold">Trade</th>
-                  <th className="py-2.5 px-4 font-semibold">Check-In Time</th>
-                  <th className="py-2.5 px-4 font-semibold">Daily Rate</th>
-                  <th className="py-2.5 px-4 font-semibold">M-Pesa Payout</th>
-                  <th className="py-2.5 px-4 font-semibold text-right">Action</th>
+                  <th className="py-2.5 px-4 font-semibold">Check-In</th>
+                  <th className="py-2.5 px-4 font-semibold">Day Rate</th>
+                  <th className="py-2.5 px-4 font-semibold">Payout Ref</th>
+                  <th className="py-2.5 px-4 font-semibold text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2B4560]/10 font-mono">
+              <tbody className="divide-y divide-[#E5E7EB] font-mono">
                 {attendanceList.map((worker) => {
                   const isPaid = worker.payoutStatus === 'Paid_MPesa';
-
                   return (
-                    <tr key={worker.id} className="hover:bg-[#F4F1EA]/50 transition-colors">
-                      <td className="py-3 px-4 font-sans font-medium text-[#0B1B2B]">
+                    <tr key={worker.id} className="hover:bg-[#F7F7F5]">
+                      <td className="py-3 px-4 font-sans font-medium text-[#121417]">
                         <div className="flex items-center gap-1.5">
-                          <UserCheck className="w-3.5 h-3.5 text-[#1E9E6A]" />
+                          <UserCheck className="w-3.5 h-3.5 text-[#16A34A]" />
                           <span>{worker.workerName}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-[#2B4560] font-sans">
-                        {worker.trade}
-                      </td>
-                      <td className="py-3 px-4 text-[#2B4560]">
-                        {worker.checkedInAt} (GPS Verified)
-                      </td>
-                      <td className="py-3 px-4 font-bold text-[#0B1B2B]">
+                      <td className="py-3 px-4 text-[#4B5563] font-sans">{worker.trade}</td>
+                      <td className="py-3 px-4 text-[#4B5563]">{worker.checkedInAt}</td>
+                      <td className="py-3 px-4 font-bold text-[#121417] tabular-nums">
                         {api.formatMoney(worker.dailyRateMinor, currency)}
                       </td>
-                      <td className="py-3 px-4 text-[#2B4560] text-[11px]">
-                        {worker.mpesaPhoneMasked}
-                      </td>
+                      <td className="py-3 px-4 text-[#6B7280] text-[11px]">{worker.mpesaPhoneMasked}</td>
                       <td className="py-3 px-4 text-right">
                         {isPaid ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
-                            Paid via M-Pesa
-                          </span>
+                          <span className="text-[11px] text-[#16A34A] font-bold">Paid via Paystack</span>
                         ) : (
                           <button
+                            type="button"
                             onClick={() => handlePayWorker(worker.workerId, worker.workerName, worker.dailyRateMinor)}
-                            className="py-1 px-2.5 bg-[#1E9E6A] hover:bg-emerald-700 text-white text-[11px] font-bold rounded shadow-2xs transition-colors cursor-pointer flex items-center gap-1 ml-auto"
+                            className="py-1.5 px-2.5 bg-[#16A34A] hover:bg-emerald-700 text-white text-[11px] font-bold rounded transition-colors cursor-pointer inline-flex items-center gap-1"
                           >
                             <Smartphone className="w-3 h-3" />
-                            <span>Release Wage</span>
+                            <span>Pay Wage</span>
                           </button>
                         )}
                       </td>
@@ -231,118 +271,72 @@ export const SiteLogAttendance: React.FC<SiteLogAttendanceProps> = ({
         </div>
       )}
 
-      {/* TAB 2: Site Inspection Photo Log */}
-      {activeTab === 'photos' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {siteLogs.map((log) => (
-              <div key={log.id} className="p-4 rounded-xl border border-[#2B4560]/15 bg-white shadow-xs space-y-3">
-                <div className="flex items-center justify-between text-xs text-[#2B4560]/80">
-                  <span className="font-mono font-bold text-[#0B1B2B]">{log.date}</span>
-                  <span className="flex items-center gap-1">
-                    <Sun className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{log.weather}</span>
-                  </span>
-                </div>
-
-                <p className="text-xs text-[#0B1B2B] leading-relaxed">
-                  {log.notes}
-                </p>
-
-                {log.photos && log.photos.length > 0 && (
-                  <div className="space-y-1.5">
-                    <img
-                      src={log.photos[0].url}
-                      alt="Site Inspection"
-                      className="w-full h-44 object-cover rounded-lg border border-[#2B4560]/20"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="text-[10px] text-[#2B4560]/70 font-mono flex items-center justify-between">
-                      <span className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-[#FF6B2C]" />
-                        <span>{log.photos[0].geotag}</span>
-                      </span>
-                      <span>{log.photos[0].timestamp}</span>
-                    </div>
-                  </div>
-                )}
-
-                <div className="pt-2 border-t border-[#2B4560]/10 flex items-center justify-between text-[11px] text-[#2B4560]/70">
-                  <span>Author: {log.authorName}</span>
-                  <span className="font-mono">{log.workersPresentCount} workers on site</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Modal: New Site Log */}
       {newLogModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#2B4560]/20 space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#E5E7EB] space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <Camera className="w-5 h-5 text-[#FF6B2C]" />
-                <h3 className="font-display font-bold text-base text-[#0B1B2B]">
-                  Log Daily Site Inspection Entry
+                <Camera className="w-5 h-5 text-[#EA580C]" />
+                <h3 className="font-display font-bold text-base text-[#121417]">
+                  Post Site Progress Update
                 </h3>
               </div>
-              <button onClick={() => setNewLogModal(false)}>✕</button>
+              <button type="button" onClick={() => setNewLogModal(false)} className="cursor-pointer">
+                ✕
+              </button>
             </div>
 
             <form onSubmit={handleAddLog} className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-[#0B1B2B] mb-1">
-                  Site Observations & Work Completed
+                <label className="block font-semibold text-[#121417] mb-1">
+                  Work Completed Today
                 </label>
                 <textarea
                   rows={3}
                   required
-                  placeholder="e.g. Completed level 1 wall setting out. Inspected block compressive strength certificates..."
+                  placeholder="Describe completed work or material deliveries..."
                   value={newLogNotes}
                   onChange={(e) => setNewLogNotes(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-[#2B4560]/20 focus:outline-[#1F6FEB]"
+                  className="w-full p-2.5 rounded-lg border border-[#E5E7EB]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#0B1B2B] mb-1">
-                  Workers Present on Site
+                <label className="block font-semibold text-[#121417] mb-1">
+                  Workers on Site
                 </label>
                 <input
                   type="number"
                   min="1"
                   value={newLogWorkers}
                   onChange={(e) => setNewLogWorkers(Number(e.target.value))}
-                  className="w-full p-2 rounded-lg border border-[#2B4560]/20 font-mono"
+                  className="w-full p-2 rounded-lg border border-[#E5E7EB] font-mono"
                 />
               </div>
 
-              <div className="p-3 bg-[#F4F1EA] rounded-lg text-[11px] text-[#2B4560]/80">
-                A geotagged inspection photo will be automatically attached with GPS coordinates (-1.3214°, 36.7118°).
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900">
+                Note: Uploaded progress photos serve as site documentation and do not replace licensed structural sign-offs.
               </div>
 
               <div className="flex items-center gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setNewLogModal(false)}
-                  className="flex-1 py-2 text-xs font-semibold text-[#2B4560] border rounded-lg"
+                  className="flex-1 py-2 text-xs font-semibold text-[#4B5563] border border-[#E5E7EB] rounded-lg cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 text-xs font-bold text-white bg-[#0B1B2B] hover:bg-[#1F6FEB] rounded-lg shadow-sm"
+                  className="flex-1 py-2 text-xs font-bold text-white bg-[#121417] hover:bg-[#EA580C] rounded-lg cursor-pointer"
                 >
-                  Save Entry & Photo
+                  Post Update
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 };

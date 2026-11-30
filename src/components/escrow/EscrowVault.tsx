@@ -1,20 +1,16 @@
 import React, { useState } from 'react';
-import { Project, Milestone, EscrowTransaction, UserRole } from '../../types';
+import { Project, UserRole } from '../../types';
 import { api } from '../../lib/api';
+import { aiClient } from '../../lib/ai';
 import confetti from 'canvas-confetti';
-import { 
-  Vault, 
-  Lock, 
-  Unlock, 
-  ShieldCheck, 
-  ArrowUpRight, 
-  Clock, 
-  AlertTriangle, 
-  CheckCircle2, 
-  Smartphone, 
-  Building2,
+import {
+  CreditCard,
+  ShieldCheck,
+  Unlock,
+  Lock,
+  AlertTriangle,
+  CheckCircle2,
   FileText,
-  RotateCcw
 } from 'lucide-react';
 
 interface EscrowVaultProps {
@@ -27,147 +23,186 @@ interface EscrowVaultProps {
 export const EscrowVault: React.FC<EscrowVaultProps> = ({
   project,
   currency,
-  currentUserRole,
-  onProjectUpdated
+  onProjectUpdated,
 }) => {
-  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>(project.milestones[2]?.id || project.milestones[0]?.id);
-  const [fundingModalOpen, setFundingModalOpen] = useState(false);
-  const [mpesaPhone, setMpesaPhone] = useState('0712345678');
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>(
+    project.milestones[2]?.id || project.milestones[0]?.id
+  );
+  const [paystackModalOpen, setPaystackModalOpen] = useState(false);
+  const [payerEmail, setPayerEmail] = useState('owner@example.com');
+  const [payChannel, setPayChannel] = useState<'mpesa_or_card' | 'mpesa'>('mpesa_or_card');
   const [fundingLoading, setFundingLoading] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [disputeModalOpen, setDisputeModalOpen] = useState(false);
   const [disputeReason, setDisputeReason] = useState('');
-  
-  // Independent QS / Engineer Verification Modal State
+
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [expertName, setExpertName] = useState('Eng. Kelvin Ochieng, PE');
-  const [expertReg, setExpertReg] = useState('EBK M.2891 / BORAQS QS/981');
-  const [inspectionNotes, setInspectionNotes] = useState('Tested concrete cube compressive batch #C25-04. Rebar laps 45d and 25mm cover spacers verified in compliance with BS 8110.');
+  const [expertReg, setExpertReg] = useState('EBK M.2891');
+  const [inspectionNotes, setInspectionNotes] = useState(
+    'Concrete compression batch verified and rebar spacing inspected on site.'
+  );
   const [verifyingLoading, setVerifyingLoading] = useState(false);
 
-  const selectedMilestone = project.milestones.find(m => m.id === selectedMilestoneId) || project.milestones[0];
+  const selectedMilestone =
+    project.milestones.find((m) => m.id === selectedMilestoneId) || project.milestones[0];
 
   const handleVerifyAsExpert = async () => {
     setVerifyingLoading(true);
+    setErrorMessage(null);
     try {
-      await api.verifyMilestoneByExpert(project.id, selectedMilestone.id, expertName, expertReg, inspectionNotes);
-      setActionMessage(`Milestone signed and verified by ${expertName} (${expertReg}). Ready for Owner release.`);
+      await api.verifyMilestoneByExpert(
+        project.id,
+        selectedMilestone.id,
+        expertName,
+        expertReg,
+        inspectionNotes
+      );
+      setActionMessage(`Stage inspection signed by ${expertName} (${expertReg}).`);
       setVerifyModalOpen(false);
       onProjectUpdated();
-    } catch (e: any) {
-      setActionMessage(e.message || 'Verification failed.');
+    } catch (e: unknown) {
+      setErrorMessage(e instanceof Error ? e.message : 'Verification failed.');
     } finally {
       setVerifyingLoading(false);
     }
   };
 
-  // Milestone action handlers
-  const handleFundMpesa = async () => {
+  const handlePaystackCheckout = async () => {
     setFundingLoading(true);
+    setErrorMessage(null);
     try {
-      const res = await api.fundMilestoneViaMpesa(project.id, selectedMilestone.id, mpesaPhone);
-      setActionMessage(res.message);
-      setFundingModalOpen(false);
+      const init = await aiClient.initializePaystack({
+        email: payerEmail.trim(),
+        amountMinor: selectedMilestone.amountMinor,
+        currency: 'KES',
+        channel: payChannel,
+        purpose: `stage_${selectedMilestone.phaseOrder}`,
+        metadata: {
+          projectId: project.id,
+          milestoneId: selectedMilestone.id,
+        },
+      });
+      await aiClient.verifyPaystack(init.reference);
+      const res = await api.fundMilestoneViaMpesa(
+        project.id,
+        selectedMilestone.id,
+        init.reference
+      );
+      setActionMessage(
+        `${res.message}${init.mode === 'sandbox_preview' ? ' (Paystack Test Mode)' : ''}`
+      );
+      setPaystackModalOpen(false);
       onProjectUpdated();
-    } catch (e: any) {
-      setActionMessage(e.message || 'M-Pesa request could not be completed.');
+    } catch (e: unknown) {
+      setErrorMessage(
+        e instanceof Error ? e.message : 'Could not complete Paystack stage payment.'
+      );
     } finally {
       setFundingLoading(false);
     }
   };
 
   const handleApproveAndRelease = async () => {
+    setErrorMessage(null);
     try {
       const res = await api.approveAndReleaseMilestone(project.id, selectedMilestone.id);
-      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      confetti({ particleCount: 55, spread: 55, origin: { y: 0.6 } });
       setActionMessage(res.message);
       onProjectUpdated();
-    } catch (e: any) {
-      setActionMessage(e.message || 'Unable to release milestone.');
+    } catch (e: unknown) {
+      setErrorMessage(e instanceof Error ? e.message : 'Unable to release payout.');
     }
   };
 
   const handleRaiseDispute = async () => {
     if (!disputeReason.trim()) return;
+    setErrorMessage(null);
     try {
       await api.raiseDispute(project.id, selectedMilestone.id, disputeReason);
       setDisputeModalOpen(false);
-      setActionMessage(`Dispute logged. ${api.formatMoney(selectedMilestone.amountMinor, currency)} frozen under verified ADR mediation.`);
+      setActionMessage(
+        `Stage placed on hold (${api.formatMoney(selectedMilestone.amountMinor, currency)}) pending review.`
+      );
       setDisputeReason('');
       onProjectUpdated();
-    } catch (e: any) {
-      setActionMessage(e.message || 'Unable to raise dispute.');
+    } catch (e: unknown) {
+      setErrorMessage(e instanceof Error ? e.message : 'Unable to log issue.');
     }
   };
 
   return (
     <div className="space-y-6">
-      
-      {/* Top Banner: Payment Schedule & Escrow Preview (Future Option) */}
-      <div className="bg-[#121417] text-white rounded-2xl p-6 sm:p-8 border border-white/10 relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Top Banner: Paystack Stage Payments */}
+      <div className="bg-[#121417] text-white rounded-2xl p-6 sm:p-8 border border-white/10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#EA580C]" />
-              <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#EA580C]">
-                STAGE PAYMENT SCHEDULE · ESCROW CUSTODY (FUTURE OPTION)
-              </span>
-            </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            <span className="text-xs font-mono font-bold tracking-wider uppercase text-[#EA580C] block mb-1.5">
+              PAYSTACK STAGE &amp; SPLIT PAYMENTS
+            </span>
+            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
               {project.title}
             </h2>
             <p className="text-xs sm:text-sm text-gray-300 mt-1 max-w-2xl">
-              Track and settle staged payments directly after site inspection checks. Automated regulated escrow custody remains built in as a future option.
+              Pay for work stage-by-stage through Paystack using M-Pesa, card, or bank transfer. Payouts split automatically after site inspection checks.
             </p>
           </div>
 
-          {/* Stage Totals */}
           <div className="grid grid-cols-2 gap-3 shrink-0">
             <div className="p-4 bg-white/5 rounded-xl border border-white/10">
               <span className="text-[10px] text-[#EA580C] font-semibold uppercase tracking-wider block">
-                Upcoming / Held Balance
+                Staged via Paystack
               </span>
-              <span className="font-display font-bold text-xl sm:text-2xl text-white tabular-nums">
+              <span className="font-display font-bold text-lg sm:text-2xl text-white tabular-nums">
                 {api.formatMoney(project.escrowHeldMinor, currency)}
               </span>
               <span className="text-[10px] text-gray-400 font-mono block mt-0.5">
-                Pending verification
+                Awaiting payout
               </span>
             </div>
 
             <div className="p-4 bg-white/5 rounded-xl border border-white/10">
               <span className="text-[10px] text-[#4ADE80] font-semibold uppercase tracking-wider block">
-                Settled Against Proof
+                Paid to Contractors
               </span>
-              <span className="font-display font-bold text-xl sm:text-2xl text-white tabular-nums">
+              <span className="font-display font-bold text-lg sm:text-2xl text-white tabular-nums">
                 {api.formatMoney(project.escrowReleasedMinor, currency)}
               </span>
               <span className="text-[10px] text-gray-400 font-mono block mt-0.5">
-                Disbursed to team
+                Settled stages
               </span>
             </div>
           </div>
         </div>
 
         {actionMessage && (
-          <div className="mt-4 p-3 bg-[#EA580C]/20 border border-[#EA580C]/40 rounded-lg text-xs text-white flex items-center justify-between">
+          <div className="mt-4 p-3 bg-[#16A34A]/20 border border-[#16A34A]/40 rounded-lg text-xs text-white flex items-center justify-between gap-3">
             <span>{actionMessage}</span>
-            <button onClick={() => setActionMessage(null)} className="text-white hover:text-white/80 cursor-pointer">✕</button>
+            <button type="button" onClick={() => setActionMessage(null)} className="cursor-pointer">
+              ✕
+            </button>
+          </div>
+        )}
+        {errorMessage && (
+          <div className="mt-4 p-3 bg-rose-500/20 border border-rose-500/40 rounded-lg text-xs text-white flex items-center justify-between gap-3">
+            <span>{errorMessage}</span>
+            <button type="button" onClick={() => setErrorMessage(null)} className="cursor-pointer">
+              ✕
+            </button>
           </div>
         )}
       </div>
 
-      {/* Main Grid: Milestone Locks on Left, Milestone Detail & Controls on Right */}
+      {/* Main Grid: Stages on Left, Payment & Inspection Actions on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        {/* Left Column: Milestone Lock List */}
-        <div className="lg:col-span-7 bg-white rounded-xl p-5 shadow-xs border border-[#2B4560]/15 space-y-3">
-          <div className="flex items-center justify-between pb-3 border-b border-[#2B4560]/10">
-            <h3 className="font-display font-bold text-sm text-[#0B1B2B]">
-              Contract Milestone Escrow Locks
+        <div className="lg:col-span-7 bg-white rounded-xl p-5 shadow-xs border border-[#E5E7EB] space-y-3">
+          <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+            <h3 className="font-display font-bold text-sm text-[#121417]">
+              Construction Payment Stages
             </h3>
-            <span className="text-xs text-[#2B4560]/60 font-mono">
-              {project.milestones.length} Phased Tranches
+            <span className="text-xs text-[#6B7280] font-mono">
+              {project.milestones.length} Stages
             </span>
           </div>
 
@@ -178,30 +213,30 @@ export const EscrowVault: React.FC<EscrowVaultProps> = ({
               const isFunded = m.state === 'Funded';
               const isEvidenceSubmitted = m.state === 'EvidenceSubmitted';
               const isDisputed = m.state === 'Disputed';
-              const isAwaiting = m.state === 'AwaitingFunding' || m.state === 'Draft';
 
               return (
                 <div
                   key={m.id}
                   onClick={() => setSelectedMilestoneId(m.id)}
-                  className={`p-3.5 rounded-xl border transition-all cursor-pointer relative ${
+                  className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-[#C8A24A] bg-[#C8A24A]/5 shadow-xs'
-                      : 'border-[#2B4560]/15 hover:bg-[#F4F1EA]/60'
+                      ? 'border-[#EA580C] bg-[#FFF7ED]/60 shadow-xs'
+                      : 'border-[#E5E7EB] hover:bg-[#F7F7F5]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
-                      {/* Lock Icon Indicator */}
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-                        isReleased 
-                          ? 'bg-[#1E9E6A]/15 text-[#1E9E6A]' 
-                          : isFunded || isEvidenceSubmitted
-                          ? 'bg-[#C8A24A]/20 text-[#C8A24A]'
-                          : isDisputed
-                          ? 'bg-rose-100 text-rose-600'
-                          : 'bg-black/5 text-[#2B4560]/60'
-                      }`}>
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                          isReleased
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : isFunded || isEvidenceSubmitted
+                            ? 'bg-amber-100 text-amber-700'
+                            : isDisputed
+                            ? 'bg-rose-100 text-rose-600'
+                            : 'bg-gray-100 text-[#4B5563]'
+                        }`}
+                      >
                         {isReleased ? (
                           <Unlock className="w-4 h-4" />
                         ) : isDisputed ? (
@@ -212,37 +247,24 @@ export const EscrowVault: React.FC<EscrowVaultProps> = ({
                       </div>
 
                       <div className="min-w-0">
-                        <div className="font-semibold text-xs text-[#0B1B2B] truncate">
+                        <div className="font-semibold text-xs text-[#121417] truncate">
                           {m.title}
                         </div>
-                        <div className="text-[11px] text-[#2B4560]/70 flex items-center gap-2 mt-0.5">
-                          <span className="font-mono font-bold text-[#0B1B2B]">
+                        <div className="text-[11px] text-[#4B5563] flex flex-wrap items-center gap-2 mt-0.5 tabular-nums">
+                          <span className="font-mono font-bold text-[#121417]">
                             {api.formatMoney(m.amountMinor, currency)}
                           </span>
                           <span>·</span>
-                          <span>Due: {m.dueDate}</span>
+                          <span>Target: {m.dueDate}</span>
                           <span>·</span>
-                          <span>Retention: {m.retentionPct}%</span>
+                          <span>Holdback: {m.retentionPct}%</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Status Pill */}
-                    <div className="shrink-0 text-right">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
-                        isReleased
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : isEvidenceSubmitted
-                          ? 'bg-blue-100 text-blue-800'
-                          : isFunded
-                          ? 'bg-amber-100 text-amber-800'
-                          : isDisputed
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-slate-100 text-slate-700'
-                      }`}>
-                        {m.state}
-                      </span>
-                    </div>
+                    <span className="text-[11px] font-mono font-semibold text-[#121417] shrink-0">
+                      {m.state}
+                    </span>
                   </div>
                 </div>
               );
@@ -250,112 +272,86 @@ export const EscrowVault: React.FC<EscrowVaultProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Selected Milestone Detail, Payout Split, and Release Controls */}
-        <div className="lg:col-span-5 bg-white rounded-xl p-5 shadow-xs border border-[#2B4560]/15 space-y-4">
-          <div className="border-b border-[#2B4560]/10 pb-3">
-            <span className="text-[10px] font-mono uppercase font-bold text-[#C8A24A] block">
-              VAULT TRANCHE INSPECTION
+        {/* Right Detail Panel */}
+        <div className="lg:col-span-5 bg-white rounded-xl p-5 shadow-xs border border-[#E5E7EB] space-y-4">
+          <div className="border-b border-[#E5E7EB] pb-3">
+            <span className="text-[10px] font-mono uppercase font-bold text-[#EA580C] block">
+              SELECTED STAGE
             </span>
-            <h4 className="font-display font-bold text-sm text-[#0B1B2B] mt-0.5">
+            <h4 className="font-display font-bold text-sm text-[#121417] mt-0.5">
               {selectedMilestone.title}
             </h4>
-            <div className="text-xl font-display font-bold text-[#0B1B2B] mt-1">
+            <div className="text-xl font-display font-bold text-[#121417] mt-1 tabular-nums">
               {api.formatMoney(selectedMilestone.amountMinor, currency)}
             </div>
           </div>
 
-          <p className="text-xs text-[#2B4560] leading-relaxed">
-            {selectedMilestone.description}
-          </p>
+          <p className="text-xs text-[#4B5563] leading-relaxed">{selectedMilestone.description}</p>
 
-          {/* Required Criteria & Submitted Evidence */}
           <div className="space-y-2">
-            <span className="text-xs font-semibold text-[#0B1B2B] block">Acceptance Criteria:</span>
-            <ul className="space-y-1.5 text-[11px] text-[#2B4560]/80">
+            <span className="text-xs font-semibold text-[#121417] block">Checklist to Release Payout:</span>
+            <ul className="space-y-1.5 text-[11px] text-[#4B5563]">
               {selectedMilestone.criteria.map((c, i) => (
                 <li key={i} className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#1E9E6A] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] shrink-0 mt-0.5" />
                   <span>{c}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Submitted Site Evidence Photo (if available) */}
           {selectedMilestone.submittedEvidence && selectedMilestone.submittedEvidence.length > 0 && (
-            <div className="p-3 bg-[#F4F1EA] rounded-lg border border-[#2B4560]/10 space-y-2">
-              <span className="text-xs font-semibold text-[#0B1B2B] flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#1F6FEB]" />
-                <span>Submitted Photographic & Lab Evidence:</span>
+            <div className="p-3 bg-[#F7F7F5] rounded-lg border border-[#E5E7EB] space-y-2">
+              <span className="text-xs font-semibold text-[#121417] flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-[#EA580C]" />
+                <span>Uploaded Site Proof (User-Submitted)</span>
               </span>
-              <img 
-                src={selectedMilestone.submittedEvidence[0].photoUrl} 
-                alt="Site Inspection Proof" 
-                className="w-full h-36 object-cover rounded-md border border-[#2B4560]/20"
+              <img
+                src={selectedMilestone.submittedEvidence[0].photoUrl}
+                alt="Site progress upload"
+                className="w-full h-36 object-cover rounded-md border border-[#E5E7EB]"
                 referrerPolicy="no-referrer"
               />
-              <div className="text-[11px] text-[#2B4560] leading-tight">
-                <p className="font-medium">{selectedMilestone.submittedEvidence[0].description}</p>
-                <p className="text-[10px] text-[#2B4560]/70 font-mono mt-0.5">
-                  GPS: {selectedMilestone.submittedEvidence[0].geoCoordinates} · {selectedMilestone.submittedEvidence[0].timestamp}
-                </p>
-              </div>
+              <p className="text-[11px] text-[#4B5563]">
+                {selectedMilestone.submittedEvidence[0].description}
+              </p>
             </div>
           )}
 
-          {/* Authoritative Payout Split Breakdown */}
-          <div className="p-3 rounded-lg bg-[#0B1B2B] text-white space-y-2 text-xs">
-            <span className="text-[10px] font-mono text-[#C8A24A] uppercase font-bold tracking-wider block">
-              PRE-CONFIGURED DISBURSEMENT SPLIT
+          {/* Paystack Split Summary */}
+          <div className="p-3.5 rounded-xl bg-[#121417] text-white space-y-2 text-xs">
+            <span className="text-[10px] font-mono text-[#EA580C] uppercase font-bold tracking-wider block">
+              PAYSTACK AUTOMATIC SPLIT
             </span>
-            <div className="flex justify-between text-[#D9DEE3]/80">
+            <div className="flex justify-between text-gray-300">
               <span>Main Contractor (85%):</span>
-              <span className="font-mono text-white">
+              <span className="font-mono text-white tabular-nums">
                 {api.formatMoney(Math.round(selectedMilestone.amountMinor * 0.85), currency)}
               </span>
             </div>
-            <div className="flex justify-between text-[#D9DEE3]/80">
-              <span>Daily Labour Wages Pool (10%):</span>
-              <span className="font-mono text-white">
+            <div className="flex justify-between text-gray-300">
+              <span>Site Crew Wages (10%):</span>
+              <span className="font-mono text-white tabular-nums">
                 {api.formatMoney(Math.round(selectedMilestone.amountMinor * 0.10), currency)}
               </span>
             </div>
-            <div className="flex justify-between text-[#D9DEE3]/80">
-              <span>Defects Retention Holdback (5%):</span>
-              <span className="font-mono text-[#C8A24A]">
+            <div className="flex justify-between text-gray-300">
+              <span>Snagging Holdback (5%):</span>
+              <span className="font-mono text-[#EA580C] tabular-nums">
                 {api.formatMoney(Math.round(selectedMilestone.amountMinor * 0.05), currency)}
               </span>
             </div>
           </div>
 
-          {/* Verification Audit Stamp if present */}
-          {selectedMilestone.verificationAudit && (
-            <div className="p-3 bg-[#0B1B2B] text-white rounded-xl border border-[#C8A24A]/40 space-y-1.5 text-xs font-mono">
-              <div className="flex items-center justify-between text-[#C8A24A] text-[10px] font-bold">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#1E9E6A]" /> EXPERT VERIFICATION SEAL
-                </span>
-                <span>{selectedMilestone.verificationAudit.checksum}</span>
-              </div>
-              <p className="text-[11px] text-[#D9DEE3] font-sans">
-                {selectedMilestone.verificationAudit.inspectionReport}
-              </p>
-              <div className="text-[10px] text-gray-400 pt-1 border-t border-white/10 flex justify-between">
-                <span>By: {selectedMilestone.verificationAudit.verifiedBy}</span>
-                <span>Reg: {selectedMilestone.verificationAudit.regNumber}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Action Buttons based on state */}
-          <div className="pt-2 space-y-2">
-            {selectedMilestone.state === 'AwaitingFunding' && (
+          <div className="pt-1 space-y-2">
+            {(selectedMilestone.state === 'AwaitingFunding' || selectedMilestone.state === 'Draft') && (
               <button
-                onClick={() => setFundingModalOpen(true)}
-                className="w-full py-2.5 px-4 bg-[#C8A24A] hover:bg-[#b08e3e] text-[#0B1B2B] font-bold text-xs rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                type="button"
+                onClick={() => setPaystackModalOpen(true)}
+                className="w-full py-2.5 px-4 bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Smartphone className="w-4 h-4" />
-                <span>Fund via M-Pesa STK Push / Bank</span>
+                <CreditCard className="w-4 h-4" />
+                <span>Pay Stage via Paystack (M-Pesa / Card)</span>
               </button>
             )}
 
@@ -363,243 +359,259 @@ export const EscrowVault: React.FC<EscrowVaultProps> = ({
               <div className="space-y-2">
                 {!selectedMilestone.verificationAudit && (
                   <button
+                    type="button"
                     onClick={() => setVerifyModalOpen(true)}
-                    className="w-full py-2 px-3 bg-[#0B1B2B] hover:bg-[#1F6FEB] text-[#C8A24A] border border-[#C8A24A]/40 font-bold text-xs rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2 px-3 bg-[#121417] hover:bg-[#1F2937] text-white font-semibold text-xs rounded-lg flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <ShieldCheck className="w-4 h-4 text-[#C8A24A]" />
-                    <span>Verify as Registered Engineer / QS</span>
+                    <ShieldCheck className="w-4 h-4 text-[#EA580C]" />
+                    <span>Log Engineer / QS Inspection Check</span>
                   </button>
                 )}
-                
+
                 <button
+                  type="button"
                   onClick={handleApproveAndRelease}
-                  className="w-full py-2.5 px-4 bg-[#1E9E6A] hover:bg-[#1E9E6A]/90 text-white font-bold text-xs rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2.5 px-4 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Unlock className="w-4 h-4 text-[#C8A24A]" />
-                  <span>Release Escrow (Owner Dual Control)</span>
+                  <Unlock className="w-4 h-4" />
+                  <span>Confirm &amp; Release Paystack Split</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setDisputeModalOpen(true)}
-                  className="w-full py-2 px-3 bg-white border border-[#D64545] text-[#D64545] hover:bg-rose-50 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                  className="w-full py-2 px-3 bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold rounded-lg cursor-pointer"
                 >
-                  Raise Dispute (Freeze Tranche)
+                  Pause Payout &amp; Flag Issue
                 </button>
               </div>
             )}
 
             {selectedMilestone.state === 'Funded' && (
-              <div className="p-3 bg-amber-50 rounded-lg text-xs text-amber-800 border border-amber-200">
-                <span>Funds safely locked in vault. Awaiting contractor to complete work and upload certified site evidence.</span>
+              <div className="p-3 bg-amber-50 rounded-lg text-xs text-amber-900 border border-amber-200">
+                Stage funded via Paystack. Waiting for contractor work completion and site evidence.
               </div>
             )}
 
             {selectedMilestone.state === 'Released' && (
-              <div className="p-3 bg-emerald-50 rounded-lg text-xs text-emerald-800 border border-emerald-200 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#1E9E6A] shrink-0" />
-                <span>Tranche successfully released and disbursed to contractor and labour M-Pesa accounts.</span>
+              <div className="p-3 bg-emerald-50 rounded-lg text-xs text-emerald-900 border border-emerald-200 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
+                <span>Stage settled via Paystack to contractor and site crew.</span>
               </div>
             )}
           </div>
-
         </div>
-
       </div>
 
-      {/* M-Pesa STK Push Simulation Modal */}
-      {fundingModalOpen && (
+      {/* Paystack Checkout Modal */}
+      {paystackModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#2B4560]/20 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#E5E7EB] space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
               <div className="flex items-center gap-2">
-                <Smartphone className="w-5 h-5 text-[#1E9E6A]" />
-                <h3 className="font-display font-bold text-base text-[#0B1B2B]">
-                  Lipa na M-Pesa Escrow Funding
+                <CreditCard className="w-5 h-5 text-[#EA580C]" />
+                <h3 className="font-display font-bold text-base text-[#121417]">
+                  Paystack Stage Checkout
                 </h3>
               </div>
-              <button onClick={() => setFundingModalOpen(false)} className="text-gray-400 hover:text-gray-600">✕</button>
-            </div>
-
-            <p className="text-xs text-[#2B4560]">
-              An instantaneous M-Pesa STK Push will be sent to your phone to lock{' '}
-              <strong className="text-[#0B1B2B]">{api.formatMoney(selectedMilestone.amountMinor, currency)}</strong> into the project escrow trust account.
-            </p>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#0B1B2B] mb-1">
-                M-Pesa Registered Mobile Number
-              </label>
-              <input
-                type="tel"
-                value={mpesaPhone}
-                onChange={(e) => setMpesaPhone(e.target.value)}
-                placeholder="0712345678"
-                className="w-full text-sm font-mono p-2.5 rounded-lg border border-[#2B4560]/20 focus:outline-[#1F6FEB]"
-              />
-            </div>
-
-            <div className="p-3 bg-[#F4F1EA] rounded-lg text-[11px] text-[#2B4560]/80 space-y-1">
-              <p>• Trust Custodian: NCBA / Stanbic Nominees</p>
-              <p>• Paybill: 408012 (FUNDI Escrow Settlement)</p>
-              <p>• Money is held in trust; contractor cannot access without verification.</p>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2">
               <button
-                onClick={() => setFundingModalOpen(false)}
-                className="flex-1 py-2 text-xs font-semibold text-[#2B4560] border rounded-lg hover:bg-gray-50"
+                type="button"
+                onClick={() => setPaystackModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600 cursor-pointer"
               >
-                Cancel
-              </button>
-              <button
-                onClick={handleFundMpesa}
-                disabled={fundingLoading}
-                className="flex-1 py-2 text-xs font-bold text-[#0B1B2B] bg-[#C8A24A] hover:bg-[#b5923f] rounded-lg shadow-sm"
-              >
-                {fundingLoading ? 'Sending STK Push...' : 'Authorize STK Push'}
+                ✕
               </button>
             </div>
-          </div>
-        </div>
-      )}
 
-      {/* Dispute Modal */}
-      {disputeModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div className="flex items-center gap-2 text-[#D64545]">
-                <AlertTriangle className="w-5 h-5" />
-                <h3 className="font-display font-bold text-base">
-                  Raise Milestone Dispute
-                </h3>
-              </div>
-              <button onClick={() => setDisputeModalOpen(false)}>✕</button>
-            </div>
-
-            <p className="text-xs text-[#2B4560]">
-              This will freeze this tranche of {api.formatMoney(selectedMilestone.amountMinor, currency)}. The independent verifier (QS Brian Mwangi) will inspect on-site within 48 hours under structured ADR.
-            </p>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#0B1B2B] mb-1">
-                Reason for Quality / Progress Dispute
-              </label>
-              <textarea
-                rows={3}
-                value={disputeReason}
-                onChange={(e) => setDisputeReason(e.target.value)}
-                placeholder="e.g. Concrete cube test report missing or slab levels off by 15mm..."
-                className="w-full text-xs p-2.5 rounded-lg border border-[#2B4560]/20 focus:outline-rose-500"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 pt-2">
-              <button
-                onClick={() => setDisputeModalOpen(false)}
-                className="flex-1 py-2 text-xs font-semibold text-[#2B4560] border rounded-lg"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleRaiseDispute}
-                className="flex-1 py-2 text-xs font-bold text-white bg-[#D64545] hover:bg-rose-700 rounded-lg shadow-sm"
-              >
-                Freeze & Submit Dispute
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Independent Engineer / QS Verification Modal */}
-      {verifyModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#C8A24A]/40 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div className="flex items-center gap-2 text-[#0B1B2B]">
-                <ShieldCheck className="w-5 h-5 text-[#C8A24A]" />
-                <h3 className="font-display font-bold text-base">
-                  Expert Site Inspection Sign-Off
-                </h3>
-              </div>
-              <button onClick={() => setVerifyModalOpen(false)}>✕</button>
-            </div>
-
-            <p className="text-xs text-[#2B4560]">
-              As an accredited professional, you are executing a legally binding statutory inspection certification for{' '}
-              <strong className="text-[#0B1B2B]">{selectedMilestone.title}</strong> ({api.formatMoney(selectedMilestone.amountMinor, currency)}).
+            <p className="text-xs text-[#4B5563]">
+              Authorize{' '}
+              <strong className="text-[#121417]">
+                {api.formatMoney(selectedMilestone.amountMinor, currency)}
+              </strong>{' '}
+              for <strong>{selectedMilestone.title}</strong> using Paystack (M-Pesa, Debit/Credit Card, or Bank Transfer).
             </p>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-[#0B1B2B] mb-1">
-                  Lead Engineer / Verifier Name
+                <label className="block font-semibold text-[#121417] mb-1">
+                  Receipt Email Address
                 </label>
                 <input
-                  type="text"
-                  value={expertName}
-                  onChange={(e) => setExpertName(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-[#2B4560]/20 font-mono text-xs focus:outline-[#1F6FEB]"
+                  type="email"
+                  value={payerEmail}
+                  onChange={(e) => setPayerEmail(e.target.value)}
+                  placeholder="you@domain.com"
+                  className="w-full p-2.5 rounded-lg border border-[#E5E7EB] focus:outline-[#EA580C]"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-[#0B1B2B] mb-1">
-                  EBK / BORAQS License Registration Number
+                <label className="block font-semibold text-[#121417] mb-1">
+                  Payment Method
                 </label>
-                <input
-                  type="text"
-                  value={expertReg}
-                  onChange={(e) => setExpertReg(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-[#2B4560]/20 font-mono text-xs focus:outline-[#1F6FEB]"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-[#0B1B2B] mb-1">
-                  Site Inspection Technical Findings (BS 8110 Compliance)
-                </label>
-                <textarea
-                  rows={3}
-                  value={inspectionNotes}
-                  onChange={(e) => setInspectionNotes(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-[#2B4560]/20 text-xs focus:outline-[#1F6FEB]"
-                />
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPayChannel('mpesa')}
+                    className={`py-2 px-3 rounded-lg border font-semibold cursor-pointer ${
+                      payChannel === 'mpesa'
+                        ? 'bg-[#121417] text-white border-[#121417]'
+                        : 'bg-[#F7F7F5] text-[#121417] border-[#E5E7EB]'
+                    }`}
+                  >
+                    M-Pesa Express
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPayChannel('mpesa_or_card')}
+                    className={`py-2 px-3 rounded-lg border font-semibold cursor-pointer ${
+                      payChannel === 'mpesa_or_card'
+                        ? 'bg-[#121417] text-white border-[#121417]'
+                        : 'bg-[#F7F7F5] text-[#121417] border-[#E5E7EB]'
+                    }`}
+                  >
+                    Card / Bank / M-Pesa
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div className="p-3 bg-[#F4F1EA] rounded-lg text-[11px] font-mono text-[#2B4560] space-y-0.5">
-              <div className="flex justify-between">
-                <span>Cryptographic Digest:</span>
-                <span className="text-[#1F6FEB] font-bold">SHA-256 Enabled</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Statutory Weight:</span>
-                <span className="text-[#1E9E6A] font-bold">NCA Compliant</span>
-              </div>
+            <div className="p-3 bg-[#F7F7F5] rounded-lg text-[11px] text-[#4B5563] space-y-1">
+              <p>· Processed directly by Paystack split-payment infrastructure</p>
+              <p>· Instant receipt &amp; automated payout schedule on sign-off</p>
             </div>
 
             <div className="flex items-center gap-2 pt-2">
               <button
-                onClick={() => setVerifyModalOpen(false)}
-                className="flex-1 py-2 text-xs font-semibold text-[#2B4560] border rounded-lg"
+                type="button"
+                onClick={() => setPaystackModalOpen(false)}
+                className="flex-1 py-2.5 text-xs font-semibold text-[#4B5563] border border-[#E5E7EB] rounded-lg hover:bg-gray-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
-                onClick={handleVerifyAsExpert}
-                disabled={verifyingLoading}
-                className="flex-1 py-2 text-xs font-bold text-white bg-[#0B1B2B] hover:bg-[#1F6FEB] rounded-lg shadow-sm flex items-center justify-center gap-1.5"
+                type="button"
+                onClick={handlePaystackCheckout}
+                disabled={fundingLoading}
+                className="flex-1 py-2.5 text-xs font-bold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-lg shadow-sm cursor-pointer disabled:opacity-50"
               >
-                <ShieldCheck className="w-4 h-4 text-[#C8A24A]" />
-                <span>{verifyingLoading ? 'Signing...' : 'Sign & Certify'}</span>
+                {fundingLoading ? 'Authorizing...' : 'Pay with Paystack'}
               </button>
             </div>
           </div>
         </div>
       )}
 
+      {/* Flag Issue Modal */}
+      {disputeModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div className="flex items-center gap-2 text-rose-600">
+                <AlertTriangle className="w-5 h-5" />
+                <h3 className="font-display font-bold text-base">Flag Stage Issue</h3>
+              </div>
+              <button type="button" onClick={() => setDisputeModalOpen(false)} className="cursor-pointer">
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-[#4B5563]">
+              Pause payout release for this stage ({api.formatMoney(selectedMilestone.amountMinor, currency)}) while the site supervisor or QS reviews the snag.
+            </p>
+
+            <textarea
+              rows={3}
+              value={disputeReason}
+              onChange={(e) => setDisputeReason(e.target.value)}
+              placeholder="Describe the issue clearly..."
+              className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB]"
+            />
+
+            <div className="flex items-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDisputeModalOpen(false)}
+                className="flex-1 py-2 text-xs font-semibold text-[#4B5563] border border-[#E5E7EB] rounded-lg cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleRaiseDispute}
+                className="flex-1 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg cursor-pointer"
+              >
+                Pause &amp; Log Issue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inspection Check Modal */}
+      {verifyModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#E5E7EB] space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div className="flex items-center gap-2 text-[#121417]">
+                <ShieldCheck className="w-5 h-5 text-[#EA580C]" />
+                <h3 className="font-display font-bold text-base">Record Inspection Sign-Off</h3>
+              </div>
+              <button type="button" onClick={() => setVerifyModalOpen(false)} className="cursor-pointer">
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-[#121417] mb-1">Inspector / QS Name</label>
+                <input
+                  type="text"
+                  value={expertName}
+                  onChange={(e) => setExpertName(e.target.value)}
+                  className="w-full p-2.5 rounded-lg border border-[#E5E7EB]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[#121417] mb-1">License / Registration ID</label>
+                <input
+                  type="text"
+                  value={expertReg}
+                  onChange={(e) => setExpertReg(e.target.value)}
+                  className="w-full p-2.5 rounded-lg border border-[#E5E7EB] font-mono"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[#121417] mb-1">Inspection Notes</label>
+                <textarea
+                  rows={3}
+                  value={inspectionNotes}
+                  onChange={(e) => setInspectionNotes(e.target.value)}
+                  className="w-full p-2.5 rounded-lg border border-[#E5E7EB]"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setVerifyModalOpen(false)}
+                className="flex-1 py-2 text-xs font-semibold text-[#4B5563] border border-[#E5E7EB] rounded-lg cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleVerifyAsExpert}
+                disabled={verifyingLoading}
+                className="flex-1 py-2 text-xs font-bold text-white bg-[#121417] hover:bg-[#EA580C] rounded-lg cursor-pointer"
+              >
+                {verifyingLoading ? 'Saving...' : 'Save Inspection Record'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

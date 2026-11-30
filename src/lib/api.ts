@@ -14,7 +14,9 @@ import {
   AggregateWallingItem,
   MachineryRateItem,
   FundiHomeUnit,
-  StopWorkOrder
+  StopWorkOrder,
+  ProcurementRfq,
+  ProjectMessage
 } from '../types';
 import { 
   SEED_PROJECTS, 
@@ -23,31 +25,37 @@ import {
   SEED_SITE_LOGS, 
   SEED_ATTENDANCE,
   SEED_HOMES,
-  SEED_STOP_WORK_ORDERS
+  SEED_STOP_WORK_ORDERS,
+  SEED_PROCUREMENT_RFQS,
+  SEED_PROJECT_MESSAGES
 } from '../data/seedData';
 import { INITIAL_KNOWLEDGE_BASE } from '../data/knowledgeBaseData';
 import { computeWaterfall, DEFAULT_KENYA_WATERFALL_RULES, WaterfallResult } from '../../packages/escrow-core/src/index';
 import { APP_IMAGES } from './images';
 
 const STORAGE_KEYS = {
-  PROJECTS: 'fundi_projects_v1',
-  TRANSACTIONS: 'fundi_txns_v1',
-  SITE_LOGS: 'fundi_site_logs_v1',
-  ATTENDANCE: 'fundi_attendance_v1',
-  ACTIVE_ROLE: 'fundi_active_role_v1',
-  ACTIVE_CURRENCY: 'fundi_active_currency_v1',
-  KNOWLEDGE_BASE: 'fundi_kb_v1',
-  HOMES: 'fundi_homes_v1',
-  STOP_WORK: 'fundi_stop_work_v1'
+  PROJECTS: 'buildgrid_projects_v2',
+  TRANSACTIONS: 'buildgrid_txns_v2',
+  SITE_LOGS: 'buildgrid_site_logs_v2',
+  ATTENDANCE: 'buildgrid_attendance_v2',
+  ACTIVE_ROLE: 'buildgrid_active_role_v2',
+  ACTIVE_CURRENCY: 'buildgrid_active_currency_v2',
+  KNOWLEDGE_BASE: 'buildgrid_kb_v2',
+  HOMES: 'buildgrid_homes_v2',
+  STOP_WORK: 'buildgrid_stop_work_v2',
+  PROCUREMENT: 'buildgrid_procurement_v2',
+  MESSAGES: 'buildgrid_messages_v2'
 };
 
-class FundiApiAdapter {
+class BuildGridApiAdapter {
   private projects: Project[] = [];
   private transactions: EscrowTransaction[] = [];
   private siteLogs: SiteLogEntry[] = [];
   private attendance: AttendanceRecord[] = [];
   private homes: FundiHomeUnit[] = [];
   private stopWorkOrders: StopWorkOrder[] = [];
+  private procurementRfqs: ProcurementRfq[] = [];
+  private projectMessages: ProjectMessage[] = [];
   private knowledgeBase: KnowledgeBaseData = INITIAL_KNOWLEDGE_BASE;
   private activeRole: UserRole = 'owner';
   private activeCurrency: 'KES' | 'USD' = 'KES';
@@ -65,11 +73,16 @@ class FundiApiAdapter {
           const existing = parsed.find((p: any) => p.id === sp.id);
           if (!existing) {
             parsed.push(sp);
-          } else if ((!existing.milestones || existing.milestones.length === 0) && sp.milestones.length > 0) {
-            existing.milestones = sp.milestones;
-            existing.blueprintLayers = sp.blueprintLayers;
-            existing.budgetCategories = sp.budgetCategories;
-            existing.complianceItems = sp.complianceItems;
+          } else {
+            if (!existing.startDate) existing.startDate = sp.startDate;
+            if (!existing.durationWeeks) existing.durationWeeks = sp.durationWeeks;
+            if (!existing.targetCompletionDate) existing.targetCompletionDate = sp.targetCompletionDate;
+            if ((!existing.milestones || existing.milestones.length === 0) && sp.milestones.length > 0) {
+              existing.milestones = sp.milestones;
+              existing.blueprintLayers = sp.blueprintLayers;
+              existing.budgetCategories = sp.budgetCategories;
+              existing.complianceItems = sp.complianceItems;
+            }
           }
         });
         this.projects = parsed;
@@ -95,6 +108,12 @@ class FundiApiAdapter {
       const storedStopWork = localStorage.getItem(STORAGE_KEYS.STOP_WORK);
       this.stopWorkOrders = storedStopWork ? JSON.parse(storedStopWork) : JSON.parse(JSON.stringify(SEED_STOP_WORK_ORDERS));
 
+      const storedProcurement = localStorage.getItem(STORAGE_KEYS.PROCUREMENT);
+      this.procurementRfqs = storedProcurement ? JSON.parse(storedProcurement) : JSON.parse(JSON.stringify(SEED_PROCUREMENT_RFQS));
+
+      const storedMessages = localStorage.getItem(STORAGE_KEYS.MESSAGES);
+      this.projectMessages = storedMessages ? JSON.parse(storedMessages) : JSON.parse(JSON.stringify(SEED_PROJECT_MESSAGES));
+
       const storedRole = localStorage.getItem(STORAGE_KEYS.ACTIVE_ROLE);
       if (storedRole) this.activeRole = storedRole as UserRole;
 
@@ -108,6 +127,8 @@ class FundiApiAdapter {
       this.knowledgeBase = JSON.parse(JSON.stringify(INITIAL_KNOWLEDGE_BASE));
       this.homes = JSON.parse(JSON.stringify(SEED_HOMES));
       this.stopWorkOrders = JSON.parse(JSON.stringify(SEED_STOP_WORK_ORDERS));
+      this.procurementRfqs = JSON.parse(JSON.stringify(SEED_PROCUREMENT_RFQS));
+      this.projectMessages = JSON.parse(JSON.stringify(SEED_PROJECT_MESSAGES));
     }
   }
 
@@ -120,6 +141,8 @@ class FundiApiAdapter {
       localStorage.setItem(STORAGE_KEYS.KNOWLEDGE_BASE, JSON.stringify(this.knowledgeBase));
       localStorage.setItem(STORAGE_KEYS.HOMES, JSON.stringify(this.homes));
       localStorage.setItem(STORAGE_KEYS.STOP_WORK, JSON.stringify(this.stopWorkOrders));
+      localStorage.setItem(STORAGE_KEYS.PROCUREMENT, JSON.stringify(this.procurementRfqs));
+      localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(this.projectMessages));
       localStorage.setItem(STORAGE_KEYS.ACTIVE_ROLE, this.activeRole);
       localStorage.setItem(STORAGE_KEYS.ACTIVE_CURRENCY, this.activeCurrency);
     } catch (e) {
@@ -172,6 +195,12 @@ class FundiApiAdapter {
     const baseline = newProj.budgetBaselineMinor || 1800000000;
     const floorsCount = Math.max(1, newProj.floors || 1);
 
+    const today = new Date();
+    const startDate = newProj.startDate || today.toISOString().split('T')[0];
+    const durationWeeks = newProj.durationWeeks || Math.max(16, floorsCount * 12);
+    const completion = new Date(today.getTime() + durationWeeks * 7 * 86400000);
+    const targetCompletionDate = newProj.targetCompletionDate || completion.toISOString().split('T')[0];
+
     const created: Project = {
       ...defaultTemplate,
       id: `proj-${Date.now()}`,
@@ -192,6 +221,9 @@ class FundiApiAdapter {
       contingencyMinor: Math.round(baseline * 0.1),
       currency: 'KES',
       stage: 'Stage 1 · Scope, Drawings & Permitting',
+      startDate,
+      durationWeeks,
+      targetCompletionDate,
       overallProgressPct: 5,
       escrowHeldMinor: 0,
       escrowReleasedMinor: 0,
@@ -206,36 +238,35 @@ class FundiApiAdapter {
     return Promise.resolve(created);
   }
 
-  // --- Escrow & Milestone State Machine ---
-  public async fundMilestoneViaMpesa(projectId: string, milestoneId: string, phone: string): Promise<{ success: boolean; message: string }> {
+  // --- Paystack Milestone Payments (Replaces custom custody vault) ---
+  public async fundMilestoneViaMpesa(projectId: string, milestoneId: string, payerRef: string): Promise<{ success: boolean; message: string }> {
     const proj = this.projects.find(p => p.id === projectId);
     if (!proj) throw new Error('Project not found');
     const milestone = proj.milestones.find(m => m.id === milestoneId);
     if (!milestone) throw new Error('Milestone not found');
 
-    // State transition to Funded
     milestone.state = 'Funded';
     proj.escrowHeldMinor += milestone.amountMinor;
 
     const txn: EscrowTransaction = {
-      id: `txn-mpesa-${Date.now()}`,
+      id: `txn-psk-${Date.now()}`,
       projectId,
       milestoneId,
       type: 'Funding_Deposit',
       amountMinor: milestone.amountMinor,
       currency: 'KES',
       status: 'Completed',
-      rail: 'M-Pesa',
-      reference: `MPESA-${Math.random().toString(36).substring(2, 9).toUpperCase()}`,
+      rail: 'Paystack',
+      reference: payerRef || `PSK-${Math.random().toString(36).substring(2, 9).toUpperCase()}`,
       idempotencyKey: `idemp-fund-${milestoneId}-${Date.now()}`,
       timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19) + ' EAT',
-      payeeName: `FUNDI Custody Vault (M-Pesa STK Push from ${phone})`
+      payeeName: `Paystack Stage Payment (${milestone.title.slice(0, 32)})`
     };
     this.transactions.unshift(txn);
     this.persist();
     return Promise.resolve({ 
       success: true, 
-      message: `M-Pesa STK push completed. ${this.formatMoney(milestone.amountMinor, 'KES')} locked in ironclad escrow vault.` 
+      message: `Paystack payment authorized (${txn.reference}). ${this.formatMoney(milestone.amountMinor, 'KES')} staged for ${milestone.title}.` 
     });
   }
 
@@ -425,7 +456,7 @@ class FundiApiAdapter {
     return Promise.resolve(this.transactions);
   }
 
-  // --- Marketplace ---
+  // --- Marketplace & Privacy Masking ---
   public async getMarketplaceEntities(category?: string, query?: string): Promise<MarketplaceEntity[]> {
     let list = SEED_MARKETPLACE_ENTITIES;
     if (category && category !== 'all') {
@@ -436,10 +467,100 @@ class FundiApiAdapter {
       list = list.filter(e => 
         e.title.toLowerCase().includes(q) || 
         e.subtitle.toLowerCase().includes(q) ||
+        e.county.toLowerCase().includes(q) ||
         e.skills.some(s => s.toLowerCase().includes(q))
       );
     }
     return Promise.resolve(list);
+  }
+
+  public maskLicenseBadge(badge: string, masked: boolean): string {
+    if (!masked) return badge;
+    if (badge.length <= 8) return badge;
+    return `${badge.slice(0, badge.length - 3)}***`;
+  }
+
+  // --- Procurement & Bids ---
+  public async getProcurementRfqs(projectId: string): Promise<ProcurementRfq[]> {
+    return Promise.resolve(
+      this.procurementRfqs.filter(r => r.projectId === projectId || projectId === 'proj-karen-villa')
+    );
+  }
+
+  public async createProcurementRfq(input: {
+    projectId: string;
+    itemTitle: string;
+    category: 'materials' | 'machinery' | 'subcontract';
+    quantityLabel: string;
+    targetBudgetMinor: number;
+  }): Promise<ProcurementRfq> {
+    const newRfq: ProcurementRfq = {
+      id: `rfq-${Date.now()}`,
+      projectId: input.projectId,
+      itemTitle: input.itemTitle,
+      category: input.category,
+      quantityLabel: input.quantityLabel,
+      targetBudgetMinor: input.targetBudgetMinor,
+      status: 'Open',
+      dueBy: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
+      bids: [
+        {
+          id: `bid-auto-${Date.now()}`,
+          supplierName: 'Verified BuildGrid Supply Partner',
+          verifiedTier: 'Verified',
+          quotedAmountMinor: Math.round(input.targetBudgetMinor * 0.97),
+          deliveryDays: 2,
+          note: 'Standard depot dispatch with KEBS batch docket.',
+        },
+      ],
+    };
+    this.procurementRfqs.unshift(newRfq);
+    this.persist();
+    return Promise.resolve(newRfq);
+  }
+
+  public async awardProcurementBid(rfqId: string, bidId: string): Promise<ProcurementRfq | undefined> {
+    const rfq = this.procurementRfqs.find(r => r.id === rfqId);
+    if (!rfq) return undefined;
+    rfq.status = 'Awarded';
+    rfq.bids = rfq.bids.map(b => ({ ...b, selected: b.id === bidId }));
+    this.persist();
+    return Promise.resolve(rfq);
+  }
+
+  // --- Interactive Project Communication ---
+  public async getProjectMessages(projectId: string): Promise<ProjectMessage[]> {
+    const filtered = this.projectMessages.filter(m => m.projectId === projectId);
+    return Promise.resolve(filtered.length > 0 ? filtered : this.projectMessages.filter(m => m.projectId === 'proj-karen-villa'));
+  }
+
+  public async sendProjectMessage(input: {
+    projectId: string;
+    channel: 'general' | 'payments' | 'permits';
+    tag: 'Update' | 'Question' | 'Instruction' | 'Sign-off';
+    senderName: string;
+    senderRole: string;
+    body: string;
+  }): Promise<ProjectMessage> {
+    const msg: ProjectMessage = {
+      id: `msg-${Date.now()}`,
+      projectId: input.projectId,
+      channel: input.channel,
+      tag: input.tag,
+      senderName: input.senderName,
+      senderRole: input.senderRole,
+      body: input.body,
+      timestamp: new Date().toLocaleString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    };
+    this.projectMessages.unshift(msg);
+    this.persist();
+    return Promise.resolve(msg);
   }
 
   // --- Knowledge Base Methods ---
@@ -451,7 +572,7 @@ class FundiApiAdapter {
     section: 'agencies' | 'documentChecklist' | 'feeSeeds' | 'costPerSqmSeeds' | 'cement' | 'aggregatesAndWalling' | 'machinery' | 'sectorPacks',
     id: string,
     newConfidence: 'medium' | 'high' = 'high',
-    verifiedBy: string = 'audit@fundi.build'
+    verifiedBy: string = 'audit@buildgrid.africa'
   ): Promise<void> {
     const today = new Date().toISOString().split('T')[0];
 
@@ -568,16 +689,16 @@ class FundiApiAdapter {
       levyKes,
       rate: 0.005,
       isApplicable: true,
-      rule: '0.5% of total contract value applies for projects above KES 5,000,000 (NCA Act Cap 449A / Legal Notice).'
+      rule: '0.5% of total contract value applies for projects above KES 5,000,000 (NCA Act Cap 449A).'
     };
   }
 
-  // --- Pure Escrow Core Waterfall ---
+  // --- Paystack Split / Retention Waterfall ---
   public calculateWaterfall(grossMinorUnits: number, rules = DEFAULT_KENYA_WATERFALL_RULES): WaterfallResult {
     return computeWaterfall(grossMinorUnits, rules);
   }
 
-  // --- FUNDI Homes Portal ---
+  // --- BuildGrid Homes Marketplace ---
   public getHomes(): Promise<FundiHomeUnit[]> {
     return Promise.resolve([...this.homes]);
   }
@@ -586,34 +707,33 @@ class FundiApiAdapter {
     return Promise.resolve(this.homes.find(h => h.id === id));
   }
 
-  public async preBookHome(id: string, applicantName: string, holdingDepositMinor: number): Promise<{ success: boolean; message: string }> {
+  public async preBookHome(id: string, applicantName: string, holdingDepositMinor: number, paystackRef?: string): Promise<{ success: boolean; message: string }> {
     const unit = this.homes.find(h => h.id === id);
     if (!unit) {
-      return { success: false, message: 'Property unit not found' };
+      return { success: false, message: 'Property listing not found' };
     }
     unit.preBookedBy = applicantName;
-    unit.status = 'OCCUPIED'; // Secured in Vault
-    
-    // Add transaction to ledger
+    unit.status = 'OCCUPIED';
+
     this.transactions.unshift({
       id: `txn-home-${Date.now()}`,
-      projectId: 'fundi-homes-vault',
+      projectId: 'buildgrid-homes',
       type: 'Funding_Deposit',
       amountMinor: holdingDepositMinor,
       currency: 'KES',
       status: 'Completed',
-      rail: 'M-Pesa',
-      reference: `PREBOOK-${unit.unitNumber}-${Date.now().toString().slice(-6)}`,
-      idempotencyKey: `idemp-home-prebook-${unit.id}`,
+      rail: 'Paystack',
+      reference: paystackRef || `PSK-HOME-${unit.unitNumber}-${Date.now().toString().slice(-5)}`,
+      idempotencyKey: `idemp-home-prebook-${unit.id}-${Date.now()}`,
       timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19) + ' EAT',
-      payeeName: `FUNDI Vault Tenancy Escrow (${unit.propertyName} ${unit.unitNumber})`
+      payeeName: `Paystack Property Booking (${unit.propertyName} · ${unit.unitNumber})`
     });
 
     this.persist();
-    return { success: true, message: `Pre-booking holding deposit locked in FUNDI Vault for ${applicantName}` };
+    return { success: true, message: `Paystack reservation confirmed for ${applicantName} (${paystackRef || 'Verified'}).` };
   }
 
-  // --- FUNDI Safe & Stop-Work Authority ---
+  // --- Site Safety & Stop-Work Authority ---
   public getStopWorkOrders(projectId?: string): Promise<StopWorkOrder[]> {
     if (projectId) {
       return Promise.resolve(this.stopWorkOrders.filter(o => o.projectId === projectId));
@@ -625,13 +745,12 @@ class FundiApiAdapter {
     const newOrder: StopWorkOrder = {
       ...order,
       id: `swo-${Date.now()}`,
-      orderNumber: `SWO-KRN-${order.severity}-${Math.floor(100 + Math.random() * 900)}`,
+      orderNumber: `SWO-BG-${order.severity}-${Math.floor(100 + Math.random() * 900)}`,
       issuedAt: new Date().toISOString(),
       status: 'ACTIVE_STOP'
     };
     this.stopWorkOrders.unshift(newOrder);
 
-    // Also update project state if present
     const proj = this.projects.find(p => p.id === order.projectId);
     if (proj) {
       if (!proj.activeStopWorkOrders) proj.activeStopWorkOrders = [];
@@ -664,7 +783,6 @@ class FundiApiAdapter {
     return true;
   }
 
-  // --- Reset to seed ---
   public resetToSeed() {
     this.projects = JSON.parse(JSON.stringify(SEED_PROJECTS));
     this.transactions = JSON.parse(JSON.stringify(SEED_ESCROW_TRANSACTIONS));
@@ -673,8 +791,10 @@ class FundiApiAdapter {
     this.knowledgeBase = JSON.parse(JSON.stringify(INITIAL_KNOWLEDGE_BASE));
     this.homes = JSON.parse(JSON.stringify(SEED_HOMES));
     this.stopWorkOrders = JSON.parse(JSON.stringify(SEED_STOP_WORK_ORDERS));
+    this.procurementRfqs = JSON.parse(JSON.stringify(SEED_PROCUREMENT_RFQS));
+    this.projectMessages = JSON.parse(JSON.stringify(SEED_PROJECT_MESSAGES));
     this.persist();
   }
 }
 
-export const api = new FundiApiAdapter();
+export const api = new BuildGridApiAdapter();

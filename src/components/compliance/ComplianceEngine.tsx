@@ -79,7 +79,7 @@ export const ComplianceEngine: React.FC<ComplianceEngineProps> = ({
               Statutory Compliance & Permitting Engine
             </h3>
             <p className="text-xs text-[#2B4560]/70 mt-0.5">
-              Automated checklist generated for {project.buildingType} in {project.county} County. Non-compliant items automatically block escrow funding releases.
+              Automated checklist generated for {project.buildingType} in {project.county} County. Missing permits pause Paystack stage releases until verified.
             </p>
           </div>
 

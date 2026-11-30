@@ -22,11 +22,11 @@ export const InvestorDemoPage: React.FC = () => {
 
   const handleUnlock = (codeToTest?: string) => {
     const code = (codeToTest || inviteCode).trim().toUpperCase();
-    if (code === 'FUNDI-2026' || code === 'DEMO' || code === 'INVESTOR') {
+    if (code === 'BUILDGRID-2026' || code === 'FUNDI-2026' || code === 'DEMO' || code === 'INVESTOR') {
       setIsUnlocked(true);
       setErrorMsg('');
     } else {
-      setErrorMsg('Invalid invite code. Try sample demo code: FUNDI-2026');
+      setErrorMsg('Invalid invite code. Try sample demo code: BUILDGRID-2026');
     }
   };
 
@@ -64,17 +64,17 @@ export const InvestorDemoPage: React.FC = () => {
               INSTITUTIONAL INVESTOR PORTAL
             </span>
             <h1 className="font-display text-2xl font-bold text-white mt-1.5">
-              FUNDI Partner Overview
+              BuildGrid Partner Overview
             </h1>
             <p className="text-xs text-white/70 mt-2 leading-relaxed">
-              Enter the partner invite code to inspect illustrative platform economics, unit cohorts, and East African construction benchmarks.
+              Enter the partner invite code to inspect illustrative platform economics, unit cohorts, and Kenya-to-global construction benchmarks.
             </p>
           </div>
 
           <div className="space-y-3 pt-1">
             <input
               type="text"
-              placeholder="Enter code (e.g. FUNDI-2026)"
+              placeholder="Enter code (e.g. BUILDGRID-2026)"
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value)}
               className="w-full text-center font-mono text-sm tracking-wider uppercase p-3.5 rounded-xl bg-white/10 border border-white/15 text-white placeholder:text-white/40 focus:outline-hidden focus:border-[#EA580C]"
@@ -94,15 +94,15 @@ export const InvestorDemoPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => handleUnlock('FUNDI-2026')}
+              onClick={() => handleUnlock('BUILDGRID-2026')}
               className="text-xs text-white/75 hover:text-[#EA580C] hover:underline font-semibold block mx-auto pt-1 cursor-pointer transition-colors"
             >
-              Quick-unlock with partner demo code: FUNDI-2026
+              Quick-unlock with partner demo code: BUILDGRID-2026
             </button>
           </div>
 
           <div className="pt-4 border-t border-white/10 text-[11px] text-white/50 font-mono">
-            Investor relations: partners@fundi.build
+            Investor relations: partners@buildgrid.africa
           </div>
         </div>
       </div>
@@ -115,7 +115,7 @@ export const InvestorDemoPage: React.FC = () => {
         imageSrc={APP_IMAGES.heroWorkspaceTower}
         imageAlt="Commercial construction overview"
         kicker="Illustrative Investor Overview"
-        title="FUNDI Traction, Unit Economics & Expansion"
+        title="BuildGrid Traction, Unit Economics & Expansion"
         subtitle="Capturing construction project visibility across homeowner scoping, freelance trades hiring, direct material logistics, and payment schedules."
         rightSlot={
           <button
@@ -249,7 +249,7 @@ export const InvestorDemoPage: React.FC = () => {
                 <span>Regional Rollout Roadmap</span>
               </div>
               <p className="text-white/75 leading-relaxed">
-                Phase 1: Kenya (Nairobi, Kiambu, Nakuru, Mombasa) → Phase 2: Uganda (Kampala) &amp; Tanzania (Dar es Salaam) → Phase 3: Rwanda (Kigali).
+                Phase 1: Kenya (Nairobi, Kiambu, Nakuru, Mombasa) → Phase 2: Regional Hubs (East &amp; West Africa) → Phase 3: Global Emerging Markets (KES, USD, EUR &amp; GBP ready).
               </p>
             </div>
           </div>

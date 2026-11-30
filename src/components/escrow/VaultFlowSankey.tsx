@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * FUNDI VAULTFLOW - Pure Basis-Point Waterfall & Sankey Visualization
- * Displays deterministic distribution of gross escrow tranches using Hamilton's largest remainder method.
+ * BUILDGRID PAYOUT SPLIT - Basis-Point Stage Allocation Visualization
+ * Displays deterministic distribution of Paystack milestone tranches using Hamilton's largest remainder method.
  */
 
 import React, { useState } from 'react';
@@ -138,12 +138,12 @@ export const VaultFlowSankey: React.FC<VaultFlowSankeyProps> = ({
               Independent BORAQS Quantity Surveyor or EBK Engineer fee for physical inspection, cube crushing tests, and signoff.
             </div>
             <div className="space-y-1">
-              <strong className="text-white block">3. Direct Material Vault (5.00%):</strong>
-              Pre-funded ringfence paid directly to verified suppliers (cement, rebar, quarry stone) so works never halt for lack of inputs.
+              <strong className="text-white block">3. Direct Supplier Allocation (5.00%):</strong>
+              Direct Paystack settlement toward verified suppliers (cement, rebar, quarry stone) so site progress never stalls for materials.
             </div>
             <div className="space-y-1">
-              <strong className="text-white block">4. Defects Retention Pool (2.00%):</strong>
-              Held in interest-bearing vault custody for 6 months after practical completion (Defects Liability Period per JBC 1999).
+              <strong className="text-white block">4. Defects Retention Tracked (2.00%):</strong>
+              Agreed contract retention tracked for 6 months after practical completion before final Paystack release.
             </div>
           </div>
           <div className="text-[11px] font-mono text-[#C8A24A] pt-2 border-t border-[#2B4560]/50">

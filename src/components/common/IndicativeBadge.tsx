@@ -145,7 +145,7 @@ export const IndicativeBadge: React.FC<IndicativeBadgeProps> = ({
                   <span>Mandatory Verification Warning</span>
                 </div>
                 <p className="text-[11px] text-amber-900/90 leading-relaxed">
-                  This rate, figure, or requirement is marked <strong className="font-semibold">Indicative</strong>. Per FUNDI fiduciary standards, it <strong className="underline">cannot be used in final binding contracts or statutory checklists</strong> until verified against cited official sources.
+                  This rate, figure, or requirement is marked <strong className="font-semibold">Indicative</strong>. Per BuildGrid platform standards, it <strong className="underline">cannot be used in final binding contracts or statutory checklists</strong> until verified against cited official sources.
                 </p>
               </div>
             )}

@@ -167,7 +167,7 @@ export const SkillsPage: React.FC<{ currency: 'KES' | 'USD' }> = ({ currency }) 
         title="Vetted Construction Trades & Daily Output Guide"
         subtitle="Compare typical daily output benchmarks, standard market day rates, and NITA / NCA / EPRA license tiers before commissioning site gangs or artisans."
         imageSrc={APP_IMAGES.heroSkillsCraft}
-        imageAlt="Structural engineer and master mason checking blueprint on site"
+        imageAlt="Structural engineer and master mason reviewing site plans together"
         metrics={[
           { label: 'Trades Tracked', value: '6 Core Trades', hint: 'Masonry to MEP', accent: 'orange' },
           { label: 'Verified Pros', value: '7,930+', hint: 'NITA · NCA · EPRA', accent: 'emerald' },

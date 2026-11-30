@@ -18,13 +18,13 @@ interface TiltCardProps {
 }
 
 /**
- * Premium 3D perspective interactive card with smooth spring physics on hover.
+ * Subtle 3D perspective interactive card with spring physics on hover.
  */
 export const TiltCard: React.FC<TiltCardProps> = ({
   children,
   className = '',
-  tiltMaxAngle = 6,
-  scaleHover = 1.02,
+  tiltMaxAngle = 4,
+  scaleHover = 1.015,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -44,10 +44,8 @@ export const TiltCard: React.FC<TiltCardProps> = ({
     if (rect.width === 0 || rect.height === 0) return;
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
-    const xPct = mouseX / rect.width - 0.5;
-    const yPct = mouseY / rect.height - 0.5;
-    x.set(xPct);
-    y.set(yPct);
+    x.set(mouseX / rect.width - 0.5);
+    y.set(mouseY / rect.height - 0.5);
   };
 
   const handleMouseLeave = () => {
@@ -94,7 +92,7 @@ export const ScrollProgressRule: React.FC = () => {
   return (
     <motion.div
       aria-hidden="true"
-      className="h-[2px] w-full bg-[#EA580C] origin-left"
+      className="h-[2px] w-full bg-[#DF551E] origin-left"
       style={{ scaleX }}
     />
   );
@@ -114,7 +112,7 @@ export const RevealSection: React.FC<RevealSectionProps> = ({
   children,
   className = '',
   delay = 0,
-  yOffset = 22,
+  yOffset = 18,
 }) => {
   const shouldReduceMotion = useReducedMotion();
 
@@ -126,12 +124,98 @@ export const RevealSection: React.FC<RevealSectionProps> = ({
     <motion.div
       initial={{ opacity: 0, y: yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.55, delay, ease: ARCH_EASE }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.48, delay, ease: ARCH_EASE }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+};
+
+/**
+ * Apple-style scale-settle depth reveal (subtle zoom settle + rise).
+ */
+export const DepthReveal: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}> = ({ children, className = '', delay = 0 }) => {
+  const shouldReduceMotion = useReducedMotion();
+
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.97, y: 14 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.54, delay, ease: ARCH_EASE }}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/**
+ * Lateral directional drift reveal for Rule-of-Thirds & symmetrical split sections.
+ */
+export const HorizontalDrift: React.FC<{
+  children: React.ReactNode;
+  direction?: 'left' | 'right';
+  className?: string;
+  delay?: number;
+}> = ({ children, direction = 'left', className = '', delay = 0 }) => {
+  const shouldReduceMotion = useReducedMotion();
+
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  const offset = direction === 'left' ? -20 : 20;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: offset }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.5, delay, ease: ARCH_EASE }}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/**
+ * Scroll-scrubbed media depth frame for editorial photography.
+ */
+export const ParallaxMediaFrame: React.FC<{
+  src: string;
+  alt: string;
+  className?: string;
+  imgClassName?: string;
+}> = ({ src, alt, className = '', imgClassName = '' }) => {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: frameRef,
+    offset: ['start end', 'end start'],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], ['-6%', '6%']);
+
+  return (
+    <div ref={frameRef} className={`relative overflow-hidden ${className}`}>
+      <motion.img
+        src={src}
+        alt={alt}
+        style={shouldReduceMotion ? undefined : { y, scale: 1.08 }}
+        className={`w-full h-full object-cover will-change-transform ${imgClassName}`}
+      />
+    </div>
   );
 };
 
@@ -144,7 +228,7 @@ interface StaggerGridProps {
 export const StaggerGrid: React.FC<StaggerGridProps> = ({
   children,
   className = '',
-  staggerDelay = 0.06,
+  staggerDelay = 0.05,
 }) => {
   const shouldReduceMotion = useReducedMotion();
 
@@ -156,7 +240,7 @@ export const StaggerGrid: React.FC<StaggerGridProps> = ({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.06 }}
       variants={{
         hidden: {},
         visible: {
@@ -185,11 +269,12 @@ export const StaggerItem: React.FC<{
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 18 },
+        hidden: { opacity: 0, y: 14, scale: 0.985 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.45, ease: ARCH_EASE },
+          scale: 1,
+          transition: { duration: 0.42, ease: ARCH_EASE },
         },
       }}
       className={className}
@@ -219,9 +304,7 @@ interface AtmosphericSubHeroProps {
 }
 
 /**
- * Shared atmospheric dark architectural header matching the hero aesthetic.
- * Includes GPU parallax backdrop depth, architectural grid lines,
- * and frosted glassmorphism KPI cards.
+ * Shared atmospheric basalt header with scroll parallax depth & symmetric layout.
  */
 export const AtmosphericSubHero: React.FC<AtmosphericSubHeroProps> = ({
   kicker,
@@ -242,13 +325,13 @@ export const AtmosphericSubHero: React.FC<AtmosphericSubHeroProps> = ({
     offset: ['start start', 'end start'],
   });
 
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.09]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.07]);
 
   return (
     <section
       ref={containerRef}
-      className="relative bg-[#121417] text-white overflow-hidden border-b border-white/10"
+      className="relative surface-basalt-gradient text-white overflow-hidden border-b border-white/10"
     >
       {/* Parallax Photo Layer */}
       <motion.div
@@ -259,47 +342,46 @@ export const AtmosphericSubHero: React.FC<AtmosphericSubHeroProps> = ({
         <img
           src={imageSrc}
           alt={imageAlt}
-          className="w-full h-full object-cover object-center opacity-45"
+          className="w-full h-full object-cover object-center opacity-32"
         />
       </motion.div>
 
-      {/* Directional Architectural Scrim + Grid */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#121417] via-[#121417]/88 to-[#121417]/60 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#121417] via-transparent to-[#121417]/50 pointer-events-none" />
-      <div className="absolute inset-0 bg-arch-grid opacity-60 pointer-events-none" />
+      {/* Directional Architectural Scrim */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#16191E] via-[#16191E]/88 to-[#16191E]/55 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#16191E] via-transparent to-[#16191E]/40 pointer-events-none" />
 
       {/* Content */}
       <div
         className={`relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${
-          compact ? 'py-10 sm:py-14' : 'py-12 sm:py-16 lg:py-20'
+          compact ? 'py-5 sm:py-7' : 'py-7 sm:py-9 lg:py-11'
         }`}
       >
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 lg:gap-8">
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: ARCH_EASE }}
-            className="max-w-2xl space-y-4"
+            transition={{ duration: 0.45, ease: ARCH_EASE }}
+            className="max-w-2xl space-y-2.5"
           >
-            <span className="inline-block text-[11px] sm:text-xs font-mono font-semibold uppercase tracking-[0.18em] text-[#EA580C]">
+            <span className="inline-block text-xs font-semibold text-[#DF551E]">
               {kicker}
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.1] text-white">
+            <h1 className="font-display text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-tight leading-[1.1] text-white">
               {title}
             </h1>
-            <p className="text-sm sm:text-base text-gray-300 leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-sm text-gray-300 leading-relaxed max-w-xl">
               {subtitle}
             </p>
-            {actions && <div className="pt-2 flex flex-wrap items-center gap-3">{actions}</div>}
+            {actions && <div className="pt-1.5 flex flex-wrap items-center gap-2.5">{actions}</div>}
           </motion.div>
 
           {/* Right: Custom glass slot or Frosted KPI Strip */}
           {rightSlot ? (
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: ARCH_EASE }}
-              className="lg:max-w-md w-full lg:w-auto shrink-0"
+              transition={{ duration: 0.5, delay: 0.06, ease: ARCH_EASE }}
+              className="lg:max-w-sm w-full lg:w-auto shrink-0"
             >
               {rightSlot}
             </motion.div>
@@ -307,31 +389,29 @@ export const AtmosphericSubHero: React.FC<AtmosphericSubHeroProps> = ({
             metrics &&
             metrics.length > 0 && (
               <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08, ease: ARCH_EASE }}
-                className={`grid gap-3 shrink-0 w-full lg:w-auto ${
+                transition={{ duration: 0.5, delay: 0.06, ease: ARCH_EASE }}
+                className={`grid gap-2.5 shrink-0 w-full lg:w-auto ${
                   metrics.length <= 2
-                    ? 'grid-cols-2 sm:min-w-[340px]'
-                    : 'grid-cols-2 sm:grid-cols-3 lg:min-w-[440px]'
+                    ? 'grid-cols-2 sm:min-w-[300px]'
+                    : 'grid-cols-2 sm:grid-cols-3 lg:min-w-[400px]'
                 }`}
               >
                 {metrics.map((m) => {
                   const valColor =
                     m.accent === 'orange'
-                      ? 'text-[#EA580C]'
+                      ? 'text-[#DF551E]'
                       : m.accent === 'emerald'
                       ? 'text-[#4ADE80]'
                       : 'text-white';
                   return (
                     <div
                       key={m.label}
-                      className="glass-panel-dark rounded-xl px-4 py-3.5 space-y-1"
+                      className="glass-panel-dark rounded-xl px-3.5 py-2.5 space-y-0.5"
                     >
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-gray-300 block">
-                        {m.label}
-                      </span>
-                      <span className={`font-display text-lg sm:text-xl font-bold block tabular-nums ${valColor}`}>
+                      <span className="text-[11px] text-gray-300 block">{m.label}</span>
+                      <span className={`font-display text-base sm:text-lg font-bold block tabular-nums ${valColor}`}>
                         {m.value}
                       </span>
                       {m.hint && (

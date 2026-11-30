@@ -1,26 +1,23 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
- * FUNDI COMMAND PALETTE (Ctrl+K / Cmd+K)
- * Universal search, quick navigation, role switcher and keyboard-first accessibility.
  */
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Search, 
-  Building2, 
-  ShieldCheck, 
-  ShoppingBag, 
-  Home, 
-  AlertTriangle, 
-  Compass, 
-  BookOpen, 
-  Wrench, 
-  Users, 
+import {
+  Search,
+  Building2,
+  ShieldCheck,
+  ShoppingBag,
+  Home,
+  AlertTriangle,
+  Compass,
+  BookOpen,
+  Wrench,
+  Users,
   ArrowRight,
-  X
+  X,
 } from 'lucide-react';
 import { UserRole } from '../../types';
 
@@ -33,7 +30,7 @@ interface CommandPaletteProps {
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   isOpen,
   onClose,
-  onSelectRole
+  onSelectRole,
 }) => {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
@@ -43,7 +40,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         if (isOpen) onClose();
-        else onClose(); // parent handles toggle
       }
       if (e.key === 'Escape' && isOpen) {
         onClose();
@@ -56,34 +52,33 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   if (!isOpen) return null;
 
   const actions = [
-    { title: 'Start a Project (Smart Brief)', path: '/app/projects/new', category: 'Build', icon: Building2 },
-    { title: 'Karen Sanctuary Villa Workspace', path: '/app/projects/proj-karen-villa', category: 'Projects', icon: Compass },
-    { title: 'Architectural Blueprint Studio', path: '/blueprint', category: 'Design', icon: Compass },
-    { title: 'FUNDI Vault (CBK Milestone Escrow)', path: '/trust', category: 'Vault', icon: ShieldCheck },
-    { title: 'FUNDI Homes (Rentals & Move-Out Pre-Booking)', path: '/homes', category: 'Homes', icon: Home },
-    { title: 'Marketplace (Materials & Heavy Machinery)', path: '/marketplace', category: 'Market', icon: ShoppingBag },
-    { title: 'Trade Skills Matrix (Verified Fundis)', path: '/skills', category: 'Hire', icon: Wrench },
-    { title: 'Site Stories & Live Drone Feed', path: '/instagram', category: 'Site', icon: Building2 },
-    { title: 'Kenya Construction Guides & Standards (NCA/BORAQS)', path: '/knowledge-base', category: 'Learn', icon: BookOpen },
-    { title: 'Safety Center & Stop-Work Authority', path: '/safe', category: 'Safe', icon: AlertTriangle },
-    { title: 'Admin Console & Escrow Control Room', path: '/admin', category: 'Admin', icon: ShieldCheck },
+    { title: 'AI Cost Estimator & Start Project', path: '/app/projects/new', category: 'Plan', icon: Building2 },
+    { title: 'Project Workspace (Start, Timeline, Paystack & Chat)', path: '/app/projects/proj-karen-villa', category: 'Projects', icon: Compass },
+    { title: 'Project Portfolio Dashboard', path: '/dashboard', category: 'Dashboard', icon: Compass },
+    { title: 'BuildGrid Homes (Buy, Rent & Short Let)', path: '/homes', category: 'Homes', icon: Home },
+    { title: 'Verified Pros & Freelancers Marketplace', path: '/marketplace?tab=freelancers', category: 'Pros', icon: Users },
+    { title: 'Machinery Rental & Building Materials', path: '/marketplace?tab=materials', category: 'Supply', icon: ShoppingBag },
+    { title: 'Construction Guide & Permit Requirements', path: '/knowledge-base', category: 'Guide', icon: BookOpen },
+    { title: 'Trade Benchmarks & Rate Guide', path: '/skills', category: 'Trades', icon: Wrench },
+    { title: 'Paystack Milestone Payment Overview', path: '/trust', category: 'Paystack', icon: ShieldCheck },
+    { title: 'Site Safety Center', path: '/safe', category: 'Safety', icon: AlertTriangle },
   ];
 
   const roleActions: { label: string; role: UserRole }[] = [
-    { label: 'Switch to Owner / Developer', role: 'owner' },
-    { label: 'Switch to General Contractor (NCA 1)', role: 'contractor' },
-    { label: 'Switch to Quantity Surveyor (BORAQS)', role: 'quantity_surveyor' },
-    { label: 'Switch to Structural Engineer (EBK)', role: 'structural_engineer' },
-    { label: 'Switch to Safety Officer (DOSHS)', role: 'safety_officer' },
-    { label: 'Switch to Platform Super Admin', role: 'admin' },
+    { label: 'Switch to Project Owner', role: 'owner' },
+    { label: 'Switch to General Contractor', role: 'contractor' },
+    { label: 'Switch to Quantity Surveyor (QS)', role: 'quantity_surveyor' },
+    { label: 'Switch to Structural Engineer', role: 'structural_engineer' },
+    { label: 'Switch to Safety Officer', role: 'safety_officer' },
   ];
 
-  const filteredActions = actions.filter(a => 
-    a.title.toLowerCase().includes(query.toLowerCase()) || 
-    a.category.toLowerCase().includes(query.toLowerCase())
+  const filteredActions = actions.filter(
+    (a) =>
+      a.title.toLowerCase().includes(query.toLowerCase()) ||
+      a.category.toLowerCase().includes(query.toLowerCase())
   );
 
-  const filteredRoles = roleActions.filter(r => 
+  const filteredRoles = roleActions.filter((r) =>
     r.label.toLowerCase().includes(query.toLowerCase())
   );
 
@@ -99,64 +94,62 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/60 backdrop-blur-xs">
-      <div 
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#2B4560]/20 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/60 backdrop-blur-xs">
+      <div
+        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#E5E7EB] overflow-hidden"
         role="dialog"
         aria-modal="true"
       >
-        {/* Search Input Bar */}
-        <div className="relative border-b border-[#2B4560]/10 flex items-center px-4 py-3.5 bg-[#F4F1EA]/50">
-          <Search className="w-5 h-5 text-[#2B4560]/60 mr-3 shrink-0" />
+        <div className="relative border-b border-[#E5E7EB] flex items-center px-4 py-3.5 bg-[#F7F7F5]">
+          <Search className="w-5 h-5 text-[#6B7280] mr-3 shrink-0" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type a command, page name, role, or feature (e.g., Vault, Homes, Pool, Karen)..."
-            className="w-full bg-transparent text-sm sm:text-base text-[#0B1B2B] placeholder-[#2B4560]/50 outline-hidden font-medium"
+            placeholder="Search pages, Homes, Pros, Materials, Guides..."
+            className="w-full bg-transparent text-sm sm:text-base text-[#121417] placeholder-[#6B7280] outline-hidden font-medium"
             autoFocus
           />
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-[#2B4560]/60 hover:text-[#0B1B2B] hover:bg-black/5"
+            className="p-1.5 rounded-md text-[#6B7280] hover:text-[#121417] hover:bg-black/5 cursor-pointer"
+            aria-label="Close search"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Results List */}
-        <div className="max-h-[60vh] overflow-y-auto p-2 divide-y divide-[#2B4560]/5">
-          {/* Main Navigation Actions */}
+        <div className="max-h-[60vh] overflow-y-auto p-2 divide-y divide-[#E5E7EB]">
           <div className="py-2">
-            <div className="px-3 py-1 text-[11px] font-mono font-bold text-[#2B4560]/60 uppercase tracking-wider">
-              Navigation & Workspaces
+            <div className="px-3 py-1 text-[11px] font-mono font-bold text-[#6B7280] uppercase tracking-wider">
+              Quick Navigation
             </div>
             {filteredActions.length === 0 ? (
-              <div className="px-3 py-3 text-xs text-[#2B4560]/70 italic">
-                No commands matching "{query}"
-              </div>
+              <div className="px-3 py-3 text-xs text-[#6B7280]">No results matching "{query}"</div>
             ) : (
               filteredActions.map((action, idx) => {
                 const Icon = action.icon;
                 return (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => handleSelect(action.path)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-sm text-[#0B1B2B] hover:bg-[#F4F1EA] transition-colors group cursor-pointer"
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left text-sm text-[#121417] hover:bg-[#F7F7F5] transition-colors group cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-md bg-[#1F6FEB]/10 text-[#1F6FEB] flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-md bg-[#EA580C]/10 text-[#EA580C] flex items-center justify-center shrink-0">
                         <Icon className="w-4 h-4" />
                       </div>
-                      <span className="font-medium group-hover:text-[#1F6FEB] transition-colors">
+                      <span className="font-medium group-hover:text-[#EA580C] transition-colors">
                         {action.title}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2B4560]/10 text-[#2B4560]">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F7F7F5] text-[#4B5563]">
                         {action.category}
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#2B4560]/40 group-hover:text-[#1F6FEB] transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#9CA3AF] group-hover:text-[#EA580C]" />
                     </div>
                   </button>
                 );
@@ -164,35 +157,27 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             )}
           </div>
 
-          {/* Persona Switching */}
           <div className="py-2">
-            <div className="px-3 py-1 text-[11px] font-mono font-bold text-[#C8A24A] uppercase tracking-wider flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5" /> Switch Persona & Dashboard
+            <div className="px-3 py-1 text-[11px] font-mono font-bold text-[#EA580C] uppercase tracking-wider flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5" /> Switch Workspace View
             </div>
             {filteredRoles.map((roleAction, idx) => (
               <button
                 key={idx}
+                type="button"
                 onClick={() => handleRoleSelect(roleAction.role)}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-sm text-[#0B1B2B] hover:bg-[#C8A24A]/10 transition-colors cursor-pointer group"
+                className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-sm text-[#121417] hover:bg-[#FFF7ED] transition-colors cursor-pointer"
               >
-                <span className="font-medium group-hover:text-[#0B1B2B]">
-                  {roleAction.label}
-                </span>
-                <span className="text-[10px] font-mono text-[#C8A24A] font-bold">
-                  SIMULATE ROLE
-                </span>
+                <span className="font-medium">{roleAction.label}</span>
+                <span className="text-[10px] font-mono text-[#EA580C] font-bold">VIEW AS</span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Footer shortcuts */}
-        <div className="px-4 py-2.5 bg-[#F4F1EA] border-t border-[#2B4560]/10 flex items-center justify-between text-[11px] text-[#2B4560]/70 font-mono">
-          <div className="flex items-center gap-3">
-            <span><kbd className="px-1.5 py-0.5 bg-white rounded border border-[#2B4560]/20">↑↓</kbd> Navigate</span>
-            <span><kbd className="px-1.5 py-0.5 bg-white rounded border border-[#2B4560]/20">Esc</kbd> Close</span>
-          </div>
-          <span className="text-[#1F6FEB] font-semibold">FUNDI Navigation Matrix</span>
+        <div className="px-4 py-2.5 bg-[#F7F7F5] border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#6B7280] font-mono">
+          <span>Esc to close</span>
+          <span className="text-[#121417] font-semibold">BuildGrid Search</span>
         </div>
       </div>
     </div>

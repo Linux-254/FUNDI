@@ -294,6 +294,9 @@ export interface Project {
   contingencyMinor: number;
   currency: Currency;
   stage: string;
+  startDate?: string;
+  durationWeeks?: number;
+  targetCompletionDate?: string;
   overallProgressPct: number;
   escrowHeldMinor: number;
   escrowReleasedMinor: number;
@@ -319,7 +322,7 @@ export interface EscrowTransaction {
   amountMinor: number;
   currency: Currency;
   status: 'Completed' | 'Pending' | 'Failed';
-  rail: 'M-Pesa' | 'RTGS_Bank' | 'Card_Diaspora';
+  rail: 'M-Pesa' | 'RTGS_Bank' | 'Card_Diaspora' | 'Paystack';
   reference: string;
   idempotencyKey: string;
   timestamp: string;
@@ -358,6 +361,39 @@ export interface AttendanceRecord {
   mpesaPhoneMasked: string;
 }
 
+export interface ProcurementBid {
+  id: string;
+  supplierName: string;
+  verifiedTier: 'Verified' | 'Trusted';
+  quotedAmountMinor: number;
+  deliveryDays: number;
+  note: string;
+  selected?: boolean;
+}
+
+export interface ProcurementRfq {
+  id: string;
+  projectId: string;
+  itemTitle: string;
+  category: 'materials' | 'machinery' | 'subcontract';
+  quantityLabel: string;
+  targetBudgetMinor: number;
+  status: 'Open' | 'Awarded' | 'Delivered';
+  dueBy: string;
+  bids: ProcurementBid[];
+}
+
+export interface ProjectMessage {
+  id: string;
+  projectId: string;
+  channel: 'general' | 'payments' | 'permits';
+  tag: 'Update' | 'Question' | 'Instruction' | 'Sign-off';
+  senderName: string;
+  senderRole: string;
+  body: string;
+  timestamp: string;
+}
+
 export interface MarketplaceEntity {
   id: string;
   category: 'expert' | 'contractor' | 'labour' | 'material' | 'machinery';
@@ -376,8 +412,18 @@ export interface MarketplaceEntity {
 }
 
 /**
- * FUNDI Homes Ecosystem (Long-term, Student Hostels, BnB)
+ * BuildGrid Homes Marketplace (Buy, Rent, Short Let across property types)
  */
+export type HomeListingIntent = 'buy' | 'rent' | 'short_let';
+
+export type PropertyCategory =
+  | 'apartment'
+  | 'house_villa'
+  | 'studio_bedsitter'
+  | 'townhouse'
+  | 'commercial_space'
+  | 'land_plot';
+
 export type RentalUnitType =
   | 'bedsitter'
   | 'one_bedroom'
@@ -391,16 +437,25 @@ export interface FundiHomeUnit {
   id: string;
   propertyName: string;
   unitNumber: string;
+  intent: HomeListingIntent;
+  propertyCategory: PropertyCategory;
   unitType: RentalUnitType;
   county: string;
   areaNeighborhood: string;
-  monthlyRentMinor: number; // integer cents
+  monthlyRentMinor: number; // integer cents (for Rent)
+  salePriceMinor?: number; // integer cents (for Buy)
+  nightlyRateMinor?: number; // integer cents (for Short Let)
   securityDepositMinor: number;
-  holdingDepositMinor: number; // for upcoming vacancy pre-booking
+  holdingDepositMinor: number; // Paystack viewing / reservation deposit
+  bedrooms?: number;
+  bathrooms?: number;
+  verifiedSeller: boolean;
+  sellerDisplayName: string;
   status: 'OCCUPIED' | 'VACANT' | 'UPCOMING_VACANCY';
-  availableDate: string; // e.g. "2026-12-01"
+  availableDate: string;
   daysUntilMoveOut?: number;
   preBookedBy?: string;
+  summaryDescription?: string;
   amenities: {
     showerType: 'Instant Water Heater' | 'Solar Hot Water' | 'Rainfall Mixer';
     parking: 'Dedicated Basement' | 'Covered Ground' | 'Open Bay' | 'Street Parking';

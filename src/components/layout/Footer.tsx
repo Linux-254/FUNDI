@@ -2,93 +2,78 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { BrandLogo } from '../brand/BrandLogo';
+import { RevealSection } from '../motion/ScrollPrimitives';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="relative bg-[#121417] text-[#D1D5DB] border-t border-white/10 pt-14 pb-12 w-full max-w-full overflow-hidden">
-      <div className="absolute inset-0 bg-arch-grid opacity-30 pointer-events-none" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="glass-panel-dark rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between mb-10 gap-5">
-          <BrandLogo theme="dark" variant="full" subtext="Construction Scoping, Talent & Procurement" />
-          <div className="flex flex-wrap items-center gap-3">
+    <footer className="surface-basalt-gradient text-[#D1D5DB] border-t border-white/10 pt-5 pb-20 md:py-7 w-full max-w-full overflow-hidden">
+      <RevealSection className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        {/* Compact Top Row */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-white/10">
+          <div className="flex items-center justify-between gap-3 sm:block space-y-0.5">
+            <BrandLogo theme="dark" variant="compact" className="sm:hidden" />
+            <BrandLogo theme="dark" variant="full" subtext="" className="hidden sm:inline-flex" />
+            <p className="hidden sm:block text-xs text-gray-400">
+              AI planning, verified trades, direct supply, and homes · Launching in Kenya
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/marketplace?tab=freelancers"
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center justify-center px-3 h-9 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-white text-xs font-semibold transition-colors whitespace-nowrap"
             >
-              Browse Verified Pros
+              Browse Pros
             </Link>
             <Link
               to="/app/projects/new"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#DF551E] hover:bg-[#C24515] text-white text-xs font-semibold transition-colors whitespace-nowrap"
             >
-              <span>Start a Project</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>Start Project</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
-          <div>
-            <h4 className="text-xs font-mono font-semibold text-white uppercase tracking-wider mb-3">
-              Platform
-            </h4>
-            <ul className="space-y-2 text-xs text-[#9CA3AF]">
-              <li><Link to="/app/projects/new" className="hover:text-white transition-colors">Project Builder &amp; BoQ</Link></li>
-              <li><Link to="/dashboard" className="hover:text-white transition-colors">Role Dashboards</Link></li>
-              <li><Link to="/app/projects/proj-karen-villa" className="hover:text-white transition-colors">Active Site Workspace</Link></li>
-              <li><Link to="/homes" className="hover:text-white transition-colors">FUNDI Homes Rentals</Link></li>
-              <li><Link to="/instagram" className="hover:text-white transition-colors">Live Site Progress Feed</Link></li>
+        {/* Compact 3-Column Link Grid (single tidy row on mobile + desktop) */}
+        <div className="grid grid-cols-3 gap-3 sm:gap-6 text-[11px] sm:text-xs">
+          <div className="space-y-1.5">
+            <h4 className="font-display font-semibold text-white">Build</h4>
+            <ul className="space-y-1 text-gray-400">
+              <li><Link to="/app/projects/new" className="hover:text-white transition-colors block truncate">Project AI</Link></li>
+              <li><Link to="/dashboard" className="hover:text-white transition-colors block truncate">Dashboards</Link></li>
+              <li><Link to="/app/projects/proj-karen-villa" className="hover:text-white transition-colors block truncate">Site Workspace</Link></li>
+              <li><Link to="/admin" className="hover:text-white transition-colors block truncate">CTO Admin</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-xs font-mono font-semibold text-white uppercase tracking-wider mb-3">
-              Marketplace
-            </h4>
-            <ul className="space-y-2 text-xs text-[#9CA3AF]">
-              <li><Link to="/marketplace?tab=freelancers" className="hover:text-white transition-colors">Hire Construction Pros</Link></li>
-              <li><Link to="/marketplace?tab=machinery" className="hover:text-white transition-colors">Machinery &amp; Plant Hire</Link></li>
-              <li><Link to="/marketplace?tab=materials" className="hover:text-white transition-colors">Building Materials Store</Link></li>
-              <li><Link to="/skills" className="hover:text-white transition-colors">Trades &amp; Output Benchmarks</Link></li>
-              <li><Link to="/blueprint" className="hover:text-white transition-colors">Drawings &amp; Architect Briefs</Link></li>
+          <div className="space-y-1.5">
+            <h4 className="font-display font-semibold text-white">Market</h4>
+            <ul className="space-y-1 text-gray-400">
+              <li><Link to="/marketplace?tab=freelancers" className="hover:text-white transition-colors block truncate">Verified Pros</Link></li>
+              <li><Link to="/marketplace?tab=machinery" className="hover:text-white transition-colors block truncate">Machinery Hire</Link></li>
+              <li><Link to="/marketplace?tab=materials" className="hover:text-white transition-colors block truncate">Materials</Link></li>
+              <li><Link to="/homes" className="hover:text-white transition-colors block truncate">Homes Market</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-xs font-mono font-semibold text-white uppercase tracking-wider mb-3">
-              Standards &amp; Guides
-            </h4>
-            <ul className="space-y-2 text-xs text-[#9CA3AF]">
-              <li><Link to="/knowledge-base" className="hover:text-white transition-colors">Kenya Cost &amp; Permit Guide</Link></li>
-              <li><Link to="/safe" className="hover:text-white transition-colors">Site Safety Center</Link></li>
-              <li><Link to="/trust" className="hover:text-white transition-colors">Payment &amp; Escrow Preview</Link></li>
-              <li><Link to="/pricing" className="hover:text-white transition-colors">Fee Structure</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-mono font-semibold text-white uppercase tracking-wider mb-3">
-              Legal &amp; Contact
-            </h4>
-            <ul className="space-y-2 text-xs text-[#9CA3AF]">
-              <li><Link to="/legal/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
-              <li><Link to="/legal/privacy" className="hover:text-white transition-colors">Privacy Notice</Link></li>
-              <li><Link to="/legal/safety" className="hover:text-white transition-colors">Site Safety Policy</Link></li>
-              <li><span className="text-[#9CA3AF]">Westlands, Nairobi</span></li>
-              <li><span className="text-[#9CA3AF]">support@fundi.build</span></li>
+          <div className="space-y-1.5">
+            <h4 className="font-display font-semibold text-white">Platform</h4>
+            <ul className="space-y-1 text-gray-400">
+              <li><Link to="/knowledge-base" className="hover:text-white transition-colors block truncate">Build Guides</Link></li>
+              <li><Link to="/trust" className="hover:text-white transition-colors block truncate">Paystack Flow</Link></li>
+              <li><Link to="/legal/terms" className="hover:text-white transition-colors block truncate">Terms &amp; Privacy</Link></li>
+              <li><span className="text-gray-400 block truncate">support@buildgrid.africa</span></li>
             </ul>
           </div>
         </div>
 
-        <div className="pt-6 border-t border-white/10 text-[11px] text-[#9CA3AF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p>
-            © {new Date().getFullYear()} FUNDI. Direct project costing, verified pros, and construction supply across Kenya.
-          </p>
-          <p className="text-[#9CA3AF]">
-            Escrow milestone custody remains available in preview for enterprise builds.
-          </p>
+        {/* Hairline Legal Bar */}
+        <div className="pt-3 border-t border-white/10 text-[11px] text-gray-400 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+          <p>© {new Date().getFullYear()} BuildGrid · Built in Kenya for Global Expansion</p>
+          <p>Paystack checkout · Estimates are planning guides only</p>
         </div>
-      </div>
+      </RevealSection>
     </footer>
   );
 };

@@ -158,7 +158,7 @@ export const BuildingTypeGallery: React.FC<BuildingTypeGalleryProps> = ({
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#EA580C] font-semibold">
               <Layers className="w-4 h-4" />
-              <span>Project Typologies &amp; Scale · Kenya</span>
+              <span>Project Typologies · Kenya &amp; Global Ready</span>
             </div>
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mt-1.5 tracking-tight">
               Engineered for every building scale

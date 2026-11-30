@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * FUNDI SAFE - Site Safety, Stop-Work Authority & OSHA Compliance
+ * BUILDGRID SAFE - Site Safety, Stop-Work Authority & OSHA Compliance
  * Empowers any tradesperson, safety officer, or engineer to immediately halt unsafe work.
  */
 

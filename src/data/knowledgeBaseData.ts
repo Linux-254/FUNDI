@@ -58,7 +58,7 @@ export const INITIAL_KNOWLEDGE_BASE: KnowledgeBaseData = {
     { id: 'doc-b-15', doc: 'Contract, BoQ, programme, consultant appointment letters, insurances (CAR, public liability, WIBA)', agency: 'Private / Insurers', appliesTo: 'All projects', blocking: true, stage: 'before', source: 'Insurance Act / WIBA 2007', confidence: 'high', lastVerifiedAt: '2026-03-01', verifyAt: 'IRA Approved Insurer' },
 
     // During stage
-    { id: 'doc-d-1', doc: 'Daily site diary and clerk of works log', agency: 'Site Team', appliesTo: 'All projects', blocking: false, stage: 'during', source: 'Standard Conditions of Contract', confidence: 'high', lastVerifiedAt: '2026-03-01', verifyAt: 'FUNDI Site App' },
+    { id: 'doc-d-1', doc: 'Daily site diary and clerk of works log', agency: 'Site Team', appliesTo: 'All projects', blocking: false, stage: 'during', source: 'Standard Conditions of Contract', confidence: 'high', lastVerifiedAt: '2026-03-01', verifyAt: 'BuildGrid Site Log' },
     { id: 'doc-d-2', doc: 'Concrete cube test results (150mm cubes at 7 and 28 days), steel tensile certificates, soil compaction', agency: 'Accredited Lab / KEBS', appliesTo: 'All projects', blocking: true, stage: 'during', source: 'BS EN 12390 / KS 02-1070', confidence: 'high', lastVerifiedAt: '2026-03-01', verifyAt: 'Ministry of Works Lab' },
     { id: 'doc-d-3', doc: 'Site instruction book (signed change notices)', agency: 'Architect / Engineer', appliesTo: 'All projects', blocking: false, stage: 'during', source: 'JBCC / FIDIC', confidence: 'high', lastVerifiedAt: '2026-03-01', verifyAt: 'Project Desk' },
     { id: 'doc-d-4', doc: 'County stage inspections (foundation trenching, suspended slab rebar, roof framing)', agency: 'County Works / Inspectorate', appliesTo: 'All projects', blocking: true, stage: 'during', source: 'Building Code of Kenya', confidence: 'high', lastVerifiedAt: '2026-03-01', verifyAt: 'County Building Inspector' },
@@ -75,7 +75,7 @@ export const INITIAL_KNOWLEDGE_BASE: KnowledgeBaseData = {
 
     // Lifecycle stage
     { id: 'doc-l-1', doc: 'Periodic structural and safety audit (5-year cycle per National Building Code 2024)', agency: 'County Works / DOSHS', appliesTo: 'All commercial and residential multi-unit', blocking: false, stage: 'lifecycle', note: 'Verify exact NBC 2024 clause number against gazette notice', source: 'User-compiled research (AI-generated, unverified)', confidence: 'low', lastVerifiedAt: null, verifyAt: 'National Building Code gazette' },
-    { id: 'doc-l-2', doc: 'Defects liability period tracking (typically 6-12 months)', agency: 'Private Contract', appliesTo: 'All projects', blocking: true, stage: 'lifecycle', source: 'Standard Building Contract', confidence: 'high', lastVerifiedAt: '2026-03-01', verifyAt: 'FUNDI Escrow Engine' },
+    { id: 'doc-l-2', doc: 'Defects liability period tracking (typically 6-12 months)', agency: 'Private Contract', appliesTo: 'All projects', blocking: true, stage: 'lifecycle', source: 'Standard Building Contract', confidence: 'high', lastVerifiedAt: '2026-03-01', verifyAt: 'BuildGrid Stage Schedule' },
     { id: 'doc-l-3', doc: 'Annual servicing logs: passenger lifts, generators, fire suppression, biodigesters', agency: 'Certified Vendors / DOSHS', appliesTo: 'Apartments, commercial, industrial', blocking: false, stage: 'lifecycle', source: 'OSHA 2007 (Lifting plant rules)', confidence: 'medium', lastVerifiedAt: '2026-02-01', verifyAt: 'DOSHS Boiler & Plant' }
   ],
   feeSeeds: [

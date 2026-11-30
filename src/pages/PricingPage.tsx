@@ -61,7 +61,7 @@ export const PricingPage: React.FC = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-[#16A34A] shrink-0" />
-                    <span>Direct M-Pesa, Bank RTGS &amp; optional escrow preview</span>
+                    <span>Paystack stage receipts via M-Pesa, Card &amp; Bank</span>
                   </li>
                 </ul>
               </div>
@@ -171,7 +171,7 @@ export const PricingPage: React.FC = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-[#16A34A] shrink-0" />
-                    <span>Custom stage &amp; optional escrow workflows</span>
+                    <span>Custom stage approval &amp; Paystack payout workflows</span>
                   </li>
                 </ul>
               </div>

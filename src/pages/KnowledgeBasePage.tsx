@@ -1,972 +1,857 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Building2, 
-  Search, 
-  ShieldCheck, 
-  FileText, 
-  Scale, 
-  HardHat, 
-  Truck, 
-  Layers, 
-  Calculator, 
-  ExternalLink, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Info,
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * BUILDGRID DOCUMENTATION & BUILD GUIDE
+ * Apple Developer Documentation-inspired anatomy:
+ * Sticky left topic index on desktop + scannable horizontal strip on mobile,
+ * clean breadcrumb header, 4/3/2 paginated documentation cards on textured stone,
+ * and structured slide-over specification & interactive calculator drawer.
+ */
+
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  Search,
+  ShieldCheck,
+  FileText,
+  Scale,
+  HardHat,
+  Truck,
+  Layers,
+  Calculator,
+  AlertTriangle,
+  X,
+  ArrowRight,
+  CheckCircle2,
   ChevronRight,
-  Sparkles,
-  BookOpen,
-  Filter
 } from 'lucide-react';
 import { api } from '../lib/api';
-import { 
-  KnowledgeBaseData, 
-  SectorPack, 
-  FeeScheduleItem, 
-  CementItem, 
-  AggregateWallingItem, 
-  MachineryRateItem,
-  DocumentChecklistItem,
-  StatutoryAgency,
-  NcaClassLimit
-} from '../types';
+import { KnowledgeBaseData, SectorPack } from '../types';
 import { IndicativeBadge } from '../components/common/IndicativeBadge';
 import { APP_IMAGES } from '../lib/images';
-import { AtmosphericSubHero } from '../components/motion/ScrollPrimitives';
+import { AtmosphericSubHero, StaggerGrid, StaggerItem, TiltCard } from '../components/motion/ScrollPrimitives';
+import { Pagination } from '../components/common/Pagination';
+
+type DocFieldFilter =
+  | 'all'
+  | 'buildings'
+  | 'permits'
+  | 'materials'
+  | 'machinery'
+  | 'safety'
+  | 'agencies';
+
+interface DocCardItem {
+  id: string;
+  field: Exclude<DocFieldFilter, 'all'>;
+  categoryLabel: string;
+  title: string;
+  preview: string;
+  kind:
+    | 'sector'
+    | 'nca_calc'
+    | 'rebar_calc'
+    | 'fees'
+    | 'checklist'
+    | 'cement'
+    | 'aggregates'
+    | 'machinery_rates'
+    | 'safety_signs'
+    | 'safety_ppe'
+    | 'agencies_dir';
+  sectorData?: SectorPack;
+}
+
+const PAGE_SIZE = 6;
 
 export const KnowledgeBasePage: React.FC = () => {
   const [kb, setKb] = useState<KnowledgeBaseData | null>(null);
-  const [activeTab, setActiveTab] = useState<'sectors' | 'nca' | 'materials' | 'machinery' | 'safety' | 'agencies'>('sectors');
+  const [activeField, setActiveField] = useState<DocFieldFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSectorId, setSelectedSectorId] = useState<string>('sector-residential');
-  const [checklistStageFilter, setChecklistStageFilter] = useState<'all' | 'before' | 'during' | 'after' | 'lifecycle'>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [activeDoc, setActiveDoc] = useState<DocCardItem | null>(null);
+  const [checklistStageFilter, setChecklistStageFilter] = useState<
+    'all' | 'before' | 'during' | 'after' | 'lifecycle'
+  >('all');
 
-  // Interactive Rebar Calculator State
   const [rebarDiameter, setRebarDiameter] = useState<number>(12);
   const [rebarLengthM, setRebarLengthM] = useState<number>(12);
   const [rebarQuantity, setRebarQuantity] = useState<number>(50);
-
-  // Interactive NCA Levy Calculator State
   const [projectValueInput, setProjectValueInput] = useState<number>(18500000);
 
   useEffect(() => {
     api.getKnowledgeBase().then(setKb);
   }, []);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeField, searchQuery]);
+
+  const docCards = useMemo<DocCardItem[]>(() => {
+    if (!kb) return [];
+
+    return [
+      {
+        id: 'tool-nca-calc',
+        field: 'permits',
+        categoryLabel: 'Permits & NCA',
+        title: 'NCA Class & 0.5% Levy Calculator',
+        preview: 'Check required NCA contractor tier and statutory 0.5% levy by project budget.',
+        kind: 'nca_calc',
+      },
+      {
+        id: 'tool-rebar-calc',
+        field: 'materials',
+        categoryLabel: 'Materials & Steel',
+        title: 'BS 4449 Steel Rebar Calculator',
+        preview: 'Calculate bar tonnage and market cost for D8 to D32 reinforcement steel.',
+        kind: 'rebar_calc',
+      },
+      {
+        id: 'doc-statutory-fees',
+        field: 'permits',
+        categoryLabel: 'Permits & NCA',
+        title: 'County, NEMA & NCA Fee Benchmarks',
+        preview: 'Reference rates for county plan submission, NEMA EIA, and statutory approvals.',
+        kind: 'fees',
+      },
+      {
+        id: 'doc-lifecycle-checklist',
+        field: 'permits',
+        categoryLabel: 'Permits & NCA',
+        title: 'Before, During & Handover Checklists',
+        preview: 'Every blocking permit and occupation sign-off across the full build lifecycle.',
+        kind: 'checklist',
+      },
+      {
+        id: 'doc-cement-grades',
+        field: 'materials',
+        categoryLabel: 'Materials & Steel',
+        title: 'Cement Grades (22.5, 32.5 & 42.5)',
+        preview: 'Which cement strength belongs in mortar, slabs, columns, and foundations.',
+        kind: 'cement',
+      },
+      {
+        id: 'doc-stone-sand',
+        field: 'materials',
+        categoryLabel: 'Materials & Steel',
+        title: 'Quarry Stone, Sand & Ballast Rates',
+        preview: 'Machine-cut Ndarugo stone, washed river sand, and 20mm ballast guides.',
+        kind: 'aggregates',
+      },
+      {
+        id: 'doc-machinery-rates',
+        field: 'machinery',
+        categoryLabel: 'Machinery Rates',
+        title: 'Plant & Equipment Hire Benchmarks',
+        preview: 'Daily/hourly guide rates and DOSHS safety certificates for heavy equipment.',
+        kind: 'machinery_rates',
+      },
+      {
+        id: 'doc-safety-signs',
+        field: 'safety',
+        categoryLabel: 'Site Safety',
+        title: 'OSHA Bilingual Site Signage (EN/SW)',
+        preview: 'Mandatory English & Kiswahili hazard notices and site demarcation rules.',
+        kind: 'safety_signs',
+      },
+      {
+        id: 'doc-safety-ppe',
+        field: 'safety',
+        categoryLabel: 'Site Safety',
+        title: 'PPE Matrix & Critical Hazard Controls',
+        preview: 'DOSHS protective gear standards and trench, scaffold, and electrical protocols.',
+        kind: 'safety_ppe',
+      },
+      {
+        id: 'doc-agencies-dir',
+        field: 'agencies',
+        categoryLabel: 'Agencies',
+        title: '24 Statutory Agencies Directory',
+        preview: 'Who issues each building permit, environmental license, and utility clearance.',
+        kind: 'agencies_dir',
+      },
+      ...kb.sectorPacks.map((sector) => ({
+        id: sector.id,
+        field: 'buildings' as const,
+        categoryLabel: 'Building Types',
+        title: sector.label,
+        preview: `${sector.types.slice(0, 3).join(', ')} · ${(sector.milestoneTemplate || []).length} stage gates.`,
+        kind: 'sector' as const,
+        sectorData: sector,
+      })),
+    ];
+  }, [kb]);
+
+  const filteredDocs = useMemo(() => {
+    return docCards.filter((doc) => {
+      if (activeField !== 'all' && doc.field !== activeField) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        return (
+          doc.title.toLowerCase().includes(q) ||
+          doc.preview.toLowerCase().includes(q) ||
+          doc.categoryLabel.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [docCards, activeField, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredDocs.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedDocs = filteredDocs.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   if (!kb) {
     return (
-      <div className="min-h-screen bg-[#F4F1EA] flex items-center justify-center p-8">
-        <div className="flex items-center gap-3 text-xs font-mono text-[#0B1B2B]">
-          <div className="w-4 h-4 border-2 border-[#1F6FEB] border-t-transparent rounded-full animate-spin" />
-          <span>Loading FUNDI Regulatory & Technical Knowledge Base...</span>
+      <div className="min-h-screen surface-cement flex items-center justify-center p-8">
+        <div className="flex items-center gap-3 text-xs font-semibold text-[#16181D]">
+          <div className="w-4 h-4 border-2 border-[#DF551E] border-t-transparent rounded-full animate-spin" />
+          <span>Loading Build Documentation...</span>
         </div>
       </div>
     );
   }
 
-  // Calculate Rebar values
   const rebarCalc = api.calculateSteelWeight(rebarDiameter, rebarLengthM);
   const totalRebarWeightKg = Number((rebarCalc.kgPerMetre * rebarLengthM * rebarQuantity).toFixed(2));
   const totalRebarTonnes = Number((totalRebarWeightKg / 1000).toFixed(3));
   const estRebarPriceMinKes = Math.round(totalRebarTonnes * kb.reinforcementSteel.bulkKesPerTonne.min);
   const estRebarPriceMaxKes = Math.round(totalRebarTonnes * kb.reinforcementSteel.bulkKesPerTonne.max);
 
-  // Calculate NCA Levy
   const ncaLevyCalc = api.calculateNcaLevy(projectValueInput);
-  const requiredNcaClass = kb.ncaClassLimits.slice().reverse().find(lim => {
-    if (lim.contractValueLimitKes === 'Unlimited') return true;
-    return projectValueInput <= lim.contractValueLimitKes;
-  }) || kb.ncaClassLimits[0];
+  const requiredNcaClass =
+    kb.ncaClassLimits
+      .slice()
+      .reverse()
+      .find((lim) => {
+        if (lim.contractValueLimitKes === 'Unlimited') return true;
+        return projectValueInput <= lim.contractValueLimitKes;
+      }) || kb.ncaClassLimits[0];
 
-  // Selected Sector
-  const currentSector = kb.sectorPacks.find(s => s.id === selectedSectorId) || kb.sectorPacks[0];
+  const filteredChecklist = kb.documentChecklist.filter(
+    (item) => checklistStageFilter === 'all' || item.stage === checklistStageFilter
+  );
 
-  // Filtered Checklist
-  const filteredChecklist = kb.documentChecklist.filter(item => {
-    const matchesStage = checklistStageFilter === 'all' || item.stage === checklistStageFilter;
-    const matchesSearch = searchQuery === '' || 
-      item.doc.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.agency.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.appliesTo.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesStage && matchesSearch;
-  });
+  const topicGroups: Array<{
+    groupTitle: string;
+    topics: Array<{ id: DocFieldFilter; label: string; icon: React.ComponentType<{ className?: string }> }>;
+  }> = [
+    {
+      groupTitle: 'Overview',
+      topics: [{ id: 'all', label: 'All Documentation', icon: Layers }],
+    },
+    {
+      groupTitle: 'Building & Permits',
+      topics: [
+        { id: 'buildings', label: 'Building Typologies', icon: Layers },
+        { id: 'permits', label: 'Permits & NCA Levy', icon: Scale },
+        { id: 'agencies', label: 'Statutory Agencies', icon: FileText },
+      ],
+    },
+    {
+      groupTitle: 'Materials, Plant & Safety',
+      topics: [
+        { id: 'materials', label: 'Materials & Steel', icon: Calculator },
+        { id: 'machinery', label: 'Machinery Rates', icon: Truck },
+        { id: 'safety', label: 'Site Safety (OSHA)', icon: HardHat },
+      ],
+    },
+  ];
+
+  const allTopics = topicGroups.flatMap((g) => g.topics);
+  const activeTopicLabel = allTopics.find((t) => t.id === activeField)?.label || 'All Documentation';
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#111827] w-full max-w-full overflow-x-clip">
+    <div className="min-h-screen surface-cement text-[#16181D] w-full max-w-full overflow-x-clip">
       <AtmosphericSubHero
-        kicker="FUNDI Kenya Technical & Regulatory Knowledge Base"
-        title="Sector Packs, Statutory Standards & Price Book"
-        subtitle="Kenya-specific compliance engine, NCA contract limits, statutory fee calculators, OSHA safety signage, and material rate snapshots grounded in BORAQS, EBK, NCA, NEMA, and DOSHS standards."
+        compact
+        kicker="BuildGrid Documentation"
+        title="Construction Guides, Permits & Rates"
+        subtitle="Apple-style structured reference for building specs, NCA levy calculators, material benchmarks, and site safety."
         imageSrc={APP_IMAGES.heroBlueprint}
-        imageAlt="Architectural blueprints and regulatory standards"
+        imageAlt="Architectural planning and regulatory documentation"
         metrics={[
-          { label: 'Sector Packs', value: '12 Sectors', hint: 'Bespoke to Towers' },
-          { label: 'Regulators', value: '24 Agencies', hint: 'BORAQS · EBK · NCA', accent: 'orange' },
-          { label: 'Safety', value: 'OSHA 2007', hint: 'NCA 1–8 classes', accent: 'emerald' },
+          { label: 'Topics', value: `${docCards.length} Specs`, hint: 'Interactive guides' },
+          { label: 'Agencies', value: '24 Listed', hint: 'BORAQS · EBK · NCA', accent: 'orange' },
         ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-        {/* Strict Data Quality Warning Banner */}
-        <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-start gap-3 text-xs text-amber-950">
-          <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <span className="font-bold text-sm block">FUNDI Data Quality &amp; Verification Standard</span>
-            <p className="text-amber-900/90 leading-relaxed">
-              Every regulatory requirement, rate, and fee carries a verification pedigree. Records marked <strong className="font-mono bg-amber-200/60 px-1.5 py-0.5 rounded text-[10px]">Indicative · verify</strong> are benchmark snapshots from industry surveys and <strong className="underline">cannot be used in final binding contracts or statutory filings</strong> until verified against primary Kenya Gazette notices, county fee schedules, or supplier certificates.
-            </p>
-          </div>
-        </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Apple-Style Sticky Left Sidebar Index (Desktop) */}
+          <aside className="hidden lg:block lg:col-span-3 sticky top-24 surface-card-stone rounded-2xl p-4 space-y-5">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#4A505C] absolute left-3 top-3" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter docs..."
+                className="w-full pl-8 pr-3 py-2 text-xs surface-travertine border border-black/[0.08] rounded-xl focus:outline-hidden focus:border-[#DF551E]"
+              />
+            </div>
 
-        {/* Frosted Tab Navigation */}
-        <div className="glass-panel-light rounded-2xl p-2 flex items-center gap-2 w-full max-w-full overflow-x-auto scrollbar-none text-xs font-semibold shrink-0">
-          {[
-            { id: 'sectors', label: '12 Sector Packs & Approvals', icon: Layers },
-            { id: 'nca', label: 'NCA Class Limits & 0.5% Levy', icon: Scale },
-            { id: 'materials', label: 'Price Book & Steel Calculator', icon: Calculator },
-            { id: 'machinery', label: 'Machinery & Plant Hire', icon: Truck },
-            { id: 'safety', label: 'OSHA & Bilingual Safety Signs', icon: HardHat },
-            { id: 'agencies', label: '24 Statutory Agencies & Checklists', icon: FileText },
-          ].map(tab => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`px-4 py-2.5 rounded-xl flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
-                  activeTab === tab.id
-                    ? 'bg-[#121417] text-white shadow-sm font-bold'
-                    : 'bg-white text-[#4B5563] hover:text-[#111827] border border-[#E5E7EB]'
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-[#EA580C]' : 'text-[#EA580C]'}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+            {topicGroups.map((group) => (
+              <div key={group.groupTitle} className="space-y-1">
+                <div className="text-[11px] font-semibold text-[#4A505C] px-2.5 pb-1">
+                  {group.groupTitle}
+                </div>
+                {group.topics.map((topic) => {
+                  const Icon = topic.icon;
+                  const active = activeField === topic.id;
+                  const count =
+                    topic.id === 'all'
+                      ? docCards.length
+                      : docCards.filter((d) => d.field === topic.id).length;
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => setActiveField(topic.id)}
+                      className={`w-full px-2.5 py-2 rounded-xl text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#171A1F] text-white font-semibold'
+                          : 'text-[#16181D] hover:bg-black/[0.04]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 truncate">
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#DF551E]' : 'text-[#4A505C]'}`} />
+                        <span className="truncate">{topic.label}</span>
+                      </span>
+                      <span className={`text-[11px] tabular-nums ${active ? 'text-gray-300' : 'text-[#4A505C]'}`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </aside>
 
-        {/* ------------------------------------------------------------------------- */}
-        {/* TAB 1: 12 SECTOR PACKS */}
-        {/* ------------------------------------------------------------------------- */}
-        {activeTab === 'sectors' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Sector Selector Sidebar */}
-            <div className="lg:col-span-4 space-y-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#2B4560]/70 block px-1">
-                Select Sector Blueprint
-              </span>
-              <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-2xs divide-y divide-[#2B4560]/10 max-h-[640px] overflow-y-auto">
-                {kb.sectorPacks.map(sector => (
-                  <div
-                    key={sector.id}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setSelectedSectorId(sector.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedSectorId(sector.id);
-                      }
-                    }}
-                    className={`w-full text-left p-3.5 flex items-start justify-between gap-2 transition-colors cursor-pointer select-none ${
-                      selectedSectorId === sector.id 
-                        ? 'bg-[#121417] text-white' 
-                        : 'hover:bg-[#F7F7F5]'
-                    }`}
-                  >
-                    <div>
-                      <span className={`text-xs font-bold block ${selectedSectorId === sector.id ? 'text-[#EA580C]' : 'text-[#111827]'}`}>
-                        {sector.label}
-                      </span>
-                      <span className="text-[11px] text-[#2B4560]/70 line-clamp-1">
-                        {sector.types.slice(0, 2).join(', ')}
-                      </span>
-                    </div>
-                    <IndicativeBadge record={sector} size="xs" />
-                  </div>
-                ))}
+          {/* Right Documentation Canvas */}
+          <div className="lg:col-span-9 space-y-5">
+            {/* Mobile Search + Horizontal Topic Pills */}
+            <div className="lg:hidden space-y-3">
+              <div className="relative">
+                <Search className="w-4 h-4 text-[#4A505C] absolute left-3.5 top-3" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search permits, steel, cement, safety..."
+                  className="w-full pl-10 pr-4 py-2.5 text-xs surface-card-stone rounded-xl focus:outline-hidden focus:border-[#DF551E] min-h-[42px]"
+                />
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
+                {allTopics.map((topic) => {
+                  const active = activeField === topic.id;
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => setActiveField(topic.id)}
+                      className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer min-h-[36px] ${
+                        active
+                          ? 'bg-[#171A1F] text-white'
+                          : 'surface-sage-mineral text-[#4A505C] hover:text-[#16181D]'
+                      }`}
+                    >
+                      {topic.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Sector Details Panel */}
-            <div className="lg:col-span-8 bg-white rounded-xl border border-[#2B4560]/15 shadow-xs p-6 sm:p-8 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#2B4560]/10 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 bg-[#0B1B2B] text-white font-mono text-[10px] rounded uppercase">
-                      Sector Pack
-                    </span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1B2B]">
-                      {currentSector.label}
-                    </h2>
-                  </div>
-                  <p className="text-xs text-[#2B4560]/80 mt-1">
-                    {currentSector.types.join(' · ')}
-                  </p>
+            {/* Apple-Style Breadcrumb & Section Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-black/[0.07]">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-1.5 text-xs text-[#4A505C]">
+                  <span>Documentation</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                  <span className="text-[#DF551E] font-semibold">{activeTopicLabel}</span>
                 </div>
-                <IndicativeBadge record={currentSector} size="sm" />
-              </div>
-
-              {/* Grid of Disciplines & Systems */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 bg-[#F4F1EA]/60 rounded-xl border border-[#2B4560]/10 space-y-2">
-                  <span className="text-xs font-bold text-[#0B1B2B] block flex items-center gap-1.5">
-                    <Building2 className="w-4 h-4 text-[#1F6FEB]" />
-                    Mandatory Disciplines Required
-                  </span>
-                  <ul className="text-xs text-[#2B4560] space-y-1">
-                    {(currentSector.extraProfessionals && currentSector.extraProfessionals.length > 0
-                      ? currentSector.extraProfessionals
-                      : ['Principal Architect (BORAQS)', 'Structural Engineer (EBK)', 'Quantity Surveyor (BORAQS)', 'Site Supervisor (NCA)']
-                    ).map((d: string, i: number) => (
-                      <li key={i} className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#1F6FEB]" />
-                        <span>{d}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="p-4 bg-[#F4F1EA]/60 rounded-xl border border-[#2B4560]/10 space-y-2">
-                  <span className="text-xs font-bold text-[#0B1B2B] block flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#1E9E6A]" />
-                    Special MEP & Functional Systems
-                  </span>
-                  <ul className="text-xs text-[#2B4560] space-y-1">
-                    {currentSector.specialSystems.map((s, i) => (
-                      <li key={i} className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#1E9E6A]" />
-                        <span>{s}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* Key Approvals */}
-              <div className="p-4 bg-blue-50/60 rounded-xl border border-blue-200/80 space-y-2">
-                <span className="text-xs font-bold text-[#0B1B2B] block">
-                  Key Sector Regulators & Statutory Approvals
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {currentSector.keyApprovals.map((app, i) => (
-                    <span key={i} className="px-2.5 py-1 bg-white border border-blue-200 rounded-md text-[11px] font-medium text-blue-900 shadow-2xs">
-                      {app}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Milestone Template Table */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#2B4560]/70">
-                    Standard Milestone Delivery Sequence
-                  </span>
-                  <span className="text-xs text-[#2B4560]/60">
-                    {(currentSector.milestoneTemplate || []).length} Escrow Gates
-                  </span>
-                </div>
-
-                <div className="border border-[#2B4560]/15 rounded-xl overflow-hidden divide-y divide-[#2B4560]/10 text-xs">
-                  {(currentSector.milestoneTemplate || []).map((msTitle: string, i: number) => (
-                    <div key={i} className="p-3.5 hover:bg-[#F4F1EA]/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-[#0B1B2B] text-white text-[10px] font-mono font-bold flex items-center justify-center">
-                            {i + 1}
-                          </span>
-                          <span className="font-bold text-[#0B1B2B]">{msTitle}</span>
-                        </div>
-                        <p className="text-[11px] text-[#2B4560]/80 pl-7">
-                          Verification Criteria: <span className="font-mono text-gray-800">Licensed consultant stage sign-off + geo-tagged site log</span>
-                        </p>
-                      </div>
-                      <span className="px-2 py-0.5 bg-[#F4F1EA] text-[#2B4560] font-mono text-[10px] rounded border border-[#2B4560]/15 self-start sm:self-auto ml-7 sm:ml-0">
-                        Gate {i + 1}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ------------------------------------------------------------------------- */}
-        {/* TAB 2: NCA CONTRACT VALUE LIMITS & LEVY */}
-        {/* ------------------------------------------------------------------------- */}
-        {activeTab === 'nca' && (
-          <div className="space-y-6">
-            {/* Regulatory Grounding Note */}
-            <div className="bg-white rounded-xl p-6 border border-[#2B4560]/15 shadow-xs space-y-3">
-              <div className="flex items-center gap-2">
-                <Scale className="w-5 h-5 text-[#1F6FEB]" />
-                <h2 className="font-display text-lg font-bold text-[#0B1B2B]">
-                  National Construction Authority (NCA) Class Eligibility Standard
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#16181D]">
+                  {activeTopicLabel} ({filteredDocs.length})
                 </h2>
               </div>
-              <p className="text-xs text-[#2B4560] leading-relaxed">
-                <strong className="font-semibold text-red-700">Important Compliance Rule:</strong> Contrary to common misconceptions, Kenyan construction law does <strong className="underline">not</strong> tie NCA contractor registration classes directly to building types (e.g. bungalow vs apartment). NCA eligibility is strictly defined by <strong className="font-semibold">financial contract value limits</strong> and registered works categories published under the National Construction Authority Act (Cap 449A).
+
+              <p className="text-[11px] text-[#4A505C] flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-[#DF551E] shrink-0" />
+                <span>Planning benchmarks only — confirm fees with licensed consultants.</span>
               </p>
             </div>
 
-            {/* Interactive NCA Class & Statutory Levy Calculator */}
-            <div className="bg-gradient-to-br from-[#0B1B2B] to-[#152B42] text-white rounded-2xl p-6 sm:p-8 border border-[#2B4560]/40 shadow-xl space-y-6">
-              <div className="flex items-center gap-2">
-                <Calculator className="w-5 h-5 text-[#C8A24A]" />
-                <h3 className="font-display text-base font-bold">
-                  Interactive NCA Contractor Class & 0.5% Construction Levy Calculator
-                </h3>
+            {/* Clean 2 Mobile / 2 Tablet / 3 Desktop Bento Doc Grid */}
+            {filteredDocs.length === 0 ? (
+              <div className="surface-card-stone rounded-2xl p-8 text-center space-y-3">
+                <p className="text-sm font-semibold text-[#16181D]">No documentation cards match that search.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveField('all');
+                    setSearchQuery('');
+                  }}
+                  className="px-4 py-2 bg-[#171A1F] text-white text-xs font-semibold rounded-xl cursor-pointer min-h-[40px]"
+                >
+                  Show All Documentation
+                </button>
+              </div>
+            ) : (
+              <StaggerGrid
+                key={`${activeField}-${safePage}`}
+                className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4"
+              >
+                {pagedDocs.map((doc) => (
+                  <StaggerItem key={doc.id}>
+                    <TiltCard tiltMaxAngle={3.5} scaleHover={1.015} className="h-full">
+                      <button
+                        type="button"
+                        onClick={() => setActiveDoc(doc)}
+                        className="w-full h-full text-left surface-card-stone rounded-2xl hover:border-[#DF551E]/50 p-3.5 sm:p-5 hover:shadow-md transition-all flex flex-col justify-between gap-3 group cursor-pointer"
+                      >
+                        <div className="space-y-1.5">
+                          <span className="text-[11px] font-semibold text-[#DF551E] block">
+                            {doc.categoryLabel}
+                          </span>
+                          <h3 className="font-display font-bold text-xs sm:text-sm text-[#16181D] group-hover:text-[#DF551E] transition-colors line-clamp-2 leading-snug">
+                            {doc.title}
+                          </h3>
+                          <p className="text-[11px] sm:text-xs text-[#4A505C] line-clamp-2 leading-relaxed">
+                            {doc.preview}
+                          </p>
+                        </div>
+
+                        <div className="pt-2 border-t border-black/[0.06] flex items-center justify-between text-[11px] sm:text-xs font-semibold text-[#16181D] group-hover:text-[#DF551E]">
+                          <span>Open Spec</span>
+                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                      </button>
+                    </TiltCard>
+                  </StaggerItem>
+                ))}
+              </StaggerGrid>
+            )}
+
+            <Pagination
+              currentPage={safePage}
+              totalItems={filteredDocs.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* SLIDE-OVER DOCUMENTATION & CALCULATOR DRAWER */}
+      <AnimatePresence>
+        {activeDoc && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end"
+            onClick={() => setActiveDoc(null)}
+          >
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.24 }}
+              className="surface-marble w-full max-w-2xl h-full p-5 sm:p-7 overflow-y-auto shadow-2xl space-y-5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-black/[0.07] pb-4">
+                <div>
+                  <span className="text-xs font-semibold text-[#DF551E] block">
+                    Documentation · {activeDoc.categoryLabel}
+                  </span>
+                  <h2 className="font-display font-bold text-lg sm:text-xl text-[#16181D] mt-0.5">
+                    {activeDoc.title}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveDoc(null)}
+                  aria-label="Close guide drawer"
+                  className="p-2 text-[#4A505C] hover:text-[#16181D] cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                <div className="md:col-span-5 space-y-3">
-                  <label className="text-xs font-mono text-white/80 block">
-                    Enter Total Contract Value (KES):
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-2.5 font-mono text-xs text-white/50">KES</span>
+              {activeDoc.kind === 'sector' && activeDoc.sectorData && (
+                <div className="space-y-5 text-xs">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[#4A505C]">{activeDoc.sectorData.types.join(' · ')}</span>
+                    <IndicativeBadge record={activeDoc.sectorData} size="sm" />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="p-4 rounded-2xl surface-card-stone space-y-2">
+                      <span className="font-bold text-[#16181D] block">Required Specialists</span>
+                      <ul className="space-y-1 text-[#4A505C]">
+                        {(activeDoc.sectorData.extraProfessionals?.length
+                          ? activeDoc.sectorData.extraProfessionals
+                          : [
+                              'Principal Architect (BORAQS)',
+                              'Structural Engineer (EBK)',
+                              'Quantity Surveyor (BORAQS)',
+                              'Site Supervisor (NCA)',
+                            ]
+                        ).map((d, i) => (
+                          <li key={i} className="flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#DF551E] shrink-0" />
+                            <span>{d}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="p-4 rounded-2xl surface-sage-mineral space-y-2">
+                      <span className="font-bold text-[#16181D] block">Key Approvals</span>
+                      <ul className="space-y-1 text-[#4A505C]">
+                        {activeDoc.sectorData.keyApprovals.map((app, i) => (
+                          <li key={i} className="flex items-center gap-1.5">
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
+                            <span>{app}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <span className="font-bold text-[#16181D] block">
+                      Paystack Stage Delivery Sequence
+                    </span>
+                    <div className="divide-y divide-black/[0.06] surface-card-stone rounded-2xl">
+                      {(activeDoc.sectorData.milestoneTemplate || []).map((ms, i) => (
+                        <div key={i} className="p-3.5 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#16181D]">
+                            {i + 1}. {ms}
+                          </span>
+                          <span className="text-[11px] text-[#4A505C] shrink-0">Stage {i + 1}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeDoc.kind === 'nca_calc' && (
+                <div className="space-y-5 text-xs">
+                  <div className="p-5 rounded-2xl surface-basalt-gradient text-white space-y-4">
+                    <label className="block font-semibold text-gray-300">
+                      Total Contract Value (KES)
+                    </label>
                     <input
                       type="number"
                       step={500000}
                       value={projectValueInput}
                       onChange={(e) => setProjectValueInput(Number(e.target.value) || 0)}
-                      className="w-full pl-12 pr-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white font-mono text-base font-bold focus:outline-hidden focus:border-[#C8A24A]"
+                      className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-white font-bold text-base tabular-nums min-h-[44px]"
                     />
+                    <div className="flex flex-wrap gap-2">
+                      {[3500000, 18500000, 45000000, 150000000].map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          onClick={() => setProjectValueInput(v)}
+                          className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#DF551E] text-xs font-semibold cursor-pointer tabular-nums"
+                        >
+                          KES {(v / 1000000).toFixed(1)}M
+                        </button>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                      <div className="p-3.5 rounded-xl bg-white/[0.06]">
+                        <span className="text-gray-400 block">Minimum Contractor Class</span>
+                        <strong className="text-lg text-[#DF551E] block mt-0.5">
+                          {requiredNcaClass.ncaClass}
+                        </strong>
+                        <span className="text-[11px] text-gray-300">
+                          Up to {requiredNcaClass.displayLimit}
+                        </span>
+                      </div>
+                      <div className="p-3.5 rounded-xl bg-white/[0.06]">
+                        <span className="text-gray-400 block">NCA Levy (0.5% &gt; KES 5M)</span>
+                        <strong className="text-lg text-[#4ADE80] block mt-0.5 tabular-nums">
+                          KES {ncaLevyCalc.levyKes.toLocaleString()}
+                        </strong>
+                        <span className="text-[11px] text-gray-300">
+                          {ncaLevyCalc.isApplicable ? 'Payable within 30 days' : 'Exempt under KES 5M'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    {[3500000, 18500000, 45000000, 150000000].map(val => (
-                      <button
-                        key={val}
-                        onClick={() => setProjectValueInput(val)}
-                        className="px-2 py-1 bg-white/5 hover:bg-white/10 rounded border border-white/10 text-[10px] font-mono text-white/80 transition-colors"
+
+                  <div className="divide-y divide-black/[0.06] surface-card-stone rounded-2xl overflow-hidden">
+                    {kb.ncaClassLimits.map((row) => (
+                      <div
+                        key={row.ncaClass}
+                        className={`p-3 flex items-center justify-between gap-3 ${
+                          requiredNcaClass.ncaClass === row.ncaClass ? 'bg-[#E5EFE8]' : ''
+                        }`}
                       >
-                        {(val / 1000000).toFixed(1)}M
+                        <div>
+                          <strong className="text-[#16181D]">{row.ncaClass}</strong> ·{' '}
+                          <span className="text-[#4A505C]">{row.category}</span>
+                        </div>
+                        <strong className="text-[#16181D] tabular-nums shrink-0">{row.displayLimit}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeDoc.kind === 'rebar_calc' && (
+                <div className="space-y-5 text-xs">
+                  <div className="p-5 rounded-2xl surface-basalt-gradient text-white space-y-4">
+                    <div className="grid grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-gray-300 mb-1">Diameter</label>
+                        <select
+                          value={rebarDiameter}
+                          onChange={(e) => setRebarDiameter(Number(e.target.value))}
+                          className="w-full p-2.5 rounded-xl bg-[#22262E] border border-white/15 text-white font-semibold min-h-[42px]"
+                        >
+                          {[8, 10, 12, 16, 20, 25, 32].map((d) => (
+                            <option key={d} value={d}>
+                              D{d} ({d}mm)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-gray-300 mb-1">Length (m)</label>
+                        <input
+                          type="number"
+                          value={rebarLengthM}
+                          onChange={(e) => setRebarLengthM(Number(e.target.value) || 12)}
+                          className="w-full p-2.5 rounded-xl bg-white/10 border border-white/15 text-white font-semibold min-h-[42px] tabular-nums"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-gray-300 mb-1">Bars</label>
+                        <input
+                          type="number"
+                          value={rebarQuantity}
+                          onChange={(e) => setRebarQuantity(Number(e.target.value) || 1)}
+                          className="w-full p-2.5 rounded-xl bg-white/10 border border-white/15 text-white font-semibold min-h-[42px] tabular-nums"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-3 pt-1">
+                      <div className="p-3 rounded-xl bg-white/[0.06]">
+                        <span className="text-gray-400 block">Unit Weight</span>
+                        <strong className="text-sm text-white tabular-nums">{rebarCalc.kgPerMetre} kg/m</strong>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/[0.06]">
+                        <span className="text-gray-400 block">Total Weight</span>
+                        <strong className="text-sm text-[#DF551E] tabular-nums">{totalRebarWeightKg} kg</strong>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/[0.06]">
+                        <span className="text-gray-400 block">Est. Cost</span>
+                        <strong className="text-sm text-[#4ADE80] tabular-nums">
+                          KES {estRebarPriceMinKes.toLocaleString()}–{estRebarPriceMaxKes.toLocaleString()}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-black/[0.06] surface-card-stone rounded-2xl">
+                    {kb.reinforcementSteel.retail12mBars.map((bar) => (
+                      <div key={bar.size} className="p-3 flex items-center justify-between gap-3">
+                        <div>
+                          <strong className="text-[#16181D]">{bar.size}</strong> ·{' '}
+                          <span className="text-[#4A505C]">{bar.use}</span>
+                        </div>
+                        <strong className="text-[#16181D] tabular-nums shrink-0">
+                          KES {bar.kesMin.toLocaleString()}–{bar.kesMax.toLocaleString()}
+                        </strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeDoc.kind === 'fees' && (
+                <div className="divide-y divide-black/[0.06] surface-card-stone rounded-2xl text-xs">
+                  {kb.feeSeeds.map((f) => (
+                    <div key={f.id} className="p-3.5 flex items-start justify-between gap-3">
+                      <div>
+                        <strong className="text-[#16181D] block">{f.item}</strong>
+                        <span className="text-[#4A505C]">{f.source}</span>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <strong className="text-[#DF551E] block tabular-nums">{f.indicative}</strong>
+                        <IndicativeBadge record={f} size="xs" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeDoc.kind === 'checklist' && (
+                <div className="space-y-4 text-xs">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {(['all', 'before', 'during', 'after', 'lifecycle'] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setChecklistStageFilter(st)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold capitalize cursor-pointer ${
+                          checklistStageFilter === st
+                            ? 'bg-[#171A1F] text-white'
+                            : 'surface-sage-mineral text-[#4A505C]'
+                        }`}
+                      >
+                        {st}
                       </button>
                     ))}
                   </div>
-                </div>
-
-                <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                  <div className="p-4 bg-white/10 rounded-xl border border-white/15 space-y-1">
-                    <span className="text-white/60 font-sans block text-[11px]">Minimum Required Contractor:</span>
-                    <span className="text-xl font-bold text-[#C8A24A] block">
-                      {requiredNcaClass.ncaClass}
-                    </span>
-                    <span className="text-[11px] text-white/70 block font-sans">
-                      Eligible up to {requiredNcaClass.displayLimit}
-                    </span>
-                  </div>
-
-                  <div className="p-4 bg-white/10 rounded-xl border border-white/15 space-y-1">
-                    <span className="text-white/60 font-sans block text-[11px]">NCA Statutory Levy (0.5% &gt; KES 5M):</span>
-                    <span className="text-xl font-bold text-[#1E9E6A] block">
-                      KES {ncaLevyCalc.levyKes.toLocaleString()}
-                    </span>
-                    <span className="text-[11px] text-white/70 block font-sans">
-                      {ncaLevyCalc.isApplicable ? 'Payable within 30 days of award' : 'Exempt (Value <= KES 5M)'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="text-[11px] text-white/70 bg-white/5 p-3 rounded-lg border border-white/10 flex items-start gap-2">
-                <Info className="w-4 h-4 text-[#C8A24A] shrink-0 mt-0.5" />
-                <span>
-                  <strong>Statutory Reminder:</strong> The developer must register the project and pay the 0.5% NCA levy within 30 days of contract award. An NCA compliance certificate and official site signboard are mandatory prior to groundbreaking.
-                </span>
-              </div>
-            </div>
-
-            {/* NCA 1 to 8 Limits Table */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs overflow-hidden">
-              <div className="p-4 bg-[#F4F1EA]/80 border-b border-[#2B4560]/15 flex items-center justify-between">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0B1B2B]">
-                  NCA Contractor Registration Classes & Contract Value Limits
-                </span>
-                <span className="text-xs text-[#2B4560]/70 font-mono">Source: National Construction Authority Gazette</span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#2B4560]/10 bg-gray-50/50 font-mono text-[11px] text-[#2B4560]">
-                      <th className="py-3 px-4 font-bold">Class</th>
-                      <th className="py-3 px-4 font-bold">Category</th>
-                      <th className="py-3 px-4 font-bold">Max Contract Value Limit (KES)</th>
-                      <th className="py-3 px-4 font-bold">Typical Eligible Works Scope</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2B4560]/10">
-                    {kb.ncaClassLimits.map(row => (
-                      <tr 
-                        key={row.ncaClass}
-                        className={`hover:bg-[#F4F1EA]/40 transition-colors ${
-                          requiredNcaClass.ncaClass === row.ncaClass ? 'bg-amber-500/10 font-medium' : ''
-                        }`}
-                      >
-                        <td className="py-3 px-4 font-mono font-bold text-[#0B1B2B] flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-[#1F6FEB]" />
-                          <span>{row.ncaClass}</span>
-                        </td>
-                        <td className="py-3 px-4 text-[#2B4560]">{row.category}</td>
-                        <td className="py-3 px-4 font-mono font-bold text-[#0B1B2B]">
-                          {row.displayLimit}
-                        </td>
-                        <td className="py-3 px-4 text-[#2B4560]/80">{row.notes}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ------------------------------------------------------------------------- */}
-        {/* TAB 3: MATERIALS PRICE BOOK & STEEL CALCULATOR */}
-        {/* ------------------------------------------------------------------------- */}
-        {activeTab === 'materials' && (
-          <div className="space-y-8">
-            
-            {/* Interactive BS 4449 Steel Rebar Calculator */}
-            <div className="bg-[#0B1B2B] text-white rounded-2xl p-6 sm:p-8 border border-[#2B4560]/40 shadow-xl space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Calculator className="w-5 h-5 text-[#C8A24A]" />
-                    <h2 className="font-display text-lg sm:text-xl font-bold">
-                      Interactive BS 4449 Steel Weight & Take-Off Calculator
-                    </h2>
-                  </div>
-                  <p className="text-xs text-white/70 mt-1">
-                    Grounded in the standard unit weight formula: <span className="font-mono text-[#C8A24A]">w = d² / 162 kg/m</span> (Kenya Bureau of Standards &amp; British Standard 4449 Grade 500).
-                  </p>
-                </div>
-                <div className="text-right">
-                  <span className="text-[11px] font-mono text-white/60 block">Bulk Tone Baseline:</span>
-                  <span className="text-xs font-mono font-bold text-[#1E9E6A]">
-                    KES {kb.reinforcementSteel.bulkKesPerTonne.min.toLocaleString()} – {kb.reinforcementSteel.bulkKesPerTonne.max.toLocaleString()} / Tonne
-                  </span>
-                </div>
-              </div>
-
-              {/* Calculator Inputs & Output */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                <div className="md:col-span-6 grid grid-cols-3 gap-3 text-xs">
-                  <div>
-                    <label className="text-[11px] font-mono text-white/70 block mb-1">Bar Diameter (d):</label>
-                    <select
-                      value={rebarDiameter}
-                      onChange={(e) => setRebarDiameter(Number(e.target.value))}
-                      className="w-full p-2 bg-white/10 border border-white/20 rounded-lg text-white font-mono font-bold text-xs"
-                    >
-                      {[8, 10, 12, 16, 20, 25, 32].map(d => (
-                        <option key={d} value={d} className="text-gray-900">D{d} ({d}mm)</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] font-mono text-white/70 block mb-1">Bar Length (m):</label>
-                    <input
-                      type="number"
-                      value={rebarLengthM}
-                      onChange={(e) => setRebarLengthM(Number(e.target.value) || 12)}
-                      className="w-full p-2 bg-white/10 border border-white/20 rounded-lg text-white font-mono font-bold text-xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] font-mono text-white/70 block mb-1">No. of Bars:</label>
-                    <input
-                      type="number"
-                      value={rebarQuantity}
-                      onChange={(e) => setRebarQuantity(Number(e.target.value) || 1)}
-                      className="w-full p-2 bg-white/10 border border-white/20 rounded-lg text-white font-mono font-bold text-xs"
-                    />
-                  </div>
-                </div>
-
-                <div className="md:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-mono">
-                  <div className="p-3 bg-white/10 rounded-xl border border-white/15">
-                    <span className="text-white/60 font-sans block text-[10px]">Unit Weight:</span>
-                    <span className="text-base font-bold text-white block">{rebarCalc.kgPerMetre} kg/m</span>
-                    <span className="text-[10px] text-white/60">Single bar: {(rebarCalc.kgPerMetre * rebarLengthM).toFixed(2)} kg</span>
-                  </div>
-
-                  <div className="p-3 bg-white/10 rounded-xl border border-white/15">
-                    <span className="text-white/60 font-sans block text-[10px]">Batch Weight:</span>
-                    <span className="text-base font-bold text-[#C8A24A] block">{totalRebarWeightKg} kg</span>
-                    <span className="text-[10px] text-white/60 font-sans">({totalRebarTonnes} Tonnes)</span>
-                  </div>
-
-                  <div className="p-3 bg-white/10 rounded-xl border border-white/15 col-span-2 sm:col-span-1">
-                    <span className="text-white/60 font-sans block text-[10px]">Estimated Cost:</span>
-                    <span className="text-xs font-bold text-[#1E9E6A] block">
-                      KES {estRebarPriceMinKes.toLocaleString()} - {estRebarPriceMaxKes.toLocaleString()}
-                    </span>
-                    <span className="text-[9px] text-white/60 font-sans">excl. transport</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Rebar Retail Sizes Table */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs overflow-hidden space-y-2">
-              <div className="p-4 bg-[#F4F1EA]/80 border-b border-[#2B4560]/15 flex items-center justify-between">
-                <div>
-                  <h3 className="font-display font-bold text-sm text-[#0B1B2B]">
-                    Reinforcement Steel Bar Catalog (BS 4449 Standard 12-Metre Bars)
-                  </h3>
-                  <span className="text-xs text-[#2B4560]/70">
-                    Verified mills: Devki, Apex Steel, Tononoka, Prime Steel, Jumbo
-                  </span>
-                </div>
-                <IndicativeBadge record={kb.reinforcementSteel.bulkKesPerTonne} size="sm" />
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#2B4560]/10 bg-gray-50/50 font-mono text-[11px] text-[#2B4560]">
-                      <th className="py-2.5 px-4 font-bold">Bar Size</th>
-                      <th className="py-2.5 px-4 font-bold">Structural Application</th>
-                      <th className="py-2.5 px-4 font-bold">Weight (kg/m)</th>
-                      <th className="py-2.5 px-4 font-bold text-right">Price per 12m Bar (KES)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2B4560]/10">
-                    {kb.reinforcementSteel.retail12mBars.map(bar => (
-                      <tr key={bar.size} className="hover:bg-[#F4F1EA]/40">
-                        <td className="py-2.5 px-4 font-mono font-bold text-[#0B1B2B]">{bar.size}</td>
-                        <td className="py-2.5 px-4 text-[#2B4560]">{bar.use}</td>
-                        <td className="py-2.5 px-4 font-mono text-[#0B1B2B]">{bar.kgPerMetre} kg/m</td>
-                        <td className="py-2.5 px-4 font-mono font-bold text-right text-[#0B1B2B]">
-                          KES {bar.kesMin.toLocaleString()} – {bar.kesMax.toLocaleString()}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Cement Grades & Products */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs overflow-hidden space-y-2">
-              <div className="p-4 bg-[#F4F1EA]/80 border-b border-[#2B4560]/15 flex items-center justify-between">
-                <div>
-                  <h3 className="font-display font-bold text-sm text-[#0B1B2B]">
-                    Kenya Cement Catalog: Grades 22.5, 32.5 &amp; 42.5
-                  </h3>
-                  <span className="text-xs text-[#2B4560]/70">
-                    Strict grading discipline: Grade 22.5 for masonry; Grade 32.5 for general concrete; Grade 42.5 for high-strength suspended slabs.
-                  </span>
-                </div>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#2B4560]/10 bg-gray-50/50 font-mono text-[11px] text-[#2B4560]">
-                      <th className="py-2.5 px-4 font-bold">Brand &amp; Product</th>
-                      <th className="py-2.5 px-4 font-bold">Grade</th>
-                      <th className="py-2.5 px-4 font-bold">Recommended Application</th>
-                      <th className="py-2.5 px-4 font-bold text-right">Unit Price (KES / 50kg)</th>
-                      <th className="py-2.5 px-4 font-bold text-center">Quality Pedigree</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2B4560]/10">
-                    {kb.cement.map(c => (
-                      <tr key={c.id} className="hover:bg-[#F4F1EA]/40">
-                        <td className="py-2.5 px-4 font-semibold text-[#0B1B2B]">
-                          {c.brand} {c.product}
-                        </td>
-                        <td className="py-2.5 px-4">
-                          <span className={`px-2 py-0.5 rounded font-mono font-bold text-[10px] ${
-                            c.grade === '42.5' ? 'bg-purple-100 text-purple-900' :
-                            c.grade === '32.5' ? 'bg-blue-100 text-blue-900' : 'bg-gray-100 text-gray-800'
-                          }`}>
-                            Grade {c.grade}
+                  <div className="divide-y divide-black/[0.06] surface-card-stone rounded-2xl">
+                    {filteredChecklist.map((item) => (
+                      <div key={item.id} className="p-3.5 flex items-start justify-between gap-3">
+                        <div>
+                          <strong className="text-[#16181D] block">{item.doc}</strong>
+                          <span className="text-[#4A505C]">
+                            {item.agency} · {item.appliesTo}
                           </span>
-                        </td>
-                        <td className="py-2.5 px-4 text-[#2B4560]">{c.use}</td>
-                        <td className="py-2.5 px-4 font-mono font-bold text-right text-[#0B1B2B]">
-                          KES {c.priceKesMin} – {c.priceKesMax}
-                        </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <IndicativeBadge record={c} size="xs" />
-                        </td>
-                      </tr>
+                        </div>
+                        <span
+                          className={`text-[11px] font-semibold shrink-0 ${
+                            item.blocking ? 'text-[#DF551E]' : 'text-[#4A505C]'
+                          }`}
+                        >
+                          {item.blocking ? 'Blocking' : 'Supporting'}
+                        </span>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Aggregates & Walling Stones */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs overflow-hidden space-y-2">
-              <div className="p-4 bg-[#F4F1EA]/80 border-b border-[#2B4560]/15 flex items-center justify-between">
-                <div>
-                  <h3 className="font-display font-bold text-sm text-[#0B1B2B]">
-                    Aggregates, Sand &amp; Machine-Cut Stone Rates
-                  </h3>
-                  <span className="text-xs text-[#2B4560]/70">
-                    Quarry sources: Ndarugu, Thika, Makueni, Naivasha
-                  </span>
-                </div>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#2B4560]/10 bg-gray-50/50 font-mono text-[11px] text-[#2B4560]">
-                      <th className="py-2.5 px-4 font-bold">Item Description</th>
-                      <th className="py-2.5 px-4 font-bold">Quarry / Origin</th>
-                      <th className="py-2.5 px-4 font-bold">Unit</th>
-                      <th className="py-2.5 px-4 font-bold text-right">Price Range (KES)</th>
-                      <th className="py-2.5 px-4 font-bold text-center">Quality Pedigree</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2B4560]/10">
-                    {kb.aggregatesAndWalling.map(ag => (
-                      <tr key={ag.id} className="hover:bg-[#F4F1EA]/40">
-                        <td className="py-2.5 px-4 font-semibold text-[#0B1B2B]">{ag.item}</td>
-                        <td className="py-2.5 px-4 text-[#2B4560]">{ag.origin || 'Regional Quarry'}</td>
-                        <td className="py-2.5 px-4 font-mono text-[#2B4560]">{ag.unit}</td>
-                        <td className="py-2.5 px-4 font-mono font-bold text-right text-[#0B1B2B]">
-                          KES {ag.kesMin.toLocaleString()} – {ag.kesMax.toLocaleString()}
-                        </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <IndicativeBadge record={ag} size="xs" />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-          </div>
-        )}
-
-        {/* ------------------------------------------------------------------------- */}
-        {/* TAB 4: MACHINERY & PLANT HIRE */}
-        {/* ------------------------------------------------------------------------- */}
-        {activeTab === 'machinery' && (
-          <div className="space-y-6">
-            <div className="bg-white rounded-xl p-6 border border-[#2B4560]/15 shadow-xs space-y-3">
-              <div className="flex items-center gap-2">
-                <Truck className="w-5 h-5 text-[#1F6FEB]" />
-                <h2 className="font-display text-lg font-bold text-[#0B1B2B]">
-                  Construction Plant &amp; Machinery Hire Catalog
-                </h2>
-              </div>
-              <p className="text-xs text-[#2B4560] leading-relaxed">
-                All equipment leased through the FUNDI marketplace requires a valid DOSHS statutory examination certificate (for lifting equipment, pressure vessels, and hoists) and vetted operator competence certification. Wet lease includes operator and fuel; dry lease requires fuel log verification.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#2B4560]/10 bg-gray-50/50 font-mono text-[11px] text-[#2B4560]">
-                      <th className="py-3 px-4 font-bold">Equipment &amp; Model</th>
-                      <th className="py-3 px-4 font-bold">Tier</th>
-                      <th className="py-3 px-4 font-bold">Application</th>
-                      <th className="py-3 px-4 font-bold text-right">Standard Rate (KES)</th>
-                      <th className="py-3 px-4 font-bold text-center">Data Quality</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2B4560]/10">
-                    {kb.machinery.map(mach => (
-                      <tr key={mach.id} className="hover:bg-[#F4F1EA]/40">
-                        <td className="py-3 px-4 font-semibold text-[#0B1B2B]">
-                          {mach.equipment}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 bg-gray-100 text-gray-800 rounded font-mono text-[10px]">
-                            {mach.tier}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-[#2B4560]">{mach.use}</td>
-                        <td className="py-3 px-4 font-mono font-bold text-right text-[#0B1B2B]">
-                          KES {mach.rateKes} <span className="font-sans font-normal text-[10px] text-gray-500">/ {mach.unit}</span>
-                        </td>
-                        <td className="py-3 px-4 text-center">
-                          <IndicativeBadge record={mach} size="xs" />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ------------------------------------------------------------------------- */}
-        {/* TAB 5: OSHA & BILINGUAL SAFETY SIGNAGE */}
-        {/* ------------------------------------------------------------------------- */}
-        {activeTab === 'safety' && (
-          <div className="space-y-8">
-            {/* Bilingual Site Demarcation Signage */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs p-6 space-y-4">
-              <div className="flex items-center gap-2">
-                <HardHat className="w-5 h-5 text-amber-600" />
-                <h3 className="font-display font-bold text-base text-[#0B1B2B]">
-                  Bilingual Site Demarcation &amp; Safety Signage (English / Swahili)
-                </h3>
-              </div>
-              <p className="text-xs text-[#2B4560]">
-                Mandatory bilingual notice board requirements under OSHA 2007 for construction sites in Kenya:
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {kb.safety.siteDemarcation.signage.map((sign, i) => (
-                  <div key={i} className="p-4 bg-[#FFF7ED] border border-[#EA580C]/25 rounded-xl space-y-1">
-                    <span className="font-mono font-bold text-xs text-[#121417] block">
-                      {sign.en}
-                    </span>
-                    <span className="font-sans italic text-xs text-[#9A3412] block">
-                      &ldquo;{sign.sw}&rdquo;
-                    </span>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Mandatory PPE Matrix */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs overflow-hidden space-y-2">
-              <div className="p-4 bg-[#F4F1EA]/80 border-b border-[#2B4560]/15">
-                <h3 className="font-display font-bold text-sm text-[#0B1B2B]">
-                  Mandatory PPE Matrix &amp; EN Compliance Standards
-                </h3>
-                <span className="text-xs text-[#2B4560]/70">
-                  Compliant with Directorate of Occupational Safety &amp; Health Services (DOSHS)
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#2B4560]/10 bg-gray-50/50 font-mono text-[11px] text-[#2B4560]">
-                      <th className="py-2.5 px-4 font-bold">Safety Gear / PPE</th>
-                      <th className="py-2.5 px-4 font-bold">Required Standard</th>
-                      <th className="py-2.5 px-4 font-bold">Mandatory Phase / Condition</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2B4560]/10">
-                    {kb.safety.ppeMatrix.map((ppe, i) => (
-                      <tr key={i} className="hover:bg-[#F4F1EA]/40">
-                        <td className="py-2.5 px-4 font-semibold text-[#0B1B2B]">{ppe.item}</td>
-                        <td className="py-2.5 px-4 font-mono text-[#1F6FEB] font-medium">{ppe.spec}</td>
-                        <td className="py-2.5 px-4 text-[#2B4560]">{ppe.when}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Critical Hazard Protocols */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs p-6 space-y-4">
-              <h3 className="font-display font-bold text-sm text-[#0B1B2B]">
-                Critical Hazard Protocols &amp; Control Measures
-              </h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {kb.safety.protocols.map((proto, i) => (
-                  <div key={i} className="p-4 bg-[#F4F1EA]/70 rounded-xl border border-[#2B4560]/10 space-y-2">
-                    <span className="font-bold text-xs text-[#0B1B2B] block flex items-center gap-1.5">
-                      <AlertTriangle className="w-4 h-4 text-amber-700" />
-                      {proto.hazard}
-                    </span>
-                    <ul className="text-xs text-[#2B4560] space-y-1">
-                      {proto.controls.map((c, idx) => (
-                        <li key={idx} className="flex items-start gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#1F6FEB] mt-1.5 shrink-0" />
-                          <span>{c}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Digital Safety Workflows */}
-            <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200 text-xs text-emerald-950 space-y-2">
-              <span className="font-bold block flex items-center gap-1.5 text-emerald-900">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                FUNDI Digital Safety Features
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
-                {kb.safety.digitalSafetyFeatures.map((feat, i) => (
-                  <div key={i} className="p-2.5 bg-white rounded-lg border border-emerald-200 text-[11px] font-medium text-emerald-900">
-                    {feat}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ------------------------------------------------------------------------- */}
-        {/* TAB 6: 24 STATUTORY AGENCIES & CHECKLISTS */}
-        {/* ------------------------------------------------------------------------- */}
-        {activeTab === 'agencies' && (
-          <div className="space-y-8">
-            
-            {/* Statutory Fee Schedules Benchmark */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs overflow-hidden space-y-2">
-              <div className="p-4 bg-[#F4F1EA]/80 border-b border-[#2B4560]/15 flex items-center justify-between">
-                <div>
-                  <h3 className="font-display font-bold text-sm text-[#0B1B2B]">
-                    Statutory &amp; Professional Fee Schedules (Kenya)
-                  </h3>
-                  <span className="text-xs text-[#2B4560]/70">
-                    County planning, NCA, NEMA, DOSHS, BORAQS, EBK benchmark rates
-                  </span>
                 </div>
-              </div>
+              )}
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#2B4560]/10 bg-gray-50/50 font-mono text-[11px] text-[#2B4560]">
-                      <th className="py-2.5 px-4 font-bold">Fee Description</th>
-                      <th className="py-2.5 px-4 font-bold">Regulating Agency</th>
-                      <th className="py-2.5 px-4 font-bold">Formula / Statutory Rate</th>
-                      <th className="py-2.5 px-4 font-bold">Notes &amp; Applicability</th>
-                      <th className="py-2.5 px-4 font-bold text-center">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#2B4560]/10">
-                    {kb.feeSeeds.map(f => (
-                      <tr key={f.id} className="hover:bg-[#F4F1EA]/40">
-                        <td className="py-2.5 px-4 font-semibold text-[#0B1B2B]">{f.item}</td>
-                        <td className="py-2.5 px-4 text-[#2B4560]">{f.source}</td>
-                        <td className="py-2.5 px-4 font-mono font-bold text-[#1F6FEB]">{f.indicative}</td>
-                        <td className="py-2.5 px-4 text-[#2B4560]/80 text-[11px] max-w-xs">{f.verifyAt || 'Statutory Portal'}</td>
-                        <td className="py-2.5 px-4 text-center">
-                          <IndicativeBadge record={f} size="xs" />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Lifecycle Document Checklist */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-display font-bold text-base text-[#0B1B2B]">
-                    Construction Lifecycle Document Checklist
-                  </h3>
-                  <p className="text-xs text-[#2B4560]/70">
-                    Required permits, certificates, and compliance items across project phases.
-                  </p>
-                </div>
-
-                {/* Stage Filters */}
-                <div className="flex items-center gap-1.5 overflow-x-auto">
-                  {(['all', 'before', 'during', 'after', 'lifecycle'] as const).map(stage => (
-                    <button
-                      key={stage}
-                      onClick={() => setChecklistStageFilter(stage)}
-                      className={`px-2.5 py-1 rounded text-xs font-mono uppercase transition-colors cursor-pointer ${
-                        checklistStageFilter === stage
-                          ? 'bg-[#0B1B2B] text-white font-bold'
-                          : 'bg-[#F4F1EA] text-[#2B4560] hover:bg-gray-200'
-                      }`}
-                    >
-                      {stage}
-                    </button>
+              {activeDoc.kind === 'cement' && (
+                <div className="divide-y divide-black/[0.06] surface-card-stone rounded-2xl text-xs">
+                  {kb.cement.map((c) => (
+                    <div key={c.id} className="p-3.5 flex items-center justify-between gap-3">
+                      <div>
+                        <strong className="text-[#16181D] block">
+                          {c.brand} {c.product} (Grade {c.grade})
+                        </strong>
+                        <span className="text-[#4A505C]">{c.use}</span>
+                      </div>
+                      <strong className="text-[#16181D] tabular-nums shrink-0">
+                        KES {c.priceKesMin}–{c.priceKesMax}
+                      </strong>
+                    </div>
                   ))}
                 </div>
-              </div>
+              )}
 
-              {/* Checklist Table */}
-              <div className="border border-[#2B4560]/15 rounded-xl overflow-hidden divide-y divide-[#2B4560]/10 text-xs">
-                {filteredChecklist.map((item) => (
-                  <div key={item.id} className="p-3.5 hover:bg-[#F4F1EA]/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-2">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        {item.blocking ? (
-                          <span className="px-1.5 py-0.2 bg-red-100 text-red-800 border border-red-200 rounded text-[9px] font-mono font-bold uppercase">
-                            Blocking
-                          </span>
-                        ) : (
-                          <span className="px-1.5 py-0.2 bg-gray-100 text-gray-700 rounded text-[9px] font-mono">
-                            Supporting
-                          </span>
-                        )}
-                        <span className="font-bold text-[#0B1B2B]">{item.doc}</span>
+              {activeDoc.kind === 'aggregates' && (
+                <div className="divide-y divide-black/[0.06] surface-card-stone rounded-2xl text-xs">
+                  {kb.aggregatesAndWalling.map((ag) => (
+                    <div key={ag.id} className="p-3.5 flex items-center justify-between gap-3">
+                      <div>
+                        <strong className="text-[#16181D] block">{ag.item}</strong>
+                        <span className="text-[#4A505C]">
+                          {ag.origin || 'Regional Quarry'} · {ag.unit}
+                        </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#2B4560]/80">
-                        <span>Agency: <strong>{item.agency}</strong></span>
-                        <span>·</span>
-                        <span>Applies: {item.appliesTo}</span>
-                        {item.note && (
-                          <>
-                            <span>·</span>
-                            <span className="italic text-amber-900">{item.note}</span>
-                          </>
-                        )}
+                      <strong className="text-[#16181D] tabular-nums shrink-0">
+                        KES {ag.kesMin.toLocaleString()}–{ag.kesMax.toLocaleString()}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeDoc.kind === 'machinery_rates' && (
+                <div className="divide-y divide-black/[0.06] surface-card-stone rounded-2xl text-xs">
+                  {kb.machinery.map((m) => (
+                    <div key={m.id} className="p-3.5 flex items-center justify-between gap-3">
+                      <div>
+                        <strong className="text-[#16181D] block">{m.equipment}</strong>
+                        <span className="text-[#4A505C]">
+                          {m.tier} · {m.use}
+                        </span>
                       </div>
+                      <strong className="text-[#DF551E] tabular-nums shrink-0">
+                        KES {m.rateKes} / {m.unit}
+                      </strong>
                     </div>
+                  ))}
+                </div>
+              )}
 
-                    <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
-                      <span className="px-2 py-0.5 bg-[#F4F1EA] text-[#2B4560] font-mono text-[10px] rounded uppercase">
-                        {item.stage}
-                      </span>
-                      <IndicativeBadge record={item} size="xs" />
+              {activeDoc.kind === 'safety_signs' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {kb.safety.siteDemarcation.signage.map((sign, i) => (
+                    <div key={i} className="p-4 rounded-2xl surface-card-stone space-y-1">
+                      <strong className="text-[#16181D] block">{sign.en}</strong>
+                      <span className="text-[#DF551E] italic block">&ldquo;{sign.sw}&rdquo;</span>
                     </div>
+                  ))}
+                </div>
+              )}
+
+              {activeDoc.kind === 'safety_ppe' && (
+                <div className="space-y-4 text-xs">
+                  <div className="divide-y divide-black/[0.06] surface-card-stone rounded-2xl">
+                    {kb.safety.ppeMatrix.map((ppe, i) => (
+                      <div key={i} className="p-3.5 flex items-start justify-between gap-3">
+                        <div>
+                          <strong className="text-[#16181D] block">{ppe.item}</strong>
+                          <span className="text-[#4A505C]">{ppe.when}</span>
+                        </div>
+                        <span className="text-[#DF551E] font-semibold shrink-0">{ppe.spec}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 24 Statutory Agencies Directory */}
-            <div className="bg-white rounded-xl border border-[#2B4560]/15 shadow-xs p-6 space-y-4">
-              <h3 className="font-display font-bold text-base text-[#0B1B2B]">
-                Directory of 24 Statutory Agencies in Kenyan Construction
-              </h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {kb.agencies.map(agency => (
-                  <div key={agency.id} className="p-3.5 bg-[#F4F1EA]/60 rounded-xl border border-[#2B4560]/10 space-y-2">
-                    <div className="flex items-start justify-between gap-1">
-                      <span className="font-bold text-xs text-[#0B1B2B] block">
-                        {agency.name}
-                      </span>
-                      <span className="px-1.5 py-0.2 bg-[#0B1B2B] text-white rounded text-[9px] font-mono uppercase">
-                        {agency.stage}
-                      </span>
-                    </div>
-                    <ul className="text-[11px] text-[#2B4560] space-y-0.5">
-                      {agency.issues.map((issue, idx) => (
-                        <li key={idx} className="flex items-start gap-1">
-                          <span className="text-[#1F6FEB] font-bold">›</span>
-                          <span>{issue}</span>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {kb.safety.protocols.map((proto, i) => (
+                      <div key={i} className="p-4 rounded-2xl surface-card-stone space-y-1.5">
+                        <strong className="text-[#16181D] block">{proto.hazard}</strong>
+                        <ul className="space-y-1 text-[#4A505C]">
+                          {proto.controls.map((c, idx) => (
+                            <li key={idx}>• {c}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
+              )}
 
-          </div>
+              {activeDoc.kind === 'agencies_dir' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {kb.agencies.map((agency) => (
+                    <div key={agency.id} className="p-4 rounded-2xl surface-card-stone space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <strong className="text-[#16181D]">{agency.name}</strong>
+                        <span className="text-[11px] font-semibold text-[#DF551E] capitalize shrink-0">
+                          {agency.stage}
+                        </span>
+                      </div>
+                      <ul className="space-y-0.5 text-[#4A505C]">
+                        {agency.issues.map((issue, idx) => (
+                          <li key={idx}>• {issue}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
         )}
-
-      </div>
+      </AnimatePresence>
     </div>
   );
 };

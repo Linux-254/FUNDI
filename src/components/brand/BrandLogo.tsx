@@ -1,16 +1,13 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- *
- * FUNDI BRAND LOGO
- * Architectural Keystone F Mark in Deep Charcoal & Construction Safety Orange.
  */
 
 import React from 'react';
 
-export type FundiProduct =
+export type BrandProduct =
   | 'build'
-  | 'vault'
+  | 'pay'
   | 'market'
   | 'site'
   | 'homes'
@@ -20,7 +17,7 @@ export type FundiProduct =
 
 interface BrandLogoProps {
   variant?: 'full' | 'mark' | 'stamp' | 'compact' | 'homes';
-  product?: FundiProduct;
+  product?: BrandProduct;
   theme?: 'dark' | 'light';
   className?: string;
   subtext?: string;
@@ -37,39 +34,34 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const textColor = isDark ? 'text-white' : 'text-[#111827]';
   const mutedColor = isDark ? 'text-[#9CA3AF]' : 'text-[#6B7280]';
 
-  const KeystoneMark = (
+  const GridMark = (
     <div className="relative shrink-0 flex items-center justify-center">
       <svg
         viewBox="0 0 40 40"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="w-8 h-8 sm:w-9 sm:h-9 transition-transform group-hover:scale-105 duration-200"
-        aria-label="FUNDI Mark"
+        aria-label="BuildGrid Logo"
       >
         <rect
           x="2"
           y="2"
           width="36"
           height="36"
-          rx="8"
+          rx="9"
           className={isDark ? 'fill-[#EA580C]' : 'fill-[#121417]'}
         />
-        <path
-          d="M13 11V29"
-          stroke="#FFFFFF"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M13 12.5H27.5L25 17.5H13"
+        <rect x="9" y="9" width="9.5" height="9.5" rx="2" fill="#FFFFFF" />
+        <rect
+          x="21.5"
+          y="9"
+          width="9.5"
+          height="9.5"
+          rx="2"
           fill={isDark ? '#121417' : '#EA580C'}
         />
-        <path
-          d="M13 21.5H23"
-          stroke="#FFFFFF"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
+        <rect x="9" y="21.5" width="9.5" height="9.5" rx="2" fill="#FFFFFF" opacity="0.85" />
+        <rect x="21.5" y="21.5" width="9.5" height="9.5" rx="2" fill="#FFFFFF" />
       </svg>
     </div>
   );
@@ -81,19 +73,19 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="w-8 h-8 sm:w-9 sm:h-9 transition-transform group-hover:scale-105 duration-200"
-        aria-label="FUNDI Homes Mark"
+        aria-label="BuildGrid Homes Logo"
       >
         <rect
           x="2"
           y="2"
           width="36"
           height="36"
-          rx="8"
+          rx="9"
           className={isDark ? 'fill-[#EA580C]' : 'fill-[#121417]'}
         />
         <path
           d="M10 20L20 11L30 20"
-          stroke="#EA580C"
+          stroke={isDark ? '#FFFFFF' : '#EA580C'}
           strokeWidth="2.8"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -112,7 +104,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   if (variant === 'mark') {
     return (
       <div className={`inline-flex items-center ${className}`}>
-        {product === 'homes' ? HomesMark : KeystoneMark}
+        {product === 'homes' ? HomesMark : GridMark}
       </div>
     );
   }
@@ -123,14 +115,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         className={`inline-flex items-center gap-3 px-3.5 py-2.5 rounded-lg border border-white/15 bg-[#1A1D23] text-white text-xs ${className}`}
       >
         <div className="w-8 h-8 rounded-md bg-[#EA580C] text-white font-display font-bold flex items-center justify-center shrink-0">
-          F
+          BG
         </div>
         <div>
           <div className="font-semibold text-white">
-            Verified Kenyan Construction Platform
+            BuildGrid Construction &amp; Property Platform
           </div>
           <div className="text-[11px] text-[#9CA3AF]">
-            Registered Pros · Direct Milestones · Transparent Procurement
+            Verified Pros · Paystack Milestones · Global Scale
           </div>
         </div>
       </div>
@@ -140,9 +132,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   if (variant === 'compact') {
     return (
       <div className={`inline-flex items-center gap-2 ${className}`}>
-        {KeystoneMark}
+        {GridMark}
         <span className={`font-display font-extrabold text-base tracking-tight ${textColor}`}>
-          FUNDI
+          BUILDGRID
           {product && (
             <span className="text-[#EA580C] ml-1 uppercase text-xs font-mono">
               {product}
@@ -159,19 +151,19 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         {HomesMark}
         <div className="flex flex-col">
           <span className={`font-display font-extrabold text-lg tracking-tight ${textColor}`}>
-            FUNDI <span className="text-[#EA580C]">HOMES</span>
+            BUILDGRID <span className="text-[#EA580C]">HOMES</span>
           </span>
           <span className={`text-[10px] font-medium tracking-wide uppercase -mt-0.5 ${mutedColor}`}>
-            {subtext || 'Verified Rentals · Pre-Booking · Move-In Checks'}
+            {subtext || 'Buy · Rent · Short Let · Verified Listings'}
           </span>
         </div>
       </div>
     );
   }
 
-  const productLabels: Record<FundiProduct, string> = {
-    build: 'BUILD',
-    vault: 'VAULT',
+  const productLabels: Record<BrandProduct, string> = {
+    build: 'PLAN',
+    pay: 'PAY',
     market: 'MARKET',
     site: 'SITE',
     homes: 'HOMES',
@@ -182,10 +174,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   return (
     <div className={`inline-flex items-center gap-2.5 group ${className}`}>
-      {KeystoneMark}
+      {GridMark}
       <div className="flex flex-col">
         <span className={`font-display font-extrabold text-lg sm:text-xl tracking-tight leading-none ${textColor}`}>
-          FUNDI
+          BUILDGRID
           {product ? (
             <span className="text-[#EA580C] ml-1 text-sm font-bold">
               {productLabels[product]}
@@ -202,7 +194,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           ) : null
         ) : (
           <span className={`text-[10px] font-medium tracking-wide mt-0.5 hidden sm:block ${mutedColor}`}>
-            Construction & Building Platform
+            Plan · Hire · Source · Homes
           </span>
         )}
       </div>

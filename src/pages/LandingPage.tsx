@@ -3,664 +3,697 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * LANDING PAGE
- * Production-grade construction platform entry with atmospheric architectural hero,
- * horizontally scrollable glassmorphic building typologies gallery,
- * staggered Framer Motion animations, and 3D hover-tilt data dashboard cards.
+ * Compact mobile-first entry with travertine, marble & basalt material textures,
+ * Rule-of-Thirds focal layout, varied scroll motion (DepthReveal, HorizontalDrift, StaggerGrid),
+ * strict 4/3/2 paginated Bento showcase (max 3 data points per card), InstantEstimator with RatioWheel,
+ * and Appflow/Payflow/Security summary.
  */
 
-import React, { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import {
-  Building2,
   ArrowRight,
-  Users,
-  Truck,
-  Package,
-  Star,
-  CheckCircle2,
-  ShieldCheck,
+  ArrowUpRight,
   Calculator,
-  Activity,
-  Radio,
-  FileCheck,
-  Thermometer,
-  Droplets,
-  DollarSign,
-  Layers,
+  CheckCircle2,
+  CreditCard,
+  Home,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  X,
 } from 'lucide-react';
 import { InstantEstimator } from '../components/estimator/InstantEstimator';
-import { BuildingTypeGallery } from '../components/building/BuildingTypeGallery';
-import { SEED_MARKETPLACE_ENTITIES, SEED_PROJECTS } from '../data/seedData';
+import { CONSTRUCTION_CATEGORIES, ConstructionCategory } from '../components/building/BuildingTypeGallery';
+import { Pagination } from '../components/common/Pagination';
+import { SEED_MARKETPLACE_ENTITIES, SEED_HOMES } from '../data/seedData';
 import { api } from '../lib/api';
 import { APP_IMAGES } from '../lib/images';
-import { UserRole, BuildingType } from '../types';
-import { RevealSection, StaggerGrid, StaggerItem, TiltCard } from '../components/motion/ScrollPrimitives';
+import { BuildingType, FundiHomeUnit, MarketplaceEntity, UserRole } from '../types';
+import {
+  DepthReveal,
+  HorizontalDrift,
+  StaggerGrid,
+  StaggerItem,
+} from '../components/motion/ScrollPrimitives';
 
 interface LandingPageProps {
   currency: 'KES' | 'USD';
   onSelectRole: (role: UserRole) => void;
 }
 
+type ShowcaseTab = 'buildings' | 'pros' | 'homes';
+
+type DrawerItem =
+  | { kind: 'building'; data: ConstructionCategory }
+  | { kind: 'pro'; data: MarketplaceEntity; photo: string }
+  | { kind: 'home'; data: FundiHomeUnit; photo: string };
+
 const ARCH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export const LandingPage: React.FC<LandingPageProps> = ({ currency, onSelectRole }) => {
-  const navigate = useNavigate();
   const heroRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
+
   const [selectedTypology, setSelectedTypology] = useState<BuildingType>('Mansion or villa');
+  const [showcaseTab, setShowcaseTab] = useState<ShowcaseTab>('buildings');
+  const [page, setPage] = useState(1);
+  const [drawerItem, setDrawerItem] = useState<DrawerItem | null>(null);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const heroBgY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
-  const heroBgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
+  const heroBgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
 
-  const handleDoorClick = (role: UserRole, targetPath: string) => {
-    onSelectRole(role);
-    navigate(targetPath);
+  const proList = useMemo(
+    () => SEED_MARKETPLACE_ENTITIES.filter((e) => e.category !== 'material' && e.category !== 'machinery'),
+    []
+  );
+
+  const homeList = useMemo(() => SEED_HOMES, []);
+
+  const PAGE_SIZE = 4;
+
+  const activeItems = useMemo(() => {
+    if (showcaseTab === 'buildings') return CONSTRUCTION_CATEGORIES;
+    if (showcaseTab === 'pros') return proList;
+    return homeList;
+  }, [showcaseTab, proList, homeList]);
+
+  const totalPages = Math.max(1, Math.ceil(activeItems.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedBuildings = CONSTRUCTION_CATEGORIES.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pagedPros = proList.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pagedHomes = homeList.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const handleSwitchTab = (tab: ShowcaseTab) => {
+    setShowcaseTab(tab);
+    setPage(1);
+  };
+
+  const fallbackProPhotos = [
+    APP_IMAGES.heroBlueprint,
+    APP_IMAGES.proContractorPortrait,
+    APP_IMAGES.heroSkillsCraft,
+    APP_IMAGES.siteInspectionFoundation,
+  ];
+  const fallbackHomePhotos = [
+    APP_IMAGES.heroHomesTwilight,
+    APP_IMAGES.projectKarenVilla,
+    APP_IMAGES.projectKilimaniApartments,
+    APP_IMAGES.projectModernApartments,
+  ];
+
+  const handleLoadTypologyInEstimator = (cat: ConstructionCategory) => {
+    setSelectedTypology(cat.buildingTypeId);
+    setDrawerItem(null);
+    const el = document.getElementById('cost-estimator');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <div className="w-full max-w-full overflow-x-clip bg-gradient-fade-subtle">
-      {/* 1. ATMOSPHERIC ARCHITECTURAL HERO */}
-      <section ref={heroRef} className="relative bg-[#121417] text-white overflow-hidden">
+    <div className="w-full max-w-full overflow-x-clip surface-cement text-[#16181D]">
+      {/* 1. COMPACT RULE-OF-THIRDS BASALT HERO */}
+      <section ref={heroRef} className="relative surface-basalt-gradient text-white overflow-hidden">
         <motion.div
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none"
-          style={shouldReduceMotion ? undefined : { y: heroBgY, scale: heroBgScale }}
+          style={shouldReduceMotion ? undefined : { y: heroBgY }}
         >
           <img
             src={APP_IMAGES.heroCranes}
-            alt="Active multi-storey construction site with tower cranes at sunset"
-            className="w-full h-full object-cover object-center opacity-55"
+            alt="Multi-storey construction site with tower cranes at dusk"
+            className="w-full h-full object-cover object-center opacity-40"
           />
         </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#121417] via-[#121417]/88 to-[#121417]/40 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#121417] via-transparent to-[#121417]/45 pointer-events-none" />
-        <div className="absolute inset-0 bg-arch-grid opacity-55 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#16191E] via-[#16191E]/86 to-[#16191E]/38 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#16191E] via-transparent to-transparent pointer-events-none" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+        <div className="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 lg:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: ARCH_EASE }}
-              className="max-w-2xl space-y-6"
+              transition={{ duration: 0.44, ease: ARCH_EASE }}
+              className="lg:col-span-8 space-y-3.5"
             >
-              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#EA580C] font-semibold">
-                <span>Construction Platform · Kenya</span>
-              </div>
+              <span className="text-xs font-semibold text-[#DF551E] block">
+                BuildGrid · Launching in Kenya, Built for Global Construction
+              </span>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.07] text-white">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-[48px] font-extrabold tracking-tight leading-[1.06] text-white">
                 Plan your build.
                 <br />
                 Hire verified pros.
                 <br />
-                <span className="text-[#EA580C]">Source direct.</span>
+                <span className="text-[#DF551E]">Track &amp; buy homes.</span>
               </h1>
 
-              <p className="text-sm sm:text-base text-[#D1D5DB] leading-relaxed max-w-xl">
-                Scope single-storey homes or multi-floor apartment blocks room by room, hire vetted architects, contractors, and fundis, and order cement, steel, and heavy machinery directly to your site.
+              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed max-w-xl">
+                Estimate construction costs with AI, hire verified artisans with masked contacts, rent machinery, order materials, and browse homes via Paystack.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
                 <Link
                   to="/app/projects/new"
-                  className="px-6 py-3.5 bg-[#EA580C] hover:bg-[#C2410C] text-white font-semibold text-sm rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#EA580C]/20 cursor-pointer"
+                  onClick={() => onSelectRole('owner')}
+                  className="px-5 py-3 bg-[#DF551E] hover:bg-[#C24515] text-white font-semibold text-xs sm:text-sm rounded-xl transition-colors flex items-center justify-center gap-2 min-h-[44px]"
                 >
                   <span>Start a Project Scope</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
-                <Link
-                  to="/marketplace?tab=freelancers"
-                  className="px-6 py-3.5 glass-panel-dark hover:bg-white/15 text-white font-semibold text-sm rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                <a
+                  href="#cost-estimator"
+                  className="px-5 py-3 bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-white font-semibold text-xs sm:text-sm rounded-xl transition-colors flex items-center justify-center gap-2 min-h-[44px]"
                 >
-                  <span>Browse Talent &amp; Supply</span>
-                </Link>
+                  <Calculator className="w-4 h-4 text-[#E5EFE8]" />
+                  <span>Estimate Build Cost</span>
+                </a>
               </div>
             </motion.div>
 
-            {/* Hero Frosted Glass Summary Stack with 3D Hover Tilt */}
+            {/* Symmetric 2x2 Quick Access Panel (4/12 Rule-of-Thirds Weight) */}
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12, ease: ARCH_EASE }}
-              className="hidden lg:grid grid-cols-1 gap-3 w-[330px] shrink-0"
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.06, ease: ARCH_EASE }}
+              className="lg:col-span-4 grid grid-cols-2 gap-2.5 text-xs"
             >
-              <TiltCard tiltMaxAngle={5} scaleHover={1.02}>
-                <Link
-                  to="/app/projects/new"
-                  className="glass-panel-dark rounded-xl p-4 hover:border-[#EA580C]/60 transition-colors group block"
-                >
-                  <div className="flex items-center justify-between text-xs font-mono text-[#EA580C]">
-                    <span>01 · SCOPE &amp; BOQ</span>
-                    <Calculator className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                  <div className="font-display font-bold text-sm text-white mt-1.5">
-                    Multi-Storey Unit &amp; Room Modeler
-                  </div>
-                  <div className="text-[11px] text-gray-300 mt-1">
-                    1–60+ storeys · Per-floor house mixes &amp; m² costing
-                  </div>
-                </Link>
-              </TiltCard>
-
-              <TiltCard tiltMaxAngle={5} scaleHover={1.02}>
-                <Link
-                  to="/marketplace?tab=materials"
-                  className="glass-panel-dark rounded-xl p-4 hover:border-white/30 transition-colors group block"
-                >
-                  <div className="flex items-center justify-between text-xs font-mono text-[#4ADE80]">
-                    <span>02 · DIRECT SUPPLY</span>
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div className="font-display font-bold text-sm text-white mt-1.5">
-                    Vetted Contractors &amp; Plant Hire
-                  </div>
-                  <div className="text-[11px] text-gray-300 mt-1">
-                    NCA / BORAQS / EBK checks · Direct M-Pesa &amp; RTGS
-                  </div>
-                </Link>
-              </TiltCard>
+              <Link
+                to="/marketplace?tab=freelancers"
+                className="p-3 rounded-2xl glass-panel-dark hover:border-[#DF551E]/50 transition-colors flex flex-col justify-between min-h-[72px]"
+              >
+                <Users className="w-4 h-4 text-[#DF551E]" />
+                <span className="font-semibold text-white mt-2">Verified Pros</span>
+              </Link>
+              <Link
+                to="/marketplace?tab=materials"
+                className="p-3 rounded-2xl glass-panel-dark hover:border-[#DF551E]/50 transition-colors flex flex-col justify-between min-h-[72px]"
+              >
+                <Sparkles className="w-4 h-4 text-[#E5EFE8]" />
+                <span className="font-semibold text-white mt-2">Supply &amp; Plant</span>
+              </Link>
+              <Link
+                to="/homes"
+                className="p-3 rounded-2xl glass-panel-dark hover:border-[#DF551E]/50 transition-colors flex flex-col justify-between min-h-[72px]"
+              >
+                <Home className="w-4 h-4 text-[#DF551E]" />
+                <span className="font-semibold text-white mt-2">Homes Market</span>
+              </Link>
+              <Link
+                to="/dashboard"
+                className="p-3 rounded-2xl glass-panel-dark hover:border-[#DF551E]/50 transition-colors flex flex-col justify-between min-h-[72px]"
+              >
+                <CreditCard className="w-4 h-4 text-[#4ADE80]" />
+                <span className="font-semibold text-white mt-2">Site Dashboards</span>
+              </Link>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* 2. ORANGE BENCHMARK STRIP */}
-      <section className="bg-[#EA580C] text-white border-y border-[#C2410C]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
-          <StaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            <StaggerItem>
-              <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums">1–50+ Floors</div>
-              <div className="text-xs text-white/90 mt-0.5">Custom per-floor unit &amp; room sizing</div>
-            </StaggerItem>
-            <StaggerItem>
-              <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums">Stage Tranches</div>
-              <div className="text-xs text-white/90 mt-0.5">Direct M-Pesa &amp; bank milestone schedules</div>
-            </StaggerItem>
-            <StaggerItem>
-              <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums">Fiverr-Style Pros</div>
-              <div className="text-xs text-white/90 mt-0.5">Transparent packages &amp; verified profiles</div>
-            </StaggerItem>
-            <StaggerItem>
-              <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums">Direct Depot</div>
-              <div className="text-xs text-white/90 mt-0.5">E-commerce materials &amp; plant hire</div>
-            </StaggerItem>
-          </StaggerGrid>
-        </div>
-      </section>
-
-      {/* 3. HORIZONTALLY SCROLLABLE GLASSMORPHIC BUILDING TYPE GALLERY */}
-      <BuildingTypeGallery
-        currency={currency}
-        onSelectCategory={(cat) => setSelectedTypology(cat.buildingTypeId)}
-      />
-
-      {/* 4. DATA DASHBOARD CARDS WITH STAGGERED FRAMER MOTION & HOVER-TILT */}
-      <section className="relative py-16 bg-[#121417] text-white overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-arch-grid opacity-35 pointer-events-none" />
-        <div className="absolute top-1/2 left-0 w-96 h-96 bg-[#EA580C]/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <RevealSection className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#EA580C] font-semibold">
-                <Activity className="w-4 h-4 text-[#EA580C]" />
-                <span>Live Site Telemetry &amp; Operations Dashboard</span>
-              </div>
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white mt-1">
-                Real-time construction intelligence &amp; site data
+      {/* 2. TRAVERTINE SHOWCASE: COMPACT MOBILE HORIZONTAL SLIDESHOW + 4/3/2 GRID */}
+      <section className="surface-travertine py-5 sm:py-9 border-b border-[#16181D]/[0.06]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-2.5">
+            <HorizontalDrift direction="left">
+              <span className="text-xs font-semibold text-[#DF551E]">
+                Explore BuildGrid
+              </span>
+              <h2 className="font-display text-lg sm:text-2xl font-bold text-[#16181D] mt-0.5">
+                Buildings, Verified Pros &amp; Homes
               </h2>
-              <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1 max-w-2xl leading-relaxed">
-                Track active milestone tranches, concrete curing telemetry, biometric site muster rolls, and statutory certifications in Karen, Kilimani, and across Kenya.
-              </p>
-            </div>
-            <Link
-              to="/dashboard"
-              className="px-4 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap w-fit flex items-center gap-1.5 cursor-pointer shadow-lg shadow-[#EA580C]/20"
-            >
-              <span>Open Role Dashboards</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </RevealSection>
+            </HorizontalDrift>
 
-          {/* Staggered Grid of 4 Interactive Data Dashboard Cards with Hover Tilt */}
-          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {/* Card 1: Active Build 1 (Karen Luxury Residence) */}
-            <StaggerItem>
-              <TiltCard tiltMaxAngle={7} scaleHover={1.02} className="h-full">
-                <Link
-                  to="/app/projects/proj-karen-villa"
-                  className="group rounded-2xl overflow-hidden glass-panel-dark border border-white/15 hover:border-[#EA580C]/80 transition-all flex flex-col justify-between h-full p-5 block"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-[#EA580C] font-semibold">SITE ACTIVE · KAREN</span>
-                      <span className="text-[#4ADE80] font-bold">68% VERIFIED</span>
-                    </div>
+            {/* Compact Segmented Pill Switch */}
+            <HorizontalDrift direction="right" className="flex items-center justify-between sm:justify-end gap-2.5 flex-wrap">
+              <div className="inline-flex items-center gap-1 surface-sage-mineral p-1 rounded-full">
+                {[
+                  { id: 'buildings' as const, label: 'Buildings' },
+                  { id: 'pros' as const, label: 'Verified Pros' },
+                  { id: 'homes' as const, label: 'Homes' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => handleSwitchTab(t.id)}
+                    className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[34px] ${
+                      showcaseTab === t.id
+                        ? 'bg-[#171A1F] text-white'
+                        : 'text-[#4A505C] hover:text-[#16181D]'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
 
-                    <div>
-                      <h3 className="font-display font-bold text-base text-white group-hover:text-[#EA580C] transition-colors line-clamp-1">
-                        Karen Villa (LR 330/512)
-                      </h3>
-                      <p className="text-xs text-gray-300 mt-0.5">2 Storeys · 480 m² · RC Columns</p>
-                    </div>
-
-                    {/* Progress Bar */}
-                    <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-[#EA580C] to-[#16A34A] rounded-full w-[68%]" />
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5 text-xs font-mono">
-                      <div className="flex justify-between text-gray-300">
-                        <span>Baseline:</span>
-                        <strong className="text-white">{api.formatMoney(4850000000, currency)}</strong>
-                      </div>
-                      <div className="flex justify-between text-gray-300">
-                        <span>Disbursed:</span>
-                        <strong className="text-[#4ADE80]">{api.formatMoney(3298000000, currency)}</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 mt-4 border-t border-white/10 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 text-gray-400 font-mono text-[11px]">
-                      <Thermometer className="w-3.5 h-3.5 text-[#EA580C]" />
-                      <span>34.2°C Hydration</span>
-                    </div>
-                    <span className="text-[#EA580C] font-semibold group-hover:translate-x-0.5 transition-transform">
-                      Inspect →
-                    </span>
-                  </div>
-                </Link>
-              </TiltCard>
-            </StaggerItem>
-
-            {/* Card 2: Active Build 2 (Kilimani Heights Apartments) */}
-            <StaggerItem>
-              <TiltCard tiltMaxAngle={7} scaleHover={1.02} className="h-full">
-                <Link
-                  to="/app/projects/proj-karen-villa"
-                  className="group rounded-2xl overflow-hidden glass-panel-dark border border-white/15 hover:border-[#EA580C]/80 transition-all flex flex-col justify-between h-full p-5 block"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-[#00E5FF] font-semibold">TOWER SLAB · KILIMANI</span>
-                      <span className="text-[#EA580C] font-bold">34% VERIFIED</span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-display font-bold text-base text-white group-hover:text-[#EA580C] transition-colors line-clamp-1">
-                        Kilimani Heights (LR 209/118)
-                      </h3>
-                      <p className="text-xs text-gray-300 mt-0.5">8 Storeys · 1,840 m² · Level 4</p>
-                    </div>
-
-                    {/* Progress Bar */}
-                    <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-[#00E5FF] to-[#EA580C] rounded-full w-[34%]" />
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5 text-xs font-mono">
-                      <div className="flex justify-between text-gray-300">
-                        <span>Baseline:</span>
-                        <strong className="text-white">{api.formatMoney(11200000000, currency)}</strong>
-                      </div>
-                      <div className="flex justify-between text-gray-300">
-                        <span>Disbursed:</span>
-                        <strong className="text-[#00E5FF]">{api.formatMoney(3808000000, currency)}</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 mt-4 border-t border-white/10 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 text-gray-400 font-mono text-[11px]">
-                      <Users className="w-3.5 h-3.5 text-[#00E5FF]" />
-                      <span>28 Crew On Site</span>
-                    </div>
-                    <span className="text-[#EA580C] font-semibold group-hover:translate-x-0.5 transition-transform">
-                      Inspect →
-                    </span>
-                  </div>
-                </Link>
-              </TiltCard>
-            </StaggerItem>
-
-            {/* Card 3: Direct Stage Milestone Payout Rail */}
-            <StaggerItem>
-              <TiltCard tiltMaxAngle={7} scaleHover={1.02} className="h-full">
-                <div className="group rounded-2xl overflow-hidden glass-panel-dark border border-white/15 hover:border-[#EA580C]/80 transition-all flex flex-col justify-between h-full p-5">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-[#4ADE80] font-semibold">STAGE PAYMENT TRANCHE</span>
-                      <span className="px-2 py-0.5 rounded bg-[#16A34A]/20 text-[#4ADE80] font-bold">READY</span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-display font-bold text-base text-white line-clamp-1">
-                        Direct Milestone Payout Rail
-                      </h3>
-                      <p className="text-xs text-gray-300 mt-0.5">Ground Floor Columns &amp; Plinth Beam</p>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-1.5 text-xs font-mono">
-                      <div className="text-xs text-gray-400">Tranche Valuation:</div>
-                      <div className="font-display font-bold text-xl text-white">
-                        {api.formatMoney(320000000, currency)}
-                      </div>
-                      <div className="text-[10px] text-gray-400 pt-1 border-t border-white/10 flex justify-between">
-                        <span>Contractor 85%</span>
-                        <span>Fundi Pool 10%</span>
-                        <span>Retention 5%</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 mt-4 border-t border-white/10 flex items-center justify-between text-xs">
-                    <span className="text-[11px] font-mono text-gray-400">Direct M-Pesa / RTGS</span>
-                    <Link
-                      to="/trust"
-                      className="text-[#EA580C] font-semibold hover:underline flex items-center gap-1"
-                    >
-                      <span>Security Details</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                </div>
-              </TiltCard>
-            </StaggerItem>
-
-            {/* Card 4: Statutory Compliance & Quality Radar */}
-            <StaggerItem>
-              <TiltCard tiltMaxAngle={7} scaleHover={1.02} className="h-full">
-                <div className="group rounded-2xl overflow-hidden glass-panel-dark border border-white/15 hover:border-[#EA580C]/80 transition-all flex flex-col justify-between h-full p-5">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-[#EA580C] font-semibold">STATUTORY RADAR</span>
-                      <span className="text-[#4ADE80] font-bold">100% COMPLIANT</span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-display font-bold text-base text-white line-clamp-1">
-                        Permits &amp; QA Compliance
-                      </h3>
-                      <p className="text-xs text-gray-300 mt-0.5">Independent Verifier Sign-off</p>
-                    </div>
-
-                    <div className="space-y-1.5 text-xs">
-                      <div className="p-2 rounded-lg bg-white/5 border border-white/10 flex items-center justify-between">
-                        <span className="text-gray-300 truncate text-[11px]">Nairobi County Approval</span>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
-                      </div>
-                      <div className="p-2 rounded-lg bg-white/5 border border-white/10 flex items-center justify-between">
-                        <span className="text-gray-300 truncate text-[11px]">NEMA EIA License</span>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
-                      </div>
-                      <div className="p-2 rounded-lg bg-white/5 border border-white/10 flex items-center justify-between">
-                        <span className="text-gray-300 truncate text-[11px]">NCA Registered Contractor</span>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 mt-4 border-t border-white/10 flex items-center justify-between text-xs">
-                    <span className="text-[11px] font-mono text-gray-400">BORAQS &amp; EBK Audited</span>
-                    <Link
-                      to="/safety"
-                      className="text-[#EA580C] font-semibold hover:underline flex items-center gap-1"
-                    >
-                      <span>Audits</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                </div>
-              </TiltCard>
-            </StaggerItem>
-          </StaggerGrid>
-        </div>
-      </section>
-
-      {/* 5. QUICK COST ESTIMATOR (CONNECTED TO BUILDING TYPE GALLERY) */}
-      <RevealSection className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <InstantEstimator currency={currency} selectedBuildingType={selectedTypology} />
-      </RevealSection>
-
-      {/* 6. CORE PLATFORM PATHWAYS (FOUR DOORS WITH TILT CARDS) */}
-      <RevealSection className="py-14 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#EA580C]">
-              Built for every site role
-            </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] mt-1">
-              What do you need to get done?
-            </h2>
+              <Link
+                to={
+                  showcaseTab === 'homes'
+                    ? '/homes'
+                    : showcaseTab === 'pros'
+                    ? '/marketplace?tab=freelancers'
+                    : '/knowledge-base'
+                }
+                className="text-xs font-semibold text-[#DF551E] hover:underline flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>View all</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </HorizontalDrift>
           </div>
-          <Link
-            to="/dashboard"
-            className="text-xs font-semibold text-[#111827] hover:text-[#EA580C] flex items-center gap-1.5"
+
+          {/* Mobile Single-Line Horizontal Slideshow (2 cards visible) -> Tablet/Desktop Grid */}
+          <StaggerGrid
+            key={`${showcaseTab}-${safePage}`}
+            className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 sm:gap-5 lg:gap-6 scrollbar-none"
           >
-            <span>Open role dashboards</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <StaggerItem>
-            <TiltCard tiltMaxAngle={5} scaleHover={1.02} className="h-full">
-              <button
-                type="button"
-                onClick={() => handleDoorClick('owner', '/app/projects/new')}
-                className="w-full h-full p-6 rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#EA580C] hover:shadow-lg transition-all text-left flex flex-col justify-between group cursor-pointer"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-[#EA580C]/10 text-[#EA580C] flex items-center justify-center mb-4">
-                    <Building2 className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-display font-bold text-base text-[#111827]">
-                    Scope &amp; Build a Project
-                  </h3>
-                  <p className="text-xs text-[#4B5563] mt-1.5 leading-relaxed">
-                    Configure any number of storeys, unit mixes, and room dimensions to generate a cost schedule and hire your team.
-                  </p>
-                </div>
-                <div className="pt-4 mt-5 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-semibold text-[#EA580C]">
-                  <span>Open Project Builder</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-            </TiltCard>
-          </StaggerItem>
-
-          <StaggerItem>
-            <TiltCard tiltMaxAngle={5} scaleHover={1.02} className="h-full">
-              <button
-                type="button"
-                onClick={() => handleDoorClick('expert', '/marketplace?tab=freelancers')}
-                className="w-full h-full p-6 rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#121417] hover:shadow-lg transition-all text-left flex flex-col justify-between group cursor-pointer"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-[#121417] text-white flex items-center justify-center mb-4">
-                    <Users className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-display font-bold text-base text-[#111827]">
-                    Hire Construction Talent
-                  </h3>
-                  <p className="text-xs text-[#4B5563] mt-1.5 leading-relaxed">
-                    Browse clear service packages from architects, structural engineers, contractors, and specialist fundis.
-                  </p>
-                </div>
-                <div className="pt-4 mt-5 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-semibold text-[#111827]">
-                  <span>Explore Talent Packages</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-            </TiltCard>
-          </StaggerItem>
-
-          <StaggerItem>
-            <TiltCard tiltMaxAngle={5} scaleHover={1.02} className="h-full">
-              <button
-                type="button"
-                onClick={() => handleDoorClick('supplier', '/marketplace?tab=machinery')}
-                className="w-full h-full p-6 rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#121417] hover:shadow-lg transition-all text-left flex flex-col justify-between group cursor-pointer"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-[#F7F7F5] text-[#111827] border border-[#E5E7EB] flex items-center justify-center mb-4">
-                    <Truck className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-display font-bold text-base text-[#111827]">
-                    Rent Heavy Machinery
-                  </h3>
-                  <p className="text-xs text-[#4B5563] mt-1.5 leading-relaxed">
-                    Reserve excavators, concrete mixers, cranes, compactors, and scaffolding with operator options and transparent daily rates.
-                  </p>
-                </div>
-                <div className="pt-4 mt-5 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-semibold text-[#111827]">
-                  <span>View Equipment Catalog</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-            </TiltCard>
-          </StaggerItem>
-
-          <StaggerItem>
-            <TiltCard tiltMaxAngle={5} scaleHover={1.02} className="h-full">
-              <button
-                type="button"
-                onClick={() => handleDoorClick('supplier', '/marketplace?tab=materials')}
-                className="w-full h-full p-6 rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#121417] hover:shadow-lg transition-all text-left flex flex-col justify-between group cursor-pointer"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-[#F7F7F5] text-[#111827] border border-[#E5E7EB] flex items-center justify-center mb-4">
-                    <Package className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-display font-bold text-base text-[#111827]">
-                    Order Building Materials
-                  </h3>
-                  <p className="text-xs text-[#4B5563] mt-1.5 leading-relaxed">
-                    Direct e-commerce ordering for structural cement, high-tensile rebar, machine-cut stone, river sand, and roofing.
-                  </p>
-                </div>
-                <div className="pt-4 mt-5 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-semibold text-[#111827]">
-                  <span>Shop Materials Store</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-            </TiltCard>
-          </StaggerItem>
-        </StaggerGrid>
-      </RevealSection>
-
-      {/* 7. FREELANCE TALENT PREVIEW (FIVERR-STYLE) WITH TILT CARDS */}
-      <section className="pb-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <RevealSection className="flex flex-col sm:flex-row sm:items-end justify-between mb-7 gap-3">
-          <div>
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#EA580C]">
-              Service Packages
-            </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] mt-1">
-              Featured verified construction pros
-            </h2>
-          </div>
-          <Link
-            to="/marketplace?tab=freelancers"
-            className="text-xs font-semibold text-[#111827] hover:text-[#EA580C] flex items-center gap-1"
-          >
-            <span>Browse all service gigs</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </RevealSection>
-
-        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {SEED_MARKETPLACE_ENTITIES.slice(0, 4).map((entity, idx) => {
-            const fallbackImgs = [
-              APP_IMAGES.heroBlueprint,
-              APP_IMAGES.proContractorPortrait,
-              APP_IMAGES.heroSkillsCraft,
-              APP_IMAGES.siteInspectionFoundation,
-            ];
-            return (
-              <StaggerItem key={entity.id}>
-                <TiltCard tiltMaxAngle={6} scaleHover={1.02} className="h-full">
-                  <Link
-                    to="/marketplace?tab=freelancers"
-                    className="bg-white rounded-2xl border border-[#E5E7EB] hover:border-[#EA580C] hover:shadow-lg overflow-hidden transition-all flex flex-col justify-between group h-full block"
+            {showcaseTab === 'buildings' &&
+              pagedBuildings.map((cat) => (
+                <StaggerItem
+                  key={cat.id}
+                  className="w-[46.5vw] min-w-[162px] max-w-[225px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setDrawerItem({ kind: 'building', data: cat })}
+                    className="arch-card w-full h-full text-left rounded-2xl p-2 sm:p-3 flex flex-col justify-between group cursor-pointer"
                   >
                     <div>
-                      <div className="aspect-4/3 w-full bg-[#121417] overflow-hidden">
+                      <div className="aspect-[4/3] rounded-xl overflow-hidden relative bg-[#EFECE5]">
                         <img
-                          src={fallbackImgs[idx] || entity.photo}
-                          alt={entity.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          src={cat.image}
+                          alt={cat.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                         />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+                        <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-[#171A1F]/75 backdrop-blur-md text-[#F4F2ED] text-[10px] sm:text-[11px] font-mono tracking-tight px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border border-white/10 max-w-[calc(100%-16px)]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] shrink-0" />
+                          <span className="truncate">{cat.kicker}</span>
+                        </span>
                       </div>
-                      <div className="p-4 space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-semibold text-[#111827] truncate">{entity.title}</span>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
-                        </div>
-                        <p className="text-xs text-[#4B5563] line-clamp-2 leading-relaxed">
-                          {entity.subtitle}
+
+                      <div className="pt-2.5 sm:pt-3.5 px-0.5 sm:px-1">
+                        <h3 className="font-display font-semibold text-[13px] sm:text-[15px] tracking-[-0.015em] text-[#16181D] line-clamp-1">
+                          {cat.title}
+                        </h3>
+                        <p className="text-[11px] sm:text-[13px] text-[#4A505C] line-clamp-1 mt-0.5">
+                          {cat.floors} · {cat.areaRange}
                         </p>
-                        <div className="text-[11px] text-[#6B7280] flex items-center gap-1.5">
-                          <Star className="w-3 h-3 text-[#EA580C] fill-[#EA580C]" />
-                          <span className="font-mono font-semibold text-[#111827] tabular-nums">{entity.rating}</span>
-                          <span>({entity.completedProjectsCount})</span>
-                          <span>·</span>
-                          <span className="truncate">{entity.county}</span>
-                        </div>
                       </div>
                     </div>
-                    <div className="px-4 py-3 border-t border-[#E5E7EB] bg-[#F7F7F5]/60 flex items-center justify-between text-xs">
-                      <span className="text-[#6B7280]">Starting rate</span>
-                      <span className="font-mono font-semibold text-[#111827] truncate max-w-[140px] tabular-nums">
-                        {entity.rateDisplay.split('or')[0]}
+
+                    <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 px-0.5 sm:px-1 border-t border-[#16181D]/[0.06] flex items-center justify-between gap-1.5">
+                      <span className="font-mono text-[11px] sm:text-[13px] font-medium tabular-nums text-[#16181D] truncate">
+                        {api.formatMoney(cat.benchmarkKesSqm * 100, currency)} / m²
+                      </span>
+                      <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#16181D]/[0.04] group-hover:bg-[#DF551E] group-hover:text-white text-[#16181D] flex items-center justify-center transition-colors shrink-0">
+                        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </span>
                     </div>
-                  </Link>
-                </TiltCard>
-              </StaggerItem>
-            );
-          })}
-        </StaggerGrid>
+                  </button>
+                </StaggerItem>
+              ))}
+
+            {showcaseTab === 'pros' &&
+              pagedPros.map((pro, idx) => {
+                const photo = fallbackProPhotos[idx % fallbackProPhotos.length] || pro.photo;
+                const badgeText = api.maskLicenseBadge(pro.registrationBadge, pro.contactMasked);
+                return (
+                  <StaggerItem
+                    key={pro.id}
+                    className="w-[46.5vw] min-w-[162px] max-w-[225px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setDrawerItem({ kind: 'pro', data: pro, photo })}
+                      className="arch-card w-full h-full text-left rounded-2xl p-2 sm:p-3 flex flex-col justify-between group cursor-pointer"
+                    >
+                      <div>
+                        <div className="aspect-[4/3] rounded-xl overflow-hidden relative bg-[#EFECE5]">
+                          <img
+                            src={photo}
+                            alt={pro.title}
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+                          <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-[#171A1F]/75 backdrop-blur-md text-[#F4F2ED] text-[10px] sm:text-[11px] font-mono tracking-tight px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border border-white/10 max-w-[calc(100%-16px)]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] shrink-0" />
+                            <span className="truncate">{badgeText}</span>
+                          </span>
+                        </div>
+
+                        <div className="pt-2.5 sm:pt-3.5 px-0.5 sm:px-1">
+                          <h3 className="font-display font-semibold text-[13px] sm:text-[15px] tracking-[-0.015em] text-[#16181D] line-clamp-1">
+                            {pro.title}
+                          </h3>
+                          <p className="text-[11px] sm:text-[13px] text-[#4A505C] line-clamp-1 mt-0.5">
+                            {pro.county} · {pro.category}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 px-0.5 sm:px-1 border-t border-[#16181D]/[0.06] flex items-center justify-between gap-1.5">
+                        <span className="font-mono text-[11px] sm:text-[13px] font-medium tabular-nums text-[#16181D] truncate">
+                          {pro.rateDisplay.split('or')[0].trim()}
+                        </span>
+                        <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#16181D]/[0.04] group-hover:bg-[#DF551E] group-hover:text-white text-[#16181D] flex items-center justify-center transition-colors shrink-0">
+                          <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        </span>
+                      </div>
+                    </button>
+                  </StaggerItem>
+                );
+              })}
+
+            {showcaseTab === 'homes' &&
+              pagedHomes.map((home, idx) => {
+                const photo = home.photos[0] || fallbackHomePhotos[idx % fallbackHomePhotos.length];
+                const priceMinor =
+                  home.intent === 'buy'
+                    ? home.salePriceMinor || home.monthlyRentMinor
+                    : home.intent === 'short_let'
+                    ? home.nightlyRateMinor || home.monthlyRentMinor
+                    : home.monthlyRentMinor;
+                const intentWord =
+                  home.intent === 'buy' ? 'For Sale' : home.intent === 'short_let' ? 'Short Let' : 'For Rent';
+                return (
+                  <StaggerItem
+                    key={home.id}
+                    className="w-[46.5vw] min-w-[162px] max-w-[225px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setDrawerItem({ kind: 'home', data: home, photo })}
+                      className="arch-card w-full h-full text-left rounded-2xl p-2 sm:p-3 flex flex-col justify-between group cursor-pointer"
+                    >
+                      <div>
+                        <div className="aspect-[4/3] rounded-xl overflow-hidden relative bg-[#EFECE5]">
+                          <img
+                            src={photo}
+                            alt={home.propertyName}
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+                          <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-[#171A1F]/75 backdrop-blur-md text-[#F4F2ED] text-[10px] sm:text-[11px] font-mono tracking-tight px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border border-white/10 max-w-[calc(100%-16px)]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] shrink-0" />
+                            <span className="truncate">{intentWord}</span>
+                          </span>
+                        </div>
+
+                        <div className="pt-2.5 sm:pt-3.5 px-0.5 sm:px-1">
+                          <h3 className="font-display font-semibold text-[13px] sm:text-[15px] tracking-[-0.015em] text-[#16181D] line-clamp-1">
+                            {home.propertyName}
+                          </h3>
+                          <p className="text-[11px] sm:text-[13px] text-[#4A505C] line-clamp-1 mt-0.5">
+                            {home.areaNeighborhood}, {home.county} · {home.bedrooms ? `${home.bedrooms} Bed` : `${home.floorPlanSqm} m²`}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 px-0.5 sm:px-1 border-t border-[#16181D]/[0.06] flex items-center justify-between gap-1.5">
+                        <span className="font-mono text-[11px] sm:text-[13px] font-medium tabular-nums text-[#16181D] truncate">
+                          {api.formatMoney(priceMinor, currency)}
+                        </span>
+                        <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#16181D]/[0.04] group-hover:bg-[#DF551E] group-hover:text-white text-[#16181D] flex items-center justify-center transition-colors shrink-0">
+                          <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        </span>
+                      </div>
+                    </button>
+                  </StaggerItem>
+                );
+              })}
+          </StaggerGrid>
+
+          <Pagination
+            currentPage={safePage}
+            totalItems={activeItems.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+          />
+
+          <p className="text-[11px] text-[#4A505C] text-center">
+            Verified professionals, site imagery, and property listings are published by independent providers; direct contacts unlock only after Paystack booking.
+          </p>
+        </div>
       </section>
 
-      {/* 8. PAYMENT STRUCTURE TRANSPARENCY NOTE */}
-      <RevealSection className="pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative bg-[#121417] text-white rounded-3xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-white/15 overflow-hidden shadow-2xl">
-          <div className="absolute inset-0 bg-arch-grid opacity-40 pointer-events-none" />
-          <div className="relative space-y-2 max-w-2xl">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#EA580C]">
-              Direct Stage Payments · Flexible Terms
-            </span>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
-              Pay per verified construction milestone or material delivery
-            </h3>
-            <p className="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">
-              Structure direct M-Pesa, bank RTGS, or pay-on-delivery schedules aligned with foundation, slab, roofing, and finishing stages. Optional escrow custody remains maintained in the platform architecture for future enterprise activation.
-            </p>
+      {/* 3. VEINED MARBLE ESTIMATOR BAND */}
+      <section className="surface-marble py-4 sm:py-7 border-b border-[#16181D]/[0.06]">
+        <DepthReveal className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+          <InstantEstimator currency={currency} selectedBuildingType={selectedTypology} />
+        </DepthReveal>
+      </section>
+
+      {/* 4. SYMMETRIC RULE-OF-THIRDS APPFLOW, PAYFLOW & SECURITY ARCHITECTURE */}
+      <section className="surface-cement py-5 sm:py-8">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-3.5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-2.5">
+            <HorizontalDrift direction="left">
+              <span className="text-xs font-semibold text-[#DF551E]">
+                Platform Architecture
+              </span>
+              <h2 className="font-display text-lg sm:text-2xl font-bold text-[#16181D] mt-0.5">
+                How BuildGrid Runs End-to-End
+              </h2>
+            </HorizontalDrift>
+            <HorizontalDrift direction="right">
+              <Link
+                to="/admin"
+                className="px-3.5 py-2 bg-[#171A1F] hover:bg-[#DF551E] text-white text-xs font-semibold rounded-xl transition-colors w-fit flex items-center gap-1.5 min-h-[36px]"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>CTO Admin &amp; Architecture</span>
+              </Link>
+            </HorizontalDrift>
           </div>
-          <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <Link
-              to="/app/projects/new"
-              className="px-5 py-3 bg-[#EA580C] hover:bg-[#C2410C] text-white font-semibold text-xs rounded-xl transition-colors text-center shadow-lg shadow-[#EA580C]/20"
-            >
-              Build Project Budget
-            </Link>
-            <Link
-              to="/trust"
-              className="px-5 py-3 glass-panel-dark hover:bg-white/15 text-white font-semibold text-xs rounded-xl transition-colors text-center"
-            >
-              Escrow Preview (Future)
-            </Link>
-          </div>
+
+          <StaggerGrid className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-4 scrollbar-none">
+            <StaggerItem className="w-[74vw] max-w-[270px] shrink-0 snap-start md:w-auto md:max-w-none">
+              <div className="h-full p-4 sm:p-5 rounded-2xl surface-sage-mineral space-y-2">
+                <span className="text-xs font-bold text-[#16181D]">01 · Appflow</span>
+                <h3 className="font-display font-bold text-sm sm:text-lg text-[#16181D]">
+                  Plan, Match, Track &amp; Deliver
+                </h3>
+                <p className="text-xs text-[#4A505C] leading-relaxed">
+                  Scope storeys and costs with AI, match verified professionals, order materials, and track schedules in one clean workspace.
+                </p>
+              </div>
+            </StaggerItem>
+
+            <StaggerItem className="w-[74vw] max-w-[270px] shrink-0 snap-start md:w-auto md:max-w-none">
+              <div className="h-full p-4 sm:p-5 rounded-2xl surface-card-stone space-y-2">
+                <span className="text-xs font-bold text-[#DF551E]">02 · Payflow via Paystack</span>
+                <h3 className="font-display font-bold text-sm sm:text-lg text-[#16181D]">
+                  Direct Stage Payouts
+                </h3>
+                <p className="text-xs text-[#4A505C] leading-relaxed">
+                  Stage milestones, machinery hires, material carts, and home holds settle cleanly via Paystack across M-Pesa, card, and bank transfer.
+                </p>
+              </div>
+            </StaggerItem>
+
+            <StaggerItem className="w-[74vw] max-w-[270px] shrink-0 snap-start md:w-auto md:max-w-none">
+              <div className="h-full p-4 sm:p-5 rounded-2xl surface-basalt-gradient text-white space-y-2">
+                <span className="text-xs font-bold text-[#E5EFE8] flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-[#DF551E]" />
+                  <span>03 · Security &amp; Access</span>
+                </span>
+                <h3 className="font-display font-bold text-sm sm:text-lg text-white">
+                  Masked Contacts &amp; Rate Limits
+                </h3>
+                <p className="text-xs text-gray-300 leading-relaxed">
+                  Pros stay protected with masked numbers until booked. AI, Paystack, and CTO Admin CRUD endpoints enforce sliding-window rate limits.
+                </p>
+              </div>
+            </StaggerItem>
+          </StaggerGrid>
         </div>
-      </RevealSection>
+      </section>
+
+      {/* SLIDE-OVER DETAIL DRAWER */}
+      <AnimatePresence>
+        {drawerItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end"
+            onClick={() => setDrawerItem(null)}
+          >
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.24, ease: ARCH_EASE }}
+              className="surface-marble w-full max-w-md h-full p-5 sm:p-6 overflow-y-auto flex flex-col justify-between shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3 pb-3 border-b border-black/[0.06]">
+                  <div>
+                    <span className="text-xs font-semibold text-[#DF551E]">
+                      {drawerItem.kind === 'building'
+                        ? drawerItem.data.kicker
+                        : drawerItem.kind === 'pro'
+                        ? `${drawerItem.data.county} · Verified Pro`
+                        : `${drawerItem.data.areaNeighborhood}, ${drawerItem.data.county}`}
+                    </span>
+                    <h3 className="font-display font-bold text-lg text-[#16181D] mt-0.5">
+                      {drawerItem.kind === 'building'
+                        ? drawerItem.data.title
+                        : drawerItem.kind === 'pro'
+                        ? drawerItem.data.title
+                        : drawerItem.data.propertyName}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDrawerItem(null)}
+                    aria-label="Close detail drawer"
+                    className="p-2 text-[#4A505C] hover:text-[#16181D] cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="aspect-16/10 w-full rounded-2xl overflow-hidden bg-[#171A1F]">
+                  <img
+                    src={
+                      drawerItem.kind === 'building' ? drawerItem.data.image : drawerItem.photo
+                    }
+                    alt="Preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                {drawerItem.kind === 'building' && (
+                  <div className="space-y-4 text-xs">
+                    <p className="text-sm text-[#4A505C] leading-relaxed">
+                      {drawerItem.data.description}
+                    </p>
+                    <div className="p-4 rounded-xl surface-card-stone space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Typical Storeys</span>
+                        <strong className="text-[#16181D]">{drawerItem.data.floors}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Footprint Range</span>
+                        <strong className="text-[#16181D]">{drawerItem.data.areaRange}</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Guide Rate</span>
+                        <strong className="text-[#DF551E] tabular-nums">
+                          {api.formatMoney(drawerItem.data.benchmarkKesSqm * 100, currency)} / m²
+                        </strong>
+                      </div>
+                    </div>
+                    <ul className="space-y-1.5 text-[#4A505C]">
+                      {drawerItem.data.specs.map((s) => (
+                        <li key={s} className="flex items-center gap-2">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
+                          <span>{s}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {drawerItem.kind === 'pro' && (
+                  <div className="space-y-4 text-xs">
+                    <p className="text-sm text-[#4A505C] leading-relaxed">{drawerItem.data.subtitle}</p>
+                    <div className="p-4 rounded-xl surface-card-stone space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Verification</span>
+                        <strong className="text-[#16A34A]">
+                          {api.maskLicenseBadge(drawerItem.data.registrationBadge, drawerItem.data.contactMasked)}
+                        </strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Completed Projects</span>
+                        <strong className="text-[#16181D] tabular-nums">
+                          {drawerItem.data.completedProjectsCount}
+                        </strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Rating</span>
+                        <strong className="text-[#16181D] tabular-nums">{drawerItem.data.rating} / 5</strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Starting Rate</span>
+                        <strong className="text-[#DF551E] tabular-nums">{drawerItem.data.rateDisplay}</strong>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-[#4A505C] flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 text-[#DF551E] shrink-0" />
+                      <span>Direct phone &amp; email stay masked until booked via Paystack.</span>
+                    </p>
+                  </div>
+                )}
+
+                {drawerItem.kind === 'home' && (
+                  <div className="space-y-4 text-xs">
+                    <p className="text-sm text-[#4A505C] leading-relaxed">
+                      {drawerItem.data.summaryDescription || 'Verified residential listing with full inspection snapshot.'}
+                    </p>
+                    <div className="p-4 rounded-xl surface-card-stone space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Size &amp; Unit</span>
+                        <strong className="text-[#16181D]">
+                          {drawerItem.data.floorPlanSqm} m² · {drawerItem.data.unitNumber}
+                        </strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Water</span>
+                        <strong className="text-[#16181D] truncate max-w-[200px]">
+                          {drawerItem.data.amenities.waterReliability}
+                        </strong>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#4A505C]">Power Backup</span>
+                        <strong className="text-[#16181D]">{drawerItem.data.amenities.powerBackup}</strong>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-4 border-t border-black/[0.06] flex items-center gap-2.5 mt-5">
+                {drawerItem.kind === 'building' ? (
+                  <button
+                    type="button"
+                    onClick={() => handleLoadTypologyInEstimator(drawerItem.data)}
+                    className="w-full py-3 px-4 bg-[#DF551E] hover:bg-[#C24515] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer min-h-[44px]"
+                  >
+                    Load in Budget Calculator
+                  </button>
+                ) : drawerItem.kind === 'pro' ? (
+                  <Link
+                    to="/marketplace?tab=freelancers"
+                    onClick={() => setDrawerItem(null)}
+                    className="w-full py-3 px-4 bg-[#DF551E] hover:bg-[#C24515] text-white text-xs font-bold rounded-xl transition-colors text-center min-h-[44px] flex items-center justify-center"
+                  >
+                    View Packages in Marketplace
+                  </Link>
+                ) : (
+                  <Link
+                    to="/homes"
+                    onClick={() => setDrawerItem(null)}
+                    className="w-full py-3 px-4 bg-[#DF551E] hover:bg-[#C24515] text-white text-xs font-bold rounded-xl transition-colors text-center min-h-[44px] flex items-center justify-center"
+                  >
+                    Inspect &amp; Reserve in Homes
+                  </Link>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

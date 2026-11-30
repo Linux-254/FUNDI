@@ -19,7 +19,6 @@ import { SmartBriefWizardPage } from './pages/SmartBriefWizardPage';
 import { AdminConsolePage } from './pages/AdminConsolePage';
 import { KnowledgeBasePage } from './pages/KnowledgeBasePage';
 import { ProjectDashboardPage } from './pages/ProjectDashboardPage';
-import { BlueprintPage } from './pages/BlueprintPage';
 import { SkillsPage } from './pages/SkillsPage';
 import { SiteShowcasePage } from './pages/SiteShowcasePage';
 import { FundiHomesPage } from './pages/FundiHomesPage';
@@ -60,7 +59,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <ScrollToTopOnRoute />
-        <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#111827] w-full max-w-full overflow-x-clip">
+        <div className="min-h-screen flex flex-col bg-[#F4F2ED] text-[#16181D] w-full max-w-full overflow-x-clip">
           {/* Universal Frosted Glass Top Navigation */}
           <Navbar
             currentRole={currentRole}
@@ -98,9 +97,9 @@ export default function App() {
                   />
                 }
               />
-              <Route path="/blueprint" element={<BlueprintPage currency={currency} />} />
-              <Route path="/design" element={<BlueprintPage currency={currency} />} />
-              <Route path="/design-studio" element={<BlueprintPage currency={currency} />} />
+              <Route path="/blueprint" element={<Navigate to="/app/projects/new" replace />} />
+              <Route path="/design" element={<Navigate to="/app/projects/new" replace />} />
+              <Route path="/design-studio" element={<Navigate to="/app/projects/new" replace />} />
               <Route path="/skills" element={<SkillsPage currency={currency} />} />
               <Route path="/instagram" element={<SiteShowcasePage currency={currency} />} />
               <Route path="/feed" element={<SiteShowcasePage currency={currency} />} />
@@ -111,7 +110,7 @@ export default function App() {
               <Route path="/knowledge-base" element={<KnowledgeBasePage />} />
               <Route path="/learn/guides" element={<KnowledgeBasePage />} />
               <Route path="/trust" element={<TrustEscrowPage />} />
-              <Route path="/vault" element={<TrustEscrowPage />} />
+              <Route path="/vault" element={<Navigate to="/trust" replace />} />
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/investors" element={<InvestorDemoPage />} />
               <Route path="/legal/*" element={<LegalPage />} />

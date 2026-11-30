@@ -115,7 +115,7 @@ export const BudgetGuardAlert: React.FC<BudgetGuardAlertProps> = ({
         <div className="flex items-start gap-3.5">
           <div className={`p-2.5 rounded-xl shrink-0 mt-0.5 shadow-xs ${
             isCriticalOverrun
-              ? 'bg-rose-600 text-white animate-pulse'
+              ? 'bg-rose-600 text-white'
               : isWarningOverrun
               ? 'bg-amber-500 text-white'
               : 'bg-[#1E9E6A] text-white'
@@ -168,11 +168,11 @@ export const BudgetGuardAlert: React.FC<BudgetGuardAlertProps> = ({
 
             <p className="text-xs text-[#2B4560]/80 mt-0.5 max-w-2xl">
               {isCriticalOverrun ? (
-                <>Total forecast ({api.formatMoney(totalForecast, currency)}) exceeds baseline contract limit ({api.formatMoney(totalAllocated, currency)}). Unapproved change orders or line-item inflation must be resolved.</>
+                <>Total forecast ({api.formatMoney(totalForecast, currency)}) exceeds baseline limit ({api.formatMoney(totalAllocated, currency)}). Review change orders or material costs before releasing the next stage.</>
               ) : isWarningOverrun ? (
-                <>Committed subcontracts and purchase orders have reached {committedPct}% of the approved KES budget. Automated escrow guards are watching unreleased milestone funds.</>
+                <>Committed work and purchase orders have reached {committedPct}% of the budget. Stage guard is watching upcoming Paystack stage releases.</>
               ) : (
-                <>Escrow guard is monitoring baseline of {api.formatMoney(totalAllocated, currency)} with KES {api.formatMoney(contingency, currency)} contingency reserve intact.</>
+                <>Stage guard is tracking baseline of {api.formatMoney(totalAllocated, currency)} with {api.formatMoney(contingency, currency)} contingency reserve intact.</>
               )}
             </p>
           </div>
@@ -279,7 +279,7 @@ export const BudgetGuardAlert: React.FC<BudgetGuardAlertProps> = ({
                 {forecastPct > 100 && (
                   <div 
                     style={{ width: `${Math.min(30, forecastPct - 100)}%` }} 
-                    className="h-full bg-rose-600 animate-pulse"
+                    className="h-full bg-rose-600"
                     title={`Unfunded Variance: +${forecastPct - 100}%`}
                   />
                 )}
@@ -367,7 +367,7 @@ export const BudgetGuardAlert: React.FC<BudgetGuardAlertProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {/* Option 1: Freeze Unreleased Escrow */}
+              {/* Option 1: Hold Next Paystack Stage Release */}
               <button
                 type="button"
                 onClick={() => handleApplyMitigation('freeze_escrow')}
@@ -378,12 +378,12 @@ export const BudgetGuardAlert: React.FC<BudgetGuardAlertProps> = ({
                 }`}
               >
                 <div>
-                  <div className="flex items-center gap-1.5 font-bold mb-1 text-rose-700 dark:text-rose-400">
+                  <div className="flex items-center gap-1.5 font-bold mb-1 text-rose-700">
                     <Lock className="w-3.5 h-3.5" />
-                    <span>1. Freeze Escrow Releases</span>
+                    <span>1. Pause Paystack Release</span>
                   </div>
                   <p className="text-[11px] opacity-80 leading-snug">
-                    Temporarily hold future milestone disbursements until QS re-aligns BoQ limits.
+                    Hold upcoming Paystack milestone disbursements until your team re-aligns budget limits.
                   </p>
                 </div>
                 <div className="mt-2 text-[10px] font-mono font-semibold underline flex items-center gap-1">

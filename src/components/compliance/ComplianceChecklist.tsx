@@ -350,7 +350,7 @@ export const ComplianceChecklist: React.FC<ComplianceChecklistProps> = ({
                 {unverifiedBlockingCount} Mandatory Blocking Clearances Outstanding
               </span>
               <p className="text-amber-900/80 text-[11px] leading-relaxed">
-                Per the FUNDI Ironclad Escrow Deed, subsequent milestone releases are locked until registered professionals upload official government stamps for these blocking items.
+                Upcoming Paystack stage releases remain paused until registered professionals upload official permits or stamps for these required items.
               </p>
             </div>
           </div>
@@ -521,7 +521,7 @@ export const ComplianceChecklist: React.FC<ComplianceChecklistProps> = ({
                     >
                       {currentStatus === 'Verified' && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                       {currentStatus === 'Submitted' && <Clock className="w-3 h-3 text-white" />}
-                      {currentStatus === 'In Progress' && <span className="w-2 h-2 rounded-full bg-white animate-pulse" />}
+                      {currentStatus === 'In Progress' && <span className="w-2 h-2 rounded-full bg-white" />}
                     </button>
 
                     {item.blocking ? (
@@ -675,7 +675,7 @@ export const ComplianceChecklist: React.FC<ComplianceChecklistProps> = ({
               </div>
 
               <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-[11px] text-blue-900 leading-relaxed">
-                <strong>Audit Trail Integrity:</strong> Uploaded evidence is cryptographically recorded in the FUNDI project ledger and submitted to the assigned independent verifier (BORAQS QS) for inspection clearance.
+                <strong>Audit Trail Integrity:</strong> Uploaded permits are recorded in the BuildGrid project log and shared with your assigned independent verifier (QS / Engineer) for sign-off.
               </div>
             </div>
 

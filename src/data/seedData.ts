@@ -1,11 +1,11 @@
-import { Project, MarketplaceEntity, EscrowTransaction, SiteLogEntry, AttendanceRecord, FundiHomeUnit, StopWorkOrder } from '../types';
+import { Project, MarketplaceEntity, EscrowTransaction, SiteLogEntry, AttendanceRecord, FundiHomeUnit, StopWorkOrder, ProcurementRfq, ProjectMessage } from '../types';
 import { APP_IMAGES } from '../lib/images';
 
 export const SEED_PROJECTS: Project[] = [
   {
     id: 'proj-karen-villa',
     ownerId: 'user-diaspora-1',
-    ownerName: 'Dr. Wanjiku Githinji (Diaspora - London / Nairobi)',
+    ownerName: 'Dr. Wanjiku Githinji (Nairobi / London)',
     title: 'Karen Sanctuary Villa (4-Bedroom Eco-Contemporary)',
     buildingType: 'Mansion or villa',
     worksType: 'New build',
@@ -19,9 +19,12 @@ export const SEED_PROJECTS: Project[] = [
     contingencyMinor: 285000000,    // KES 2,850,000.00 (10%)
     currency: 'KES',
     stage: 'Superstructure Works (Level 1 Slab & Columns)',
+    startDate: '2026-02-01',
+    durationWeeks: 52,
+    targetCompletionDate: '2027-02-28',
     overallProgressPct: 44,
-    escrowHeldMinor: 820000000,     // KES 8,200,000.00 in locked vault
-    escrowReleasedMinor: 1150000000, // KES 11,500,000.00 released against evidence
+    escrowHeldMinor: 820000000,     // KES 8,200,000.00 staged via Paystack
+    escrowReleasedMinor: 1150000000, // KES 11,500,000.00 paid out against evidence
     complianceScorePct: 91,
     activeContractorName: 'Apex Build Construction Ltd (NCA 1)',
     leadArchitectName: 'Arch. Njeri Kamau (BORAQS #A1092)',
@@ -534,6 +537,9 @@ export const SEED_PROJECTS: Project[] = [
     contingencyMinor: 1450000000,
     currency: 'KES',
     stage: 'Substructure Basement Casting & Retaining Shoring',
+    startDate: '2026-01-15',
+    durationWeeks: 64,
+    targetCompletionDate: '2027-03-30',
     overallProgressPct: 18,
     escrowHeldMinor: 2800000000,
     escrowReleasedMinor: 1200000000,
@@ -694,6 +700,9 @@ export const SEED_PROJECTS: Project[] = [
     contingencyMinor: 580000000,
     currency: 'KES',
     stage: 'Roofing, Timber Joinery & Solar MEP Retrofit',
+    startDate: '2025-09-10',
+    durationWeeks: 48,
+    targetCompletionDate: '2026-08-30',
     overallProgressPct: 68,
     escrowHeldMinor: 1500000000,
     escrowReleasedMinor: 3500000000,
@@ -978,11 +987,11 @@ export const SEED_ESCROW_TRANSACTIONS: EscrowTransaction[] = [
     amountMinor: 820000000,
     currency: 'KES',
     status: 'Completed',
-    rail: 'M-Pesa',
-    reference: 'MPESA-QRT8921804',
+    rail: 'Paystack',
+    reference: 'PSK-KRN-8921804',
     idempotencyKey: 'idemp-karen-fund-m3',
     timestamp: '2026-09-01 14:10:02 EAT',
-    payeeName: 'FUNDI Escrow Trust Custody Account (NCBA / M-Pesa B2B)'
+    payeeName: 'Paystack Split Milestone Checkout (M-Pesa / Card)'
   },
   {
     id: 'txn-esc-102',
@@ -992,11 +1001,11 @@ export const SEED_ESCROW_TRANSACTIONS: EscrowTransaction[] = [
     amountMinor: 800000000,
     currency: 'KES',
     status: 'Completed',
-    rail: 'RTGS_Bank',
-    reference: 'CBK-RTGS-9812903',
+    rail: 'Paystack',
+    reference: 'PSK-REL-9812903',
     idempotencyKey: 'idemp-rel-ms2-karen',
     timestamp: '2026-06-21 16:45:00 EAT',
-    payeeName: 'Apex Build Construction Ltd (Stanbic KES A/C)'
+    payeeName: 'Apex Build Construction Ltd (Paystack Bank Payout)'
   },
   {
     id: 'txn-esc-103',
@@ -1006,24 +1015,129 @@ export const SEED_ESCROW_TRANSACTIONS: EscrowTransaction[] = [
     amountMinor: 40000000,
     currency: 'KES',
     status: 'Completed',
-    rail: 'RTGS_Bank',
-    reference: 'RET-HOLD-MS2-KAREN',
+    rail: 'Paystack',
+    reference: 'PSK-RET-MS2-KAREN',
     idempotencyKey: 'idemp-ret-ms2-karen',
     timestamp: '2026-06-21 16:45:01 EAT',
-    payeeName: 'FUNDI Defects Liability Retention Vault'
+    payeeName: 'Stage 5% Defects Holdback (Paystack Subaccount)'
   },
   {
     id: 'txn-esc-104',
     projectId: 'proj-karen-villa',
     type: 'Wage_Disbursement',
-    amountMinor: 14200000, // KES 142,000 for week 38 labour
+    amountMinor: 14200000,
     currency: 'KES',
     status: 'Completed',
     rail: 'M-Pesa',
-    reference: 'MPESA-B2C-PAYROLL-W38',
+    reference: 'PSK-MPESA-W38',
     idempotencyKey: 'idemp-wage-w38-karen',
     timestamp: '2026-10-10 17:30:15 EAT',
-    payeeName: 'M-Pesa Payout to 8 Crew Members (Fundi Peter Maina Gang)'
+    payeeName: 'Weekly Payout to 8 Crew Members (Peter Maina Gang)'
+  }
+];
+
+export const SEED_PROCUREMENT_RFQS: ProcurementRfq[] = [
+  {
+    id: 'rfq-1',
+    projectId: 'proj-karen-villa',
+    itemTitle: 'Bamburi PowerMax 42.5N Cement (450 Bags)',
+    category: 'materials',
+    quantityLabel: '450 × 50kg bags',
+    targetBudgetMinor: 34200000,
+    status: 'Open',
+    dueBy: '2026-11-05',
+    bids: [
+      {
+        id: 'bid-1',
+        supplierName: 'Nairobi Wholesale Build Depot',
+        verifiedTier: 'Trusted',
+        quotedAmountMinor: 33750000,
+        deliveryDays: 1,
+        note: 'Includes crane offload to Karen site within 24h.'
+      },
+      {
+        id: 'bid-2',
+        supplierName: 'Athi River Direct Haulage',
+        verifiedTier: 'Verified',
+        quotedAmountMinor: 34100000,
+        deliveryDays: 2,
+        note: 'Factory sealed batch with KEBS certificate.'
+      }
+    ]
+  },
+  {
+    id: 'rfq-2',
+    projectId: 'proj-karen-villa',
+    itemTitle: '7-Ton Concrete Transit Mixer + Boom Pump (3 Days)',
+    category: 'machinery',
+    quantityLabel: '3 Days Dry/Wet Hire',
+    targetBudgetMinor: 11000000,
+    status: 'Awarded',
+    dueBy: '2026-10-28',
+    bids: [
+      {
+        id: 'bid-3',
+        supplierName: 'Rift Heavy Fleet Rentals',
+        verifiedTier: 'Trusted',
+        quotedAmountMinor: 10500000,
+        deliveryDays: 1,
+        note: 'Licensed operator & fuel included for slab pour.',
+        selected: true
+      }
+    ]
+  },
+  {
+    id: 'rfq-3',
+    projectId: 'proj-karen-villa',
+    itemTitle: 'D16 & D12 High-Tensile Reinforcement Bars (6 Tonnes)',
+    category: 'materials',
+    quantityLabel: '6 Tonnes (KEBS D4449)',
+    targetBudgetMinor: 96000000,
+    status: 'Open',
+    dueBy: '2026-11-12',
+    bids: [
+      {
+        id: 'bid-4',
+        supplierName: 'Devki Metro Steel Yard',
+        verifiedTier: 'Trusted',
+        quotedAmountMinor: 94800000,
+        deliveryDays: 2,
+        note: 'Cut-to-length bending schedule option available.'
+      }
+    ]
+  }
+];
+
+export const SEED_PROJECT_MESSAGES: ProjectMessage[] = [
+  {
+    id: 'msg-1',
+    projectId: 'proj-karen-villa',
+    channel: 'general',
+    tag: 'Update',
+    senderName: 'QS Brian Mwangi',
+    senderRole: 'Verified QS · BORAQS',
+    body: 'Inspected ground floor slab casting rebar spacing on site. Quality matches structural schedule S-04. Ready for Milestone M3 sign-off.',
+    timestamp: '14 Oct 2026, 14:20 EAT'
+  },
+  {
+    id: 'msg-2',
+    projectId: 'proj-karen-villa',
+    channel: 'permits',
+    tag: 'Sign-off',
+    senderName: 'Eng. David Ochieng',
+    senderRole: 'Structural Engineer · EBK',
+    body: '7-day concrete crushing cube test report uploaded: 26.8 N/mm², exceeding the Class 25 target.',
+    timestamp: '12 Oct 2026, 09:45 EAT'
+  },
+  {
+    id: 'msg-3',
+    projectId: 'proj-karen-villa',
+    channel: 'payments',
+    tag: 'Instruction',
+    senderName: 'Dr. Wanjiku Githinji',
+    senderRole: 'Project Owner',
+    body: 'Once Milestone M3 photos and cube test PDF are verified, trigger the Paystack tranche split for Apex Build and the masonry crew.',
+    timestamp: '15 Oct 2026, 08:15 EAT'
   }
 ];
 
@@ -1091,19 +1205,25 @@ export const SEED_STOP_WORK_ORDERS: StopWorkOrder[] = [
 export const SEED_HOMES: FundiHomeUnit[] = [
   {
     id: 'home-kilimani-studio',
-    propertyName: 'The Silverwood Heights',
+    propertyName: 'Silverwood Modern Studio Apartment',
     unitNumber: 'A-402',
+    intent: 'rent',
+    propertyCategory: 'studio_bedsitter',
     unitType: 'bedsitter',
     county: 'Nairobi',
     areaNeighborhood: 'Kilimani, Denis Pritt Rd',
-    monthlyRentMinor: 3500000, // KES 35,000.00
+    monthlyRentMinor: 3500000,
     securityDepositMinor: 3500000,
-    holdingDepositMinor: 500000, // KES 5,000.00
-    status: 'UPCOMING_VACANCY',
-    availableDate: '2026-12-01',
-    daysUntilMoveOut: 14,
+    holdingDepositMinor: 500000,
+    bedrooms: 1,
+    bathrooms: 1,
+    verifiedSeller: true,
+    sellerDisplayName: 'Silverwood Property Management (Verified)',
+    status: 'VACANT',
+    availableDate: 'Immediate',
     floorPlanSqm: 38,
     aestheticStyle: 'Modern Minimalist',
+    summaryDescription: 'Bright furnished or unfurnished studio near Yaya Centre with backup generator, borehole water, and fibre internet.',
     amenities: {
       showerType: 'Instant Water Heater',
       parking: 'Covered Ground',
@@ -1114,9 +1234,8 @@ export const SEED_HOMES: FundiHomeUnit[] = [
     },
     inspectionChecklist: [
       { item: 'Main Security Door & Deadbolt', status: 'Excellent', notes: 'Electronic pin pad installed' },
-      { item: 'Kitchen Cabinets & Quartz Countertops', status: 'Good', notes: 'Minor light mark on left drawer' },
-      { item: 'Bathroom Fixtures & Hot Water Shower', status: 'Excellent', notes: 'Water pressure 3.2 bar tested' },
-      { item: 'Window Glazing & Sliding Tracks', status: 'Good', notes: 'Clean seal intact' }
+      { item: 'Kitchen Cabinets & Countertops', status: 'Good', notes: 'Clean quartz finish' },
+      { item: 'Bathroom Fixtures & Hot Water', status: 'Excellent', notes: 'Water pressure tested' }
     ],
     photos: [
       APP_IMAGES.projectModernApartments,
@@ -1125,18 +1244,25 @@ export const SEED_HOMES: FundiHomeUnit[] = [
   },
   {
     id: 'home-westlands-1bd',
-    propertyName: 'The Azure Crest',
+    propertyName: 'Azure Crest 1-Bed Apartment',
     unitNumber: 'B-704',
+    intent: 'rent',
+    propertyCategory: 'apartment',
     unitType: 'one_bedroom',
     county: 'Nairobi',
     areaNeighborhood: 'Westlands, Rhapta Road',
-    monthlyRentMinor: 6500000, // KES 65,000.00
+    monthlyRentMinor: 6500000,
     securityDepositMinor: 6500000,
-    holdingDepositMinor: 1000000, // KES 10,000.00
+    holdingDepositMinor: 1000000,
+    bedrooms: 1,
+    bathrooms: 1,
+    verifiedSeller: true,
+    sellerDisplayName: 'Westlands Urban Homes (Verified)',
     status: 'VACANT',
     availableDate: 'Immediate',
     floorPlanSqm: 62,
     aestheticStyle: 'Scandinavian Warm',
+    summaryDescription: 'Spacious 1-bedroom residence walking distance from Westgate with dedicated basement parking and full power backup.',
     amenities: {
       showerType: 'Rainfall Mixer',
       parking: 'Dedicated Basement',
@@ -1146,10 +1272,9 @@ export const SEED_HOMES: FundiHomeUnit[] = [
       internet: 'Fibre Optic 100Mbps Ready'
     },
     inspectionChecklist: [
-      { item: 'Solid Mahogany Entrance Door', status: 'Excellent', notes: 'Re-varnished with brass hardware' },
-      { item: 'Balcony Glass Balustrade', status: 'Excellent', notes: '12mm laminated safety glass verified' },
-      { item: 'Full Inverter AC in Master Bedroom', status: 'Good', notes: 'Serviced 2026-10-01' },
-      { item: 'Gas Piping & Hob Installation', status: 'Good', notes: 'Pressure tested' }
+      { item: 'Solid Entrance Door & Locks', status: 'Excellent', notes: 'Verified keycard & deadbolt' },
+      { item: 'Balcony Glass Balustrade', status: 'Excellent', notes: '12mm safety glass intact' },
+      { item: 'Plumbing & Gas Connections', status: 'Good', notes: 'Pressure tested' }
     ],
     photos: [
       APP_IMAGES.projectModernApartments,
@@ -1157,20 +1282,27 @@ export const SEED_HOMES: FundiHomeUnit[] = [
     ]
   },
   {
-    id: 'home-kileleshwa-2bd',
-    propertyName: 'Jacaranda Gardens Court',
+    id: 'home-kileleshwa-2bd-buy',
+    propertyName: 'Jacaranda Gardens 2-Bed Apartment (For Sale)',
     unitNumber: 'C-201',
+    intent: 'buy',
+    propertyCategory: 'apartment',
     unitType: 'two_bedroom',
     county: 'Nairobi',
     areaNeighborhood: 'Kileleshwa, Kandara Rd',
-    monthlyRentMinor: 9500000, // KES 95,000.00
+    monthlyRentMinor: 9500000,
+    salePriceMinor: 1380000000, // KES 13.8M
     securityDepositMinor: 9500000,
-    holdingDepositMinor: 1500000,
-    status: 'UPCOMING_VACANCY',
-    availableDate: '2026-12-15',
-    daysUntilMoveOut: 28,
-    floorPlanSqm: 110,
+    holdingDepositMinor: 5000000, // KES 50,000 Paystack reservation
+    bedrooms: 2,
+    bathrooms: 2,
+    verifiedSeller: true,
+    sellerDisplayName: 'Jacaranda Developers Ltd (Verified Title)',
+    status: 'VACANT',
+    availableDate: 'Ready Title Deed',
+    floorPlanSqm: 112,
     aestheticStyle: 'Modern Minimalist',
+    summaryDescription: 'Ready 2-bedroom ensuite apartment with clean sectional title deed, sunlit living area, and borehole + solar water heating.',
     amenities: {
       showerType: 'Solar Hot Water',
       parking: 'Dedicated Basement',
@@ -1180,9 +1312,9 @@ export const SEED_HOMES: FundiHomeUnit[] = [
       internet: 'Fibre Optic 100Mbps Ready'
     },
     inspectionChecklist: [
-      { item: 'Parquet Hardwood Flooring', status: 'Good', notes: 'No gouges or water damage' },
-      { item: 'Ensuite Master Bathroom Tub & Shower', status: 'Excellent', notes: 'Ceramic tiles regrouted' },
-      { item: 'Pantry Shelving & Utility Balcony', status: 'Excellent', notes: 'Washing machine connections intact' }
+      { item: 'Title Deed & Completion Cert', status: 'Excellent', notes: 'Sectional title verified' },
+      { item: 'Ensuite Master Bath & Shower', status: 'Excellent', notes: 'Waterproofed and regrouted' },
+      { item: 'Kitchen & Utility Pantry', status: 'Excellent', notes: 'Washing machine connections ready' }
     ],
     photos: [
       APP_IMAGES.projectKilimaniApartments,
@@ -1190,19 +1322,27 @@ export const SEED_HOMES: FundiHomeUnit[] = [
     ]
   },
   {
-    id: 'home-karen-villa-4bd',
-    propertyName: 'Sanctuary Residences Karen',
+    id: 'home-karen-villa-buy',
+    propertyName: 'Sanctuary 4-Bed Villa on 0.5 Acre (For Sale)',
     unitNumber: 'Villa #3',
+    intent: 'buy',
+    propertyCategory: 'house_villa',
     unitType: 'three_bedroom',
     county: 'Nairobi',
     areaNeighborhood: 'Karen, Miotoni Road',
-    monthlyRentMinor: 32000000, // KES 320,000.00
-    securityDepositMinor: 64000000, // 2 months
-    holdingDepositMinor: 5000000, // KES 50,000
+    monthlyRentMinor: 32000000,
+    salePriceMinor: 6850000000, // KES 68.5M
+    securityDepositMinor: 64000000,
+    holdingDepositMinor: 10000000,
+    bedrooms: 4,
+    bathrooms: 5,
+    verifiedSeller: true,
+    sellerDisplayName: 'Miotoni Ridge Estates (Verified)',
     status: 'VACANT',
-    availableDate: 'Immediate',
-    floorPlanSqm: 360,
+    availableDate: 'Immediate Handover',
+    floorPlanSqm: 380,
     aestheticStyle: 'Old Money Colonial',
+    summaryDescription: 'Newly built 4-bedroom standalone home with landscaped garden, DSQ, solar inverter system, and county occupation certificate.',
     amenities: {
       showerType: 'Rainfall Mixer',
       parking: 'Covered Ground',
@@ -1212,9 +1352,8 @@ export const SEED_HOMES: FundiHomeUnit[] = [
       internet: 'Fibre Optic 100Mbps Ready'
     },
     inspectionChecklist: [
-      { item: 'Private Heated Plunge Pool', status: 'Excellent', notes: 'Chemical balance 7.4 pH' },
-      { item: 'Fireplace & Chimney Flue', status: 'Good', notes: 'Cleaned and certified' },
-      { item: 'Solar Inverter 10kVA with Battery Bank', status: 'Excellent', notes: '98% health' }
+      { item: 'Freehold Title & Survey Map', status: 'Excellent', notes: 'Ministry search clear' },
+      { item: '10kVA Solar Inverter & Battery', status: 'Excellent', notes: 'Installed and tested' }
     ],
     photos: [
       APP_IMAGES.projectKarenVilla,
@@ -1222,31 +1361,116 @@ export const SEED_HOMES: FundiHomeUnit[] = [
     ]
   },
   {
-    id: 'home-riverside-duplex',
-    propertyName: 'The Zenith Penthouse Collection',
-    unitNumber: 'PH-12',
-    unitType: 'duplex_penthouse',
-    county: 'Nairobi',
-    areaNeighborhood: 'Riverside Drive',
-    monthlyRentMinor: 28000000, // KES 280,000.00
-    securityDepositMinor: 28000000,
-    holdingDepositMinor: 4000000,
-    status: 'UPCOMING_VACANCY',
-    availableDate: '2027-01-01',
-    daysUntilMoveOut: 45,
-    floorPlanSqm: 280,
-    aestheticStyle: 'Italian Tuscan Villa',
+    id: 'home-ruaka-bnb-shortlet',
+    propertyName: 'Ruaka Executive 1-Bed Furnished Suite',
+    unitNumber: 'S-105',
+    intent: 'short_let',
+    propertyCategory: 'apartment',
+    unitType: 'serviced_bnb_suite',
+    county: 'Kiambu',
+    areaNeighborhood: 'Ruaka, Two Rivers Axis',
+    monthlyRentMinor: 7500000,
+    nightlyRateMinor: 450000, // KES 4,500 / night
+    securityDepositMinor: 1000000,
+    holdingDepositMinor: 450000,
+    bedrooms: 1,
+    bathrooms: 1,
+    verifiedSeller: true,
+    sellerDisplayName: 'Ruaka Skyline Stays (Verified)',
+    status: 'VACANT',
+    availableDate: 'Available Today',
+    floorPlanSqm: 54,
+    aestheticStyle: 'Modern Minimalist',
+    summaryDescription: 'Clean furnished 1-bedroom short stay 3 minutes from Two Rivers Mall. Fast Wi-Fi, smart TV, and instant Paystack booking.',
     amenities: {
-      showerType: 'Rainfall Mixer',
+      showerType: 'Instant Water Heater',
       parking: 'Dedicated Basement',
+      security: '24/7 CCTV & Biometric Gate',
+      powerBackup: 'Full Auto Generator',
+      waterReliability: 'Dedicated 10,000L Overhead Tank',
+      internet: 'Fibre Optic 100Mbps Ready'
+    },
+    inspectionChecklist: [
+      { item: 'Smart Lock Self Check-In', status: 'Excellent', notes: 'PIN issued after booking' },
+      { item: 'Kitchenette & Washer', status: 'Excellent', notes: 'Stocked and serviced' }
+    ],
+    photos: [
+      APP_IMAGES.projectModernApartments,
+      APP_IMAGES.projectKilimaniApartments
+    ]
+  },
+  {
+    id: 'home-syokimau-townhouse-buy',
+    propertyName: 'Syokimau 3-Bed Gated Townhouse + DSQ',
+    unitNumber: 'TH-14',
+    intent: 'buy',
+    propertyCategory: 'townhouse',
+    unitType: 'three_bedroom',
+    county: 'Machakos',
+    areaNeighborhood: 'Syokimau, Mombasa Road',
+    monthlyRentMinor: 8500000,
+    salePriceMinor: 1650000000, // KES 16.5M
+    securityDepositMinor: 8500000,
+    holdingDepositMinor: 5000000,
+    bedrooms: 3,
+    bathrooms: 3,
+    verifiedSeller: true,
+    sellerDisplayName: 'Athi Valley Homes (Verified)',
+    status: 'VACANT',
+    availableDate: 'Immediate',
+    floorPlanSqm: 175,
+    aestheticStyle: 'Scandinavian Warm',
+    summaryDescription: 'Family townhouse 10 minutes from JKIA and SGR station with private garden patio, solar water heater, and perimeter electric fence.',
+    amenities: {
+      showerType: 'Solar Hot Water',
+      parking: 'Covered Ground',
+      security: 'Electric Fence & Guard',
+      powerBackup: 'Solar Inverter Backup',
+      waterReliability: 'Borehole + City Council with RO Purifier',
+      internet: 'Fibre Optic 100Mbps Ready'
+    },
+    inspectionChecklist: [
+      { item: 'Structural & Roof Inspection', status: 'Excellent', notes: 'Signed off by engineer' },
+      { item: 'Solar Water Heating System', status: 'Good', notes: '300L pressurized tank' }
+    ],
+    photos: [
+      APP_IMAGES.projectKarenVilla,
+      APP_IMAGES.projectKilimaniApartments
+    ]
+  },
+  {
+    id: 'home-nyali-shortlet',
+    propertyName: 'Nyali Ocean-Breeze 2-Bed Holiday Flat',
+    unitNumber: 'N-308',
+    intent: 'short_let',
+    propertyCategory: 'apartment',
+    unitType: 'two_bedroom',
+    county: 'Mombasa',
+    areaNeighborhood: 'Nyali, Links Road',
+    monthlyRentMinor: 11000000,
+    nightlyRateMinor: 850000, // KES 8,500 / night
+    securityDepositMinor: 2000000,
+    holdingDepositMinor: 850000,
+    bedrooms: 2,
+    bathrooms: 2,
+    verifiedSeller: true,
+    sellerDisplayName: 'Coastal Living Verified Hosts',
+    status: 'VACANT',
+    availableDate: 'Available Today',
+    floorPlanSqm: 115,
+    aestheticStyle: 'Italian Tuscan Villa',
+    summaryDescription: 'Air-conditioned 2-bedroom coastal apartment 5 minutes from Nyali Beach with swimming pool access and private parking.',
+    amenities: {
+      showerType: 'Instant Water Heater',
+      parking: 'Covered Ground',
       security: '24/7 CCTV & Biometric Gate',
       powerBackup: 'Full Auto Generator',
       waterReliability: 'Borehole + City Council with RO Purifier',
       internet: 'Fibre Optic 100Mbps Ready'
     },
     inspectionChecklist: [
-      { item: 'Double-Height Floor to Ceiling Glazing', status: 'Excellent', notes: 'Motorized roller blinds functional' },
-      { item: 'Rooftop Private Terrace & Pergola', status: 'Excellent', notes: 'Waterproofing inspected' }
+      { item: 'Inverter AC Units (All Rooms)', status: 'Excellent', notes: 'Freshly serviced' },
+      { item: 'High-Speed Fibre Wi-Fi', status: 'Excellent', notes: 'Verified 80Mbps down' }
     ],
     photos: [
       APP_IMAGES.projectModernApartments,
@@ -1254,34 +1478,41 @@ export const SEED_HOMES: FundiHomeUnit[] = [
     ]
   },
   {
-    id: 'home-student-hostel-parklands',
-    propertyName: 'Apex Scholar Residence (USIU / UoN Parklands)',
-    unitNumber: 'Pod 3B',
-    unitType: 'student_hostel_pod',
+    id: 'home-westlands-office-rent',
+    propertyName: 'Parklands Corner Ground-Floor Commercial Space',
+    unitNumber: 'Retail-02',
+    intent: 'rent',
+    propertyCategory: 'commercial_space',
+    unitType: 'duplex_penthouse',
     county: 'Nairobi',
-    areaNeighborhood: 'Parklands, 3rd Avenue',
-    monthlyRentMinor: 1800000, // KES 18,000.00 all-inclusive
-    securityDepositMinor: 1000000,
-    holdingDepositMinor: 300000, // KES 3,000.00
+    areaNeighborhood: 'Parklands / Westlands Border',
+    monthlyRentMinor: 18500000,
+    securityDepositMinor: 37000000,
+    holdingDepositMinor: 2000000,
+    bedrooms: 0,
+    bathrooms: 2,
+    verifiedSeller: true,
+    sellerDisplayName: 'Summit Commercial Properties (Verified)',
     status: 'VACANT',
     availableDate: 'Immediate',
-    floorPlanSqm: 22,
+    floorPlanSqm: 145,
     aestheticStyle: 'Modern Minimalist',
+    summaryDescription: 'Ready commercial storefront / office suite with 3-phase power, street-facing glass frontage, and backup generator.',
     amenities: {
       showerType: 'Instant Water Heater',
-      parking: 'Open Bay',
+      parking: 'Dedicated Basement',
       security: '24/7 CCTV & Biometric Gate',
       powerBackup: 'Full Auto Generator',
       waterReliability: 'Borehole + City Council with RO Purifier',
       internet: 'Fibre Optic 100Mbps Ready'
     },
     inspectionChecklist: [
-      { item: 'Study Desk & Ergonomic Mesh Chair', status: 'Excellent', notes: 'Desk lamp included' },
-      { item: 'Bunk Pod Acoustic Privacy Curtain', status: 'Good', notes: 'Freshly laundered' },
-      { item: 'Personal RFID Secure Locker', status: 'Excellent', notes: 'Lock operational' }
+      { item: '3-Phase Power & DB Box', status: 'Excellent', notes: 'EPRA inspected' },
+      { item: 'Fire Extinguishers & Exit', status: 'Excellent', notes: 'County fire cleared' }
     ],
     photos: [
-      APP_IMAGES.projectKilimaniApartments
+      APP_IMAGES.projectKilimaniApartments,
+      APP_IMAGES.projectModernApartments
     ]
   }
 ];

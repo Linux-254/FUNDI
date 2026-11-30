@@ -1,5 +1,5 @@
-# FUNDI Robots Configuration
-# https://fundi.co.ke
+# BuildGrid Robots Configuration
+# https://buildgrid.africa
 
 User-agent: *
 Allow: /
@@ -7,4 +7,4 @@ Disallow: /admin
 Disallow: /api/
 
 # Sitemaps
-Sitemap: https://fundi.co.ke/sitemap.xml
+Sitemap: https://buildgrid.africa/sitemap.xml
